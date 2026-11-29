@@ -44,15 +44,22 @@ CELORICO_JSON = Path(os.environ.get("CELORICO_JSON", "/home/pxtkhw/projetos/obit
 FREGUESIA_MAPPING_JSON = Path(os.environ.get("FREGUESIA_MAPPING_JSON", "/home/pxtkhw/projetos/obitos/output/data/freguesia_file_mapping.json"))
 STATE_FILE = Path(os.environ.get("STATE_FILE", "/home/pxtkhw/projetos/obitos/output/sync_htr_state.json"))
 
-# Trancoso support
+# Trancoso / Pinhel support
 CONCELHO = os.environ.get("CONCELHO", "Celorico da Beira")
 TRANCOSO_INVENTORY_JSON = Path(os.environ.get("TRANCOSO_INVENTORY_JSON", "/home/pxtkhw/projetos/obitos/output/trancoso_inventario.json"))
 TRANCOSO_LISTINGS_JSON = Path(os.environ.get("TRANCOSO_LISTINGS_JSON", "/home/pxtkhw/projetos/obitos/output/data/doc_file_listings_tcs.json"))
+PINHEL_INVENTORY_JSON = Path(os.environ.get("PINHEL_INVENTORY_JSON", "/home/pxtkhw/projetos/obitos/output/pinhel_inventario.json"))
+PINHEL_LISTINGS_JSON = Path(os.environ.get("PINHEL_LISTINGS_JSON", "/home/pxtkhw/projetos/obitos/output/data/doc_file_listings_pnh.json"))
 
-# Trancoso-specific defaults to avoid conflicts with Celorico sync
-if CONCELHO == "Trancoso":
-    INPUT_DIR = Path(os.environ.get("INPUT_DIR", "/home/pxtkhw/projetos/obitos/output/htr_text_tcs"))
-    STATE_FILE = Path(os.environ.get("STATE_FILE", "/home/pxtkhw/projetos/obitos/output/sync_htr_state_tcs.json"))
+# Concelho-specific defaults to avoid conflicts with the Celorico sync
+_CONCELHO_DEFAULTS = {
+    "Trancoso": ("htr_text_tcs", "sync_htr_state_tcs.json"),
+    "Pinhel": ("htr_text_pnh", "sync_htr_state_pnh.json"),
+}
+if CONCELHO in _CONCELHO_DEFAULTS:
+    _dir, _state = _CONCELHO_DEFAULTS[CONCELHO]
+    INPUT_DIR = Path(os.environ.get("INPUT_DIR", f"/home/pxtkhw/projetos/obitos/output/{_dir}"))
+    STATE_FILE = Path(os.environ.get("STATE_FILE", f"/home/pxtkhw/projetos/obitos/output/{_state}"))
 
 # Original digitization source — kept as a link so we don't store images locally.
 DIGITARQ_BASE = os.environ.get("DIGITARQ_BASE", "https://digitarq.arquivos.pt")
@@ -157,7 +164,7 @@ def is_good_quality(raw_text):
 def build_file_to_freguesia():
     """Build mapping from file_id to freguesia. Uses combined mapping if available,
     falls back to aqueles_completo.json, and enriches with BIRT/MARR via doc listings.
-    Also supports Trancoso inventory via TRANCOSO_INVENTORY_JSON and TRANCOSO_LISTINGS_JSON."""
+    Also supports Trancoso/Pinhel inventory via *_INVENTORY_JSON and *_LISTINGS_JSON."""
     mapping = {}
     # 1. Try combined mapping file (includes all freguesias DEAT)
     if FREGUESIA_MAPPING_JSON.exists():
@@ -200,13 +207,18 @@ def build_file_to_freguesia():
                             mapping[fid] = freg
     except Exception:
         pass
-    # 4. Trancoso inventory support
-    if CONCELHO == "Trancoso":
+    # 4. Trancoso / Pinhel inventory support
+    _conc_inv = {
+        "Trancoso": (TRANCOSO_INVENTORY_JSON, TRANCOSO_LISTINGS_JSON),
+        "Pinhel": (PINHEL_INVENTORY_JSON, PINHEL_LISTINGS_JSON),
+    }
+    if CONCELHO in _conc_inv:
+        inv_path, listings_path = _conc_inv[CONCELHO]
         try:
-            if TRANCOSO_INVENTORY_JSON.exists() and TRANCOSO_LISTINGS_JSON.exists():
-                with open(TRANCOSO_INVENTORY_JSON) as f:
+            if inv_path.exists() and listings_path.exists():
+                with open(inv_path) as f:
                     invent = json.load(f)
-                with open(TRANCOSO_LISTINGS_JSON) as f:
+                with open(listings_path) as f:
                     listings = json.load(f)
                 doc_to_freg = {}
                 for doc in invent:
@@ -1471,7 +1483,8 @@ def main():
                 synced.add(file_id)
                 continue
 
-            freguesia = file_to_freguesia.get(file_id, "Celorico da Beira")
+            freguesia = file_to_freguesia.get(
+                file_id, "Celorico da Beira" if CONCELHO == "Celorico da Beira" else "")
 
             # Rich details from transcription (idade, causa, naturalidade, assento)
             detalhes = extract_detalhes(data.get("transcription") or raw_text)
