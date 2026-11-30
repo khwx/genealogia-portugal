@@ -53,6 +53,10 @@ import requests  # noqa: E402
 
 HEADERS = {"apikey": KEY, "Authorization": f"Bearer {KEY}"}
 ILEGIVEIS = {"[ilegível]", "[ileg]", "[não consta]"}
+# Linhas de teste que ficaram na BD de produção (ex.: id 38603,
+# concelho/freguesia "Test"). Excluídas das estatísticas para não aparecerem
+# como concelho/freguesia no mapa. Não se apagam aqui (só leitura).
+CONCELHOS_TESTE = {"test", "teste", "testing"}
 
 
 def _ano(valor):
@@ -79,6 +83,7 @@ def recolher():
     seculos, decadas = Counter(), Counter()
     sobrenomes, idades = Counter(), Counter()
     total = 0
+    ignorados = 0
     last_id = 0
     t0 = time.time()
     while True:
@@ -97,11 +102,15 @@ def recolher():
         for r in batch:
             total += 1
             f = (r.get("freguesia") or "Outras").strip() or "Outras"
+            conc_raw = (r.get("concelho") or "Celorico da Beira").strip() or "Celorico da Beira"
+            if conc_raw.lower() in CONCELHOS_TESTE or f.lower() in CONCELHOS_TESTE:
+                ignorados += 1
+                continue
             st = stats.setdefault(f, {"count": 0, "concelho": {}, "tipos": {}, "periodos": {}})
             st["count"] += 1
             tipo = (r.get("tipo_registo") or "DEAT").upper()
             st["tipos"][tipo] = st["tipos"].get(tipo, 0) + 1
-            conc = (r.get("concelho") or "Celorico da Beira").strip() or "Celorico da Beira"
+            conc = conc_raw
             st["concelho"][conc] = st["concelho"].get(conc, 0) + 1
 
             ano_morte = _ano(r.get("data_obito"))
@@ -139,7 +148,9 @@ def recolher():
 
     return {
         "gerado_em": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "linhas": total,
+        "lidos": total,
+        "ignorados_teste": ignorados,
+        "linhas": total - ignorados,
         "freguesia_stats": freguesia_stats,
         "seculos": {str(s): seculos[s] for s in sorted(seculos)},
         "decadas": {str(d): decadas[d] for d in sorted(decadas)},
