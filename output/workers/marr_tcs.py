@@ -210,7 +210,9 @@ for freguesia in freguesias_marr:
             print(f"      ERROR {fid}: {type(e).__name__}: {str(e)[:150]}", flush=True)
         if (i + 1) % 50 == 0:
             print(f"  [{i + 1}/{len(todo)}] done={done} errors={errors}", flush=True)
-        time.sleep(60.0)  # Ritmo seguro 60s para evitar rate limit
+        time.sleep(6.0)  # Mesmo ritmo do DEAT/BIRT: o teto diário por chave
+                         # (KEY_DAILY_CAP) + rotação já limitam o consumo; 60s
+                         # desperdiçava ~90% da capacidade (10 442 págs -> 7 dias)
 
     print(f"\nDone MARR: {freguesia} {done}/{len(todo)} new, {errors} errors", flush=True)
 
