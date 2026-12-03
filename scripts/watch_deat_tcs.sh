@@ -48,6 +48,18 @@ log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"; }
 
 worker_alive() { pgrep -f "output/workers/${TIPO}_tcs.py --codigo $CODIGO" >/dev/null 2>&1; }
 
+# Um worker com a fila vazia termina em <5s: não é erro. Só é erro se o log
+# do worker tiver um traceback (falha de arranque real).
+report_launch() {
+    if worker_alive; then
+        log "$1"
+    elif tail -n 5 "$WORKER_LOG" 2>/dev/null | grep -qiE "Traceback|ModuleNotFoundError|SyntaxError|No such file"; then
+        log "ERRO: relanço falhou (ver $WORKER_LOG)."
+    else
+        log "$1 (terminou rápido: sem trabalho pendente)."
+    fi
+}
+
 total_files() { find "$DATA_DIR" -maxdepth 1 -name '*.json' 2>/dev/null | wc -l; }
 
 keys_today() {
@@ -147,10 +159,19 @@ while true; do
                && [ $((now - LAST_RESTART_EPOCH)) -gt 60 ] \
                && tail -n 6 "$WORKER_LOG" 2>/dev/null | grep -q "Total files in disco:"; then
                 status_line
-                log "trabalho esgotado — a descansar 8h (volto a verificar)."
+                log "trabalho esgotado — a descansar 8h; no fim relança 1x para retentar falhas."
                 sleep 28800
                 RUN_PRODUCED=0
                 RUN_START_TOTAL=$(total_files)
+                # Sem este relanço o guardian ficava preso para sempre neste
+                # ramo (o log do worker não muda) e as páginas que falharam
+                # (ex.: ficheiros de 0 bytes) nunca eram retentadas.
+                log "fim do descanso — a relançar para retentar páginas falhadas/vazias."
+                launch_worker
+                LAST_RESTART_EPOCH=$(date +%s)
+                LAST_TOTAL=$(total_files)
+                sleep 5
+                report_launch "worker relançado (retry)."
                 continue
             fi
             # crash em cadeia? backoff se relança sem nenhum progresso
@@ -171,7 +192,7 @@ while true; do
             launch_worker
             LAST_RESTART_EPOCH=$(date +%s)
             sleep 5
-            worker_alive && log "worker relançado." || log "ERRO: relanço falhou."
+            report_launch "worker relançado."
             LAST_TOTAL=$(total_files)
         fi
     fi
