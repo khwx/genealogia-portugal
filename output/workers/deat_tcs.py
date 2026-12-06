@@ -66,19 +66,20 @@ def key_used(idx):
     except Exception:
         pass
 
-PROMPT_DEAT = """You are a paleography assistant for Portuguese parish marriage records (17th-19th century, public domain).
-Transcribe the marriage record and extract structured data. Output ONLY valid JSON:
+PROMPT_DEAT = """You are a paleography assistant for Portuguese parish death and burial records (17th-19th century, public domain).
+Transcribe the death/burial record(s) and extract structured data. Output ONLY valid JSON:
 {
-  "transcription": "brief summary of the record",
+  "transcription": "brief summary of the record(s)",
   "deceased": [
     {
-      "name": "groom full name",
-      "spouse": "bride full name",
-      "marriage_date": "YYYY-MM-DD or null",
-      "father": "groom father or null",
-      "mother": "groom mother or null",
-      "spouse_father": "bride father or null",
-      "spouse_mother": "bride mother or null"
+      "name": "full name of the deceased",
+      "death_date": "YYYY-MM-DD or null",
+      "burial_date": "YYYY-MM-DD or null",
+      "age": "age at death (number or text) or null",
+      "father": "father's name or null",
+      "mother": "mother's name or null",
+      "spouse": "spouse's name or null",
+      "place": "place of death/burial or null"
     }
   ]
 }"""
