@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Genealogia Portugal — Pesquisa de Óbitos (Celorico da Beira, 1650-1911)</title>
-    <meta name="description" content="Pesquisa em 36.098 registos de óbitos de Celorico da Beira (1650-1911) transcritos por IA a partir de livros paroquiais do Arquivo Distrital. Celorico, Mesquitela, Linhares, Rapa e mais 21 freguesias.">
-    <meta property="og:title" content="Genealogia Portugal — 36.098 Óbitos de Celorico da Beira">
-    <meta property="og:description" content="Descobre a tua história em 2.343 livros paroquiais digitalizados por IA — 36.098 nomes.">
+    <title>Genealogia Portugal — Pesquisa de Registos Paroquiais (Celorico, Trancoso e Pinhel)</title>
+    <meta name="description" content="Pesquisa em 225.139 registos paroquiais (óbitos, batismos e casamentos) de Celorico da Beira, Trancoso e Pinhel, transcritos por IA a partir de livros do Arquivo Distrital.">
+    <meta property="og:title" content="Genealogia Portugal — 225.139 Registos Paroquiais">
+    <meta property="og:description" content="Descobre a tua história em 11.343 livros paroquiais digitalizados por IA — Celorico da Beira, Trancoso e Pinhel.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://genealogia-portugal.vercel.app/">
     <meta property="og:image" content="https://genealogia-portugal.vercel.app/og-image.png">
@@ -93,7 +93,7 @@
     <div class="stats-bar">
         <div class="stat-chip">Total Registos: <span id="totalCount">—</span></div>
         <div class="stat-chip">Com Data: <span id="dateCount">—</span></div>
-        <div class="stat-chip">Concelho: <span>Celorico da Beira</span></div>
+        <div class="stat-chip">Concelhos: <span>Celorico · Trancoso · Pinhel</span></div>
     </div>
 
     <div class="hero">
@@ -602,7 +602,7 @@
                     ged += `1 DEAT\n2 DATE ${r.data_obito}\n`;
                 }
                 if (r.freguesia) {
-                    ged += `1 RESI\n2 PLAC ${r.freguesia}, Celorico da Beira\n`;
+                    ged += `1 RESI\n2 PLAC ${r.freguesia}, ${r.concelho || 'Celorico da Beira'}\n`;
                 }
                 if (r.pai) ged += `1 NOTE Pai: ${r.pai}\n`;
                 if (r.mae) ged += `1 NOTE Mãe: ${r.mae}\n`;
