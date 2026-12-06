@@ -110,7 +110,7 @@ async function fetchBatch(reset){
   if(loading) return;
   loading=true;
   try{
-    let url=`${SUPABASE_URL}/rest/v1/pessoas?select=*&tipo_registo=eq.MARR&order=criado_em.desc&limit=${PAGE}&offset=${offset}`;
+    let url=`${SUPABASE_URL}/rest/v1/pessoas?select=*&tipo_registo=eq.MARR&order=id.desc&limit=${PAGE}&offset=${offset}`;
     const conds=[];
     if(q) conds.push(`or(nome.ilike.*${q}*,sobrenome.ilike.*${q}*,conjuge.ilike.*${q}*,testemunhas.ilike.*${q}*)`);
     if(freg) conds.push(`freguesia.ilike.*${freg}*`);
