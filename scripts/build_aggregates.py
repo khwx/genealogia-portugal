@@ -82,6 +82,9 @@ def recolher():
     stats = {}  # freguesia -> {count, concelho, tipos, periodos}
     seculos, decadas = Counter(), Counter()
     sobrenomes, idades = Counter(), Counter()
+    # sobrenome exato -> {total, freguesias, decadas}; serve para pré-calcular
+    # o detalhe de /api/apelidos/<nome> (hoje faz um ilike com full scan).
+    surname_detail = {}
     total = 0
     ignorados = 0
     last_id = 0
@@ -125,6 +128,11 @@ def recolher():
             s = (r.get("sobrenome") or "").strip()
             if s and s.lower() not in ILEGIVEIS:
                 sobrenomes[s] += 1
+                sd = surname_detail.setdefault(s, {"total": 0, "freg": Counter(), "dec": Counter()})
+                sd["total"] += 1
+                sd["freg"][f] += 1
+                if ano_mapa:
+                    sd["dec"][(ano_mapa // 10) * 10] += 1
 
             idade = r.get("idade")
             if isinstance(idade, int) and 0 < idade < 110:
@@ -146,6 +154,32 @@ def recolher():
             "periodos": {str(s): st["periodos"][s] for s in sorted(st["periodos"]) if st["periodos"][s] > 0},
         }
 
+    # detalhe pré-calculado dos apelidos mais comuns (mesma semântica do
+    # endpoint: sobrenome contém o nome, sem distinguir maiúsculas).
+    top_apelidos = [n for n, _ in sobrenomes.most_common(500)]
+    apelido_detalhes = {}
+    for nome in top_apelidos:
+        alvo = nome.lower()
+        total_ap = 0
+        freg_ap, dec_ap = Counter(), Counter()
+        for s, sd in surname_detail.items():
+            if alvo in s.lower():
+                total_ap += sd["total"]
+                freg_ap.update(sd["freg"])
+                dec_ap.update(sd["dec"])
+        apelido_detalhes[alvo] = {
+            "nome": nome,
+            "total": total_ap,
+            "freguesias": sorted(
+                [{"freguesia": k, "count": v} for k, v in freg_ap.items()],
+                key=lambda x: -x["count"],
+            ),
+            "decadas": sorted(
+                [{"decada": k, "count": v} for k, v in dec_ap.items()],
+                key=lambda x: x["decada"],
+            ),
+        }
+
     return {
         "gerado_em": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "lidos": total,
@@ -158,6 +192,7 @@ def recolher():
             "apelidos": [{"nome": k, "count": v} for k, v in sobrenomes.most_common(100)],
             "total": len(sobrenomes),
         },
+        "apelido_detalhes": apelido_detalhes,
         "stats_extras": {
             "top_sobrenomes": [{"nome": k, "count": v} for k, v in sobrenomes.most_common(10)],
             "idade_dist": [{"faixa": k, "count": v} for k, v in sorted(idades.items())],

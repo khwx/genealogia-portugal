@@ -391,6 +391,13 @@ def api_apelido_detail(nome):
         cached = cache_get(cache_key)
         if cached is not None:
             return jsonify(cached)
+        # Snapshot pré-calculado dos apelidos mais comuns (evita o ilike com
+        # full scan de 225k linhas, que levava ~11s).
+        if AGGREGATES:
+            detalhe = AGGREGATES.get('apelido_detalhes', {}).get(nome.lower())
+            if detalhe is not None:
+                cache_set(cache_key, detalhe)
+                return jsonify(detalhe)
         # Fetch matching pessoas with sobrenome ilike
         freg_counts = {}
         decadas = {}
