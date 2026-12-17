@@ -16,6 +16,9 @@ Pesquisa e exploração dos **livros paroquiais de Celorico da Beira, Trancoso e
 3. **Web** (`api/index.py` + `templates/`) — Flask no Vercel: pesquisa, batismos, casamentos, árvore D3, mapa, cobertura. Agregados (mapa, séculos, apelidos) são pré-calculados por `scripts/build_aggregates.py` para evitar varrer a tabela em cada pedido
 4. **Guardian autónomo** (`scripts/watch_deat_tcs.sh`, parametrizado por `TIPO`/`CONCELHO_CODIGO`) — mantém cada worker a correr 24/7: relança se cair, respeita o teto diário das chaves Gemini, descansa 8h quando a fila esgota e regista o estado em `output/daily_logs/`
 
+## Cruzar com a tua árvore do MyHeritage
+Exporta o GEDCOM e corre `python3 scripts/gedcom_diff.py imports/myheritage.zip`. Gera um relatório **read-only** (`output/gedcom_diff/relatorio.{csv,html}`) com os registos confirmados, prováveis e sem correspondência, o que há a juntar, uma versão pública com pessoas vivas ocultadas e vários planos de trabalho: melhorias da árvore, sugestões para a BD (só falecidos), parentes candidatos e as ligações em falta entre pessoas que já estão na árvore, com um primeiro lote em checklist. Antes de partilhar, limpa contactos/fotos com `python3 scripts/gedcom_sanitize.py`. Passo a passo em **[docs/IMPORT_MYHERITAGE.md](docs/IMPORT_MYHERITAGE.md)**.
+
 ## Estrutura
 ```
 api/            Flask (rotas + API REST sobre o Supabase)

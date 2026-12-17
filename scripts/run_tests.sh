@@ -26,6 +26,8 @@ run scripts/precommit_secrets.py
 run scripts/test_coverage_report.py
 run scripts/test_scan_secrets.py
 run scripts/test_precommit_secrets.py
+run scripts/test_gedcom_diff.py
+run scripts/test_gedcom_sanitize.py
 run tests/test_sync_pagination.py
 run tests/test_sync_relations.py
 run tests/test_htr_type_aware.py

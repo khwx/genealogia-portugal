@@ -63,6 +63,16 @@ def check_env_protected():
     return False, f".env ignored={ignored} tracked={tracked}"
 
 
+def is_private_genealogy(path):
+    """True for árvores GEDCOM / pasta imports — nunca devem ir para o GitHub.
+
+    Estes ficheiros contêm pessoas vivas. O `.gitignore` já os exclui; isto é a
+    segunda barreira para o caso de alguém fazer `git add -f` por engano.
+    """
+    p = path.replace("\\", "/")
+    return p.startswith("imports/") or "/imports/" in p or Path(p).suffix.lower() == ".ged"
+
+
 def scan_text(text):
     findings = []
     if not __import__("re").search(r"[A-Za-z0-9]", text):
@@ -98,6 +108,11 @@ def main():
     if not ok:
         total += 1
         print(f"[SECURITY] {detail}")
+
+    private = [p for p in files if is_private_genealogy(p)]
+    for path in private:
+        total += 1
+        print(f"[PRIVACY] {path}  dados genealógicos privados (não comitar)")
 
     if total:
         print(f"\nFAILED: {total} issue(s) found — abort commit.")

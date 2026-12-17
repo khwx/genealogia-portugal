@@ -80,6 +80,18 @@ def test_scan_file_rejects_binary_extension():
         os.unlink(path)
 
 
+def test_private_genealogy_paths_are_blocked():
+    # Árvores GEDCOM e a pasta imports nunca podem ser comitadas.
+    assert guard.is_private_genealogy("imports/myheritage.zip")
+    assert guard.is_private_genealogy("imports/2026/arvore.ged")
+    assert guard.is_private_genealogy("family.ged")
+    assert guard.is_private_genealogy("Family.GED")
+    # Código e documentação do projeto continuam permitidos.
+    assert not guard.is_private_genealogy("scripts/gedcom_diff.py")
+    assert not guard.is_private_genealogy("docs/IMPORT_MYHERITAGE.md")
+    assert not guard.is_private_genealogy("output/gedcom_diff/relatorio.csv")
+
+
 if __name__ == "__main__":
     tests = [
         test_scan_text_detects_real,
@@ -87,6 +99,7 @@ if __name__ == "__main__":
         test_check_env_protected,
         test_candidate_files_includes_tracked_and_untracked,
         test_scan_file_rejects_binary_extension,
+        test_private_genealogy_paths_are_blocked,
     ]
     for t in tests:
         t()

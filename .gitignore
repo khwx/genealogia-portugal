@@ -91,3 +91,7 @@ output/obitos_inventario.*
 inventario.json
 backup/
 *.deb
+
+# Dados genealógicos externos (MyHeritage, etc.) — contêm pessoas vivas
+imports/
+*.ged
