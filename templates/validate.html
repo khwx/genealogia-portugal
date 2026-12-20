@@ -3,159 +3,175 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Genealogia Portugal — Validação Colaborativa</title>
+    <title>Validação de Registos — Genealogia Portugal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
     <style>
-        :root { --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a; --border: #2e3347; --text: #e8eaf6; --text2: #8b93b8; --accent: #6c63ff; --accent2: #8b83ff; --green: #22c55e; --radius: 12px; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-        .topbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-        .logo { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 8px; }
-        .logo span { color: var(--accent2); }
-        .nav-links { display: flex; gap: 16px; }
-        .menu-toggle { display: none; background: none; border: 1px solid var(--border); color: var(--text); font-size: 1.2rem; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
-        @media (max-width: 768px) {
-            .menu-toggle { display: block; }
-            .nav-links { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--bg2); flex-direction: column; padding: 12px 24px 16px; gap: 14px; border-bottom: 1px solid var(--border); z-index: 99; }
-            .nav-links.open { display: flex; }
+        .doc-img {
+            width: 100%; border-radius: var(--radius-sm);
+            border: 1px solid var(--border); background: #000;
+            max-height: 540px; object-fit: contain; display: block;
         }
-        .nav-link { color: var(--text2); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color .2s; }
-        .nav-link:hover, .nav-link.active { color: var(--text); }
-        .hero { text-align: center; padding: 40px 20px 20px; }
-        .hero h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
-        .hero p { color: var(--text2); font-size: 1.05rem; max-width: 650px; margin: 0 auto; line-height: 1.5; }
-        .main-container { max-width: 800px; margin: 0 auto 60px; padding: 0 20px; width: 100%; }
-        .validation-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
-        .legend-box { background: var(--bg3); border-left: 4px solid var(--accent); padding: 14px 18px; border-radius: 0 8px 8px 0; margin-bottom: 24px; font-size: 0.9rem; color: var(--text2); line-height: 1.5; }
-        .legend-box strong { color: var(--text); }
-        .form-group { margin-bottom: 20px; }
-        .form-label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
-        .form-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; color: var(--text); font-size: 1rem; outline: none; font-family: inherit; transition: .2s; }
-        .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,0.15); }
-        .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; background: var(--bg3); padding: 18px; border-radius: 8px; border: 1px solid var(--border); }
-        .meta-item { font-size: 0.9rem; color: var(--text2); }
-        .meta-item span { display: block; color: var(--text); font-weight: 600; margin-top: 2px; font-size: 1rem; }
-        .btn-primary { background: var(--green); color: white; border: none; border-radius: 8px; padding: 12px 24px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: .2s; flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
-        .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-weight: 600; cursor: pointer; flex: 0.7; }
-        .btn-danger { background: #ef4444; color: white; border: none; border-radius: 8px; padding: 12px 16px; font-weight: 600; cursor: pointer; flex: 0.8; }
-        .btn-row { display: flex; gap: 10px; margin-top: 10px; }
-        .doc-link { background: var(--bg3); color: var(--text); text-decoration: none; font-size: 0.9rem; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border); transition: .2s; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 20px; }
-        .doc-link:hover { background: var(--accent); border-color: var(--accent); color: white; }
-        .empty-state { text-align: center; padding: 60px 20px; color: var(--text2); font-size: 1.1rem; }
+        .transc-box {
+            background: var(--bg); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm); padding: 14px;
+            font-size: 0.88rem; color: var(--text2); white-space: pre-wrap; line-height: 1.65;
+            max-height: 220px; overflow-y: auto;
+        }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
-    <div class="topbar">
-        <a href="/" class="logo">Genealogia <span>Portugal</span></a>
-        <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-        <div class="nav-links">
-            <a href="/" class="nav-link">Pesquisa</a>
-            <a href="/batismos" class="nav-link">Batismos 👶</a>
-            <a href="/casamentos" class="nav-link">Casamentos 💍</a>
-            <a href="/family-tree" class="nav-link">Árvore 🌲</a>
-            <a href="/mapa" class="nav-link">Mapa</a>
-            <a href="/cobertura.html" class="nav-link">Cobertura</a>
-            <a href="/validar" class="nav-link active">Revisão</a>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Controlo de qualidade</div>
+                    <h1 class="page-title">Validação de Registos</h1>
+                    <p class="page-lead">Compara a transcrição automática com a folha original digitalizada antes de aprovar os campos corrigidos.</p>
+                </div>
+                <div class="page-actions">
+                    <a href="/validar" class="btn btn-secondary btn-sm">Próximo registo</a>
+                    <a href="/pessoas" class="btn btn-ghost btn-sm">Pesquisar pessoas</a>
+                </div>
+            </div>
+
+            <div class="notice-bar amber" id="ro-banner" style="display:none">
+                <span><strong>Modo só de leitura:</strong> a gravação de validações está protegida neste servidor. Podes consultar o registo e comparar com o documento original livremente.</span>
+            </div>
+
+            {% if registo %}
+            <div class="split-2">
+                <section class="panel">
+                    <h2 class="panel-title">Documento original</h2>
+                    {% if registo.imagem_url %}
+                    <img class="doc-img" id="val-img" src="{{ registo.imagem_url }}" alt="Imagem do assento paroquial">
+                    <p class="muted" style="font-size:0.82rem;margin-top:10px">
+                        <a href="{{ registo.imagem_url }}" target="_blank" rel="noopener" class="btn-text">Abrir imagem em tamanho completo</a>
+                    </p>
+                    {% else %}
+                    <div class="muted">Sem imagem associada a este registo.</div>
+                    {% endif %}
+
+                    {% if registo.texto_original %}
+                    <div class="section-label" style="margin-top:18px">Texto transcrito (excerto)</div>
+                    <div class="transc-box">{{ registo.texto_original.slice(0, 800) }}</div>
+                    {% endif %}
+                </section>
+
+                <section class="panel">
+                    <h2 class="panel-title">Campos extraídos (ID {{ registo.id }})</h2>
+                    <form id="val-form">
+                        <input type="hidden" id="v-id" value="{{ registo.id }}">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="v-nome">Nome</label>
+                                <input id="v-nome" class="input" type="text" value="{{ registo.nome or '' }}">
+                            </div>
+                            <div class="field">
+                                <label for="v-sobrenome">Sobrenome</label>
+                                <input id="v-sobrenome" class="input" type="text" value="{{ registo.sobrenome or '' }}">
+                            </div>
+                            <div class="field">
+                                <label for="v-freguesia">Freguesia</label>
+                                <input id="v-freguesia" class="input" type="text" value="{{ registo.freguesia or '' }}">
+                            </div>
+                            <div class="field">
+                                <label for="v-data">Data (óbito/nasc.)</label>
+                                <input id="v-data" class="input mono" type="text" value="{{ registo.data_obito or registo.data_nascimento or registo.data_casamento or '' }}">
+                            </div>
+                            <div class="field">
+                                <label for="v-pai">Pai</label>
+                                <input id="v-pai" class="input" type="text" value="{{ registo.pai or '' }}">
+                            </div>
+                            <div class="field">
+                                <label for="v-mae">Mãe</label>
+                                <input id="v-mae" class="input" type="text" value="{{ registo.mae or '' }}">
+                            </div>
+                            <div class="field">
+                                <label for="v-conjuge">Cônjuge</label>
+                                <input id="v-conjuge" class="input" type="text" value="{{ registo.conjuge or '' }}">
+                            </div>
+                            <div class="field">
+                                <label for="v-idade">Idade</label>
+                                <input id="v-idade" class="input mono" type="text" value="{{ registo.idade or '' }}">
+                            </div>
+                        </div>
+
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
+                            <button type="button" class="btn btn-success" data-acao="aprovar">Aprovar</button>
+                            <button type="button" class="btn btn-secondary" data-acao="saltar">Saltar</button>
+                            <button type="button" class="btn btn-ghost" data-acao="ilegivel">Ilegível</button>
+                            <button type="button" class="btn btn-danger" data-acao="rejeitar">Rejeitar</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+            {% else %}
+            <div class="state-box">
+                <h3>Sem registos pendentes de validação</h3>
+                <p>Não foram encontrados registos por rever neste momento.</p>
+                <p style="margin-top:14px"><a href="/pessoas" class="btn btn-primary btn-sm">Explorar registos</a></p>
+            </div>
+            {% endif %}
         </div>
-    </div>
+    </main>
 
-    <div class="hero">
-        <h1>Validação Comunitária de Registos</h1>
-        <p>Ajude a refinar e validar as transcrições históricas extraídas por inteligência artificial a partir de documentos paroquiais antigos.</p>
-    </div>
-
-    <div class="main-container">
-        {% if registo %}
-        <div class="validation-card">
-            <div class="legend-box">
-                <strong>Nota explicativa:</strong> O texto abaixo foi transcrito automaticamente por HTR (Inteligência Artificial) a partir de microfilmes do Arquivo Distrital. Confirme se o nome e os dados correspondem ao documento original e clique em validar.
-            </div>
-
-            {% if registo.imagem_url %}
-            <div>
-                <a href="{{ registo.imagem_url }}" target="_blank" class="doc-link">
-                    📄 Ver Documento Original no Digitarq (Arquivo Distrital) ↗
-                </a>
-            </div>
-            {% endif %}
-
-            <div class="meta-grid">
-                <div class="meta-item">Freguesia de Origem: <span>{{ registo.freguesia or 'Celorico da Beira' }}</span></div>
-                <div class="meta-item">Data Estimada: <span>{{ registo.data_obito or registo.data_nascimento or 'Não especificada' }}</span></div>
-                <div class="meta-item">Fonte Original: <span>{{ registo.fonte or 'IA HTR Gemini' }}</span></div>
-                <div class="meta-item">Idade: <span>{{ registo.idade or '—' }}</span></div>
-                <div class="meta-item">Pai: <span>{{ registo.pai or '—' }}</span></div>
-                <div class="meta-item">Mãe: <span>{{ registo.mae or '—' }}</span></div>
-                <div class="meta-item">Cônjuge: <span>{{ registo.conjuge or '—' }}</span></div>
-                <div class="meta-item">Causa: <span>{{ registo.causa_morte or '—' }}</span></div>
-                <div class="meta-item">Assinatura: <span>{{ registo.assinatura or '—' }}</span></div>
-            </div>
-
-            {% if '[ileg' in (registo.nome or '')|lower or '[não' in (registo.nome or '')|lower %}
-            <div style="background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; color: #fca5a5; font-size: 0.88rem;">⚠️ Este registo está como <strong>[ilegível]</strong> — se não der para ler no documento, usa "Ilegível / Rejeitar".</div>
-            {% endif %}
-            {% if registo.texto_original %}
-            <div style="background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 18px; font-family: monospace; font-size: 0.82rem; color: var(--text2); max-height: 140px; overflow-y: auto; white-space: pre-wrap;">{{ registo.texto_original.slice(0, 800) }}</div>
-            {% endif %}
-
-            <form id="form-validacao">
-                <input type="hidden" id="registo-id" value="{{ registo.id }}">
-                
-                <div class="form-group">
-                    <label class="form-label" for="nome">Nome Completo Corrigido / Validado:</label>
-                    <input type="text" id="nome" value="{{ registo.nome }}" class="form-input" required>
-                    <span style="font-size: 0.8rem; color: var(--text2); margin-top: 6px; display: block;">Pode corrigir erros ortográficos antigos ou completar apelidos. Atalhos: Enter=aprovar, Esc=saltar</span>
-                </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
-                    <div class="form-group"><label class="form-label" for="pai">Pai:</label><input type="text" id="pai" value="{{ registo.pai or '' }}" class="form-input" placeholder="Pai"></div>
-                    <div class="form-group"><label class="form-label" for="mae">Mãe:</label><input type="text" id="mae" value="{{ registo.mae or '' }}" class="form-input" placeholder="Mãe"></div>
-                </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px">
-                    <div class="form-group"><label class="form-label" for="conjuge">Cônjuge:</label><input type="text" id="conjuge" value="{{ registo.conjuge or '' }}" class="form-input" placeholder="Cônjuge"></div>
-                    <div class="form-group"><label class="form-label" for="idade">Idade:</label><input type="number" id="idade" value="{{ registo.idade or '' }}" class="form-input" placeholder="Idade"></div>
-                    <div class="form-group"><label class="form-label" for="assinatura">Assinatura:</label><input type="text" id="assinatura" value="{{ registo.assinatura or '' }}" class="form-input" placeholder="Assinatura"></div>
-                </div>
-
-                <div class="btn-row">
-                    <button type="submit" class="btn-primary">✓ Aprovar</button>
-                    <button type="button" class="btn-danger" onclick="rejeitar()">✕ Ilegível / Rejeitar</button>
-                    <button type="button" class="btn-secondary" onclick="saltar()">↷ Saltar</button>
-                </div>
-            </form>
-        </div>
-
-        <script>
-            async function postValidar(payload) {
-                const resp = await fetch('/api/validar', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-                if (resp.ok) window.location.reload(); else alert('Erro ao guardar.');
-            }
-            document.getElementById('form-validacao').onsubmit = async (e) => {
-                e.preventDefault();
-                const btn = e.target.querySelector('.btn-primary');
-                btn.textContent = 'A gravar...'; btn.disabled = true;
-                await postValidar({ id: document.getElementById('registo-id').value, nome: document.getElementById('nome').value, pai: document.getElementById('pai').value, mae: document.getElementById('mae').value, conjuge: document.getElementById('conjuge').value, idade: document.getElementById('idade').value ? parseInt(document.getElementById('idade').value) : null, assinatura: document.getElementById('assinatura').value, acao: 'aprovar' });
-                btn.textContent = '✓ Aprovar'; btn.disabled = false;
-            };
-            async function rejeitar() { await postValidar({ id: document.getElementById('registo-id').value, acao: 'rejeitar' }); }
-            async function saltar() { await postValidar({ id: document.getElementById('registo-id').value, acao: 'saltar' }); }
-            document.addEventListener('keydown', (e) => {
-                if (e.target.tagName === 'INPUT') return;
-                if (e.key === 'Escape') saltar();
-                if (e.key === 'r' || e.key === 'R') rejeitar();
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
+    <script>
+        const img = document.getElementById('val-img');
+        if (img) {
+            img.addEventListener('error', () => {
+                const p = document.createElement('div');
+                p.className = 'muted';
+                p.textContent = 'Não foi possível pré-visualizar a imagem diretamente.';
+                img.replaceWith(p);
             });
-        </script>
-        {% else %}
-        <div class="validation-card empty-state">
-            <div style="font-size: 3rem; margin-bottom: 12px;">🎉</div>
-            <h2 style="font-size: 1.3rem; color: var(--text); margin-bottom: 8px;">Todos os registos atuais foram validados!</h2>
-            <p>Obrigado pelo contributo. Novos lotes de transcrições serão disponibilizados em breve.</p>
-            <div style="margin-top: 24px;">
-                <a href="/" class="doc-link" style="background: var(--accent); border-color: var(--accent); color: white;">Voltar à Pesquisa ➔</a>
-            </div>
-        </div>
-        {% endif %}
-    </div>
+        }
+
+        async function enviar(acao) {
+            const idEl = document.getElementById('v-id');
+            if (!idEl) return;
+            const payload = {
+                id: idEl.value,
+                acao,
+                nome: document.getElementById('v-nome').value.trim(),
+                sobrenome: document.getElementById('v-sobrenome').value.trim(),
+                freguesia: document.getElementById('v-freguesia').value.trim(),
+                data_obito: document.getElementById('v-data').value.trim(),
+                pai: document.getElementById('v-pai').value.trim(),
+                mae: document.getElementById('v-mae').value.trim(),
+                conjuge: document.getElementById('v-conjuge').value.trim(),
+                idade: document.getElementById('v-idade').value.trim()
+            };
+            try {
+                const res = await fetch('/api/validar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.status === 401 || res.status === 403) {
+                    document.getElementById('ro-banner').style.display = 'flex';
+                    GP.toast('Edição desativada: servidor em modo só de leitura.', 'error');
+                    return;
+                }
+                if (!res.ok) throw new Error('Falha ao guardar');
+                GP.toast('Validação guardada com sucesso.', 'success');
+                setTimeout(() => window.location.reload(), 650);
+            } catch (e) {
+                GP.toast('Erro ao guardar validação.', 'error');
+            }
+        }
+
+        document.querySelectorAll('[data-acao]').forEach(btn => {
+            btn.addEventListener('click', () => enviar(btn.dataset.acao));
+        });
+    </script>
 </body>
 </html>

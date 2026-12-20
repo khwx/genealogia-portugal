@@ -1,229 +1,223 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title id="title">Árvore — Genealogia Portugal</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<script src="https://d3js.org/d3.v7.min.js"></script>
-<style>
-:root{--bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3347;--text:#e8eaf6;--text2:#8b93b8;--accent:#6c63ff;--accent2:#8b83ff;--radius:12px}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
-.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
-.logo{font-weight:700;color:var(--text);text-decoration:none}
-.logo span{color:var(--accent2)}
-.nav-links{display:flex;align-items:center}
-.nav-link{color:var(--text2);text-decoration:none;font-size:0.9rem;margin-left:14px}
-.nav-link:hover{color:var(--text)}
-.menu-toggle{display:none;background:none;border:1px solid var(--border);color:var(--text);font-size:1.2rem;border-radius:8px;padding:4px 12px;cursor:pointer}
-@media(max-width:768px){.menu-toggle{display:block}.nav-links{display:none;position:absolute;top:60px;left:0;right:0;background:var(--bg2);flex-direction:column;align-items:stretch;padding:12px 24px 16px;gap:14px;border-bottom:1px solid var(--border);z-index:99}.nav-links.open{display:flex}.nav-link{margin-left:0}}
-.controls{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem}
-.btn:hover{border-color:var(--accent)}
-.btn-primary{background:var(--accent);border-color:var(--accent);color:white}
-#treeWrap{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at top, #1a1d27 0%, #0f1117 70%);min-height:60vh}
-#treeWrap svg{width:100%;height:calc(100vh - 140px);display:block}
-.tooltip{position:absolute;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:0.82rem;pointer-events:none;z-index:20;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,0.4);line-height:1.4}
-.tooltip h4{color:var(--accent2);font-size:0.9rem;margin-bottom:4px}
-.legend{position:absolute;bottom:16px;left:16px;background:rgba(26,29,39,0.92);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:0.75rem;display:flex;gap:12px;align-items:center}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.node{cursor:pointer}
- .node text{font-family:'Source Serif 4',serif;font-size:11px;fill:var(--text);pointer-events:none;font-weight:600}
- .font-mono-caps{font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;font-weight:500;font-size:0.7rem}
- .link{fill:none;stroke:#3a3f55;stroke-width:1.6px}
- /* timeline sidebar */
- .layout{display:flex;flex:1;min-height:0}
- #treeWrap{flex:1}
- .timeline-sidebar{width:280px;background:var(--bg2);border-left:1px solid var(--border);padding:16px;overflow-y:auto}
- .timeline{position:relative;padding-left:22px}
- .timeline::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--border);border-radius:2px}
- .tl-item{position:relative;padding:8px 0;display:flex;flex-direction:column;gap:2px}
- .tl-dot{position:absolute;left:-16px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--border);border:2px solid var(--bg2)}
- .tl-dot.active-DEAT{background:#db761f;border-color:#db761f}
- .tl-dot.active-BIRT{background:#6C63FF;border-color:#6C63FF}
- .tl-dot.active-MARR{background:#d4af37;border-color:#d4af37}
- .tl-label{font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;font-size:0.68rem;color:var(--text2);font-weight:600}
- .tl-value{font-size:0.85rem;color:var(--text)}
- @media(max-width:900px){.layout{flex-direction:column}.timeline-sidebar{width:100%;border-left:none;border-top:1px solid var(--border)}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Árvore Individual — Genealogia Portugal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+    <style>
+        .tree-wrap {
+            position: relative; background: var(--bg2);
+            border: 1px solid var(--border-subtle); border-radius: var(--radius);
+            height: 620px; overflow: hidden;
+        }
+        .tree-wrap svg { width: 100%; height: 100%; display: block; }
+        .tree-controls {
+            position: absolute; right: 16px; bottom: 16px;
+            display: flex; flex-direction: column; gap: 6px; z-index: 5;
+        }
+        .tree-tooltip {
+            position: fixed; pointer-events: none; z-index: 800;
+            background: var(--bg3); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); padding: 10px 14px;
+            font-size: 0.82rem; color: var(--text); max-width: 280px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); display: none;
+        }
+        .legend-row { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text2); margin-bottom: 14px; }
+        .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    </style>
 </head>
 <body>
-<div class="topbar">
-  <a href="/" class="logo" style="font-family:'Source Serif 4',serif;letter-spacing:-0.02em;font-weight:700;color:var(--text);text-decoration:none"><span style="color:#6C63FF">Genealogia</span> Portugal</a>
-  <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-  <div class="nav-links"><a href="/" class="nav-link">Pesquisa</a><a href="/pessoas" class="nav-link">Pessoas</a><a href="/family-tree" class="nav-link">Árvore Global</a></div>
-</div>
-<div class="controls">
-  <span id="headerName" style="font-weight:700;color:var(--text);font-family:'Source Serif 4',serif;letter-spacing:-0.01em">A carregar...</span>
-  <span class="font-mono-caps" style="color:var(--text2)" id="headerMeta"></span>
-  <div style="margin-left:auto;display:flex;gap:8px">
-    <a id="btnFicha" class="btn" href="#">Ficha →</a>
-    <button class="btn" onclick="zoomTo(1)">Centrar</button>
-    <button class="btn" onclick="zoomBy(1.3)">＋</button>
-    <button class="btn" onclick="zoomBy(0.77)">－</button>
-    <button class="btn btn-primary" onclick="exportSVG()">Exportar SVG</button>
-  </div>
-</div>
-<div class="layout">
-<div id="treeWrap"><div id="tooltip" class="tooltip" style="display:none"></div></div>
-<aside class="timeline-sidebar" id="timelineSidebar" style="display:none">
-  <h3 style="font-size:0.9rem;margin-bottom:10px;font-family:'Inter',sans-serif">🕰️ Linha do tempo</h3>
-  <div id="timelineContent"></div>
-  <div id="timelineDocBtn" style="margin-top:14px"></div>
-</aside>
-</div>
-<div class="legend"><span><span class="dot" style="background:#eab308"></span> Avós</span><span><span class="dot" style="background:#22c55e"></span> Pais</span><span><span class="dot" style="background:#6c63ff"></span> Pessoa</span><span><span class="dot" style="background:#38bdf8"></span> Filhos</span><span><span class="dot" style="background:#a78bfa"></span> Cônjuge</span></div>
+    <div id="gp-header"></div>
 
-<script>
-const PID = location.pathname.split('/').pop();
-let svg, g, zoomBehavior;
-let familiaData=null;
+    <main class="page-main">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Navegação">
+                <a href="/">Início</a><span>/</span>
+                <a href="/pessoas">Pessoas</a><span>/</span>
+                <a id="bc-person" href="/pessoas">Ficha</a><span>/</span>
+                <span>Árvore</span>
+            </nav>
 
-async function load(){
-  const r=await fetch(`/api/pessoa/${PID}/familia`);
-  if(!r.ok){ document.getElementById('headerName').textContent='Pessoa não encontrada'; return; }
-  familiaData=await r.json();
-  const p=familiaData.pessoa;
-  const nome=`${p.nome||''} ${p.sobrenome||''}`.trim()||`#${p.id}`;
-  document.getElementById('title').textContent=`Árvore de ${nome} — Genealogia Portugal`;
-  document.getElementById('headerName').textContent=`🌲 Árvore centrada em ${nome}`;
-  document.getElementById('headerMeta').textContent=`${p.freguesia||''} • ${p.data_obito||p.data_nascimento||''} • ${p.tipo_registo||'DEAT'}`;
-  document.getElementById('btnFicha').href=`/pessoa/${p.id}`;
-  renderTree(familiaData);
-  renderTimeline(p);
-}
-function fmtDate(d){ if(!d) return '—'; try{ const dt=new Date(d); if(isNaN(dt)) return d; return dt.toLocaleDateString('pt-PT'); }catch{return d;}}
-function renderTimeline(p){
-  const side=document.getElementById('timelineSidebar');
-  const cont=document.getElementById('timelineContent');
-  const btn=document.getElementById('timelineDocBtn');
-  if(!side||!cont) return;
-  side.style.display='block';
-  const hasNasc=!!p.data_nascimento, hasCas=!!p.data_casamento, hasOb=!!p.data_obito;
-  cont.innerHTML=`<div class="timeline">
-    <div class="tl-item"><span class="tl-dot ${hasNasc?'active-BIRT':''}"></span><span class="tl-label">Nascimento</span><span class="tl-value">${hasNasc?fmtDate(p.data_nascimento):'—'}</span></div>
-    <div class="tl-item"><span class="tl-dot ${hasNasc?'active-BIRT':''}"></span><span class="tl-label">Batismo</span><span class="tl-value">${fmtDate(p.data_nascimento)}</span></div>
-    <div class="tl-item"><span class="tl-dot ${hasCas?'active-MARR':''}"></span><span class="tl-label">Casamento</span><span class="tl-value">${hasCas?fmtDate(p.data_casamento):'—'}</span></div>
-    <div class="tl-item"><span class="tl-dot ${hasOb?'active-DEAT':''}"></span><span class="tl-label">Óbito</span><span class="tl-value">${hasOb?fmtDate(p.data_obito):'—'}</span></div>
-  </div>`;
-  btn.innerHTML = p.imagem_url ? `<a href="${p.imagem_url}" target="_blank" class="btn btn-primary" style="width:100%;justify-content:center;display:flex">📄 Ver documento original ↗</a>` : `<div style="color:var(--text2);font-size:0.82rem">Sem imagem disponível</div>`;
-}
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Diagrama familiar</div>
+                    <h1 class="page-title" id="at-title">Árvore genealógica</h1>
+                    <p class="page-lead" id="at-lead">Ascendentes, cônjuges, irmãos e descendentes sugeridos a partir dos registos paroquiais.</p>
+                </div>
+                <div class="page-actions" id="at-actions">
+                    <a href="/pessoas" class="btn btn-secondary btn-sm">Voltar à lista</a>
+                </div>
+            </div>
 
-function buildFullHierarchy(fam){
-  const p=fam.pessoa;
-  const nomeP=`${p.nome||''} ${p.sobrenome||''}`.trim()||p.nome||'Pessoa';
-  const centralNode={name:nomeP, type:'central', id:p.id, data:p};
-  // filhos
-  const filhosNodes=(fam.filhos||[]).map(f=>({name:f.nome||'Filho', type:'filho', id:f.id, data:f, conjuge:f.conjuge||null}));
-  if(filhosNodes.length) centralNode.children=filhosNodes;
-  // conjuge node as sibling of central (family union)
-  let familyNode;
-  if(p.conjuge){
-    const conj={name:p.conjuge, type:'conjuge', data:{conjuge:p.conjuge}};
-    familyNode={name:'Casal', type:'family', children:[centralNode, conj], isCasal:true};
-  } else {
-    familyNode=centralNode;
-  }
-  // parents
-  const paiNode = p.pai ? {name:p.pai, type:'pai', id: fam.pais?.find(x=>x.nome===p.pai)?.id} : null;
-  const maeNode = p.mae ? {name:p.mae, type:'mae', id: fam.pais?.find(x=>x.nome===p.mae)?.id} : null;
-  let parentsUnion;
-  if(paiNode && maeNode){
-    parentsUnion={name:'Pais', type:'family', children:[paiNode, maeNode]};
-    // avos para cada lado
-    const avosPaternos=[]; if(p.avo_paterno) avosPaternos.push({name:p.avo_paterno, type:'avo'}); if(p.avo_paterna) avosPaternos.push({name:p.avo_paterna, type:'avo'});
-    const avosMaternos=[]; if(p.avo_materno) avosMaternos.push({name:p.avo_materno, type:'avo'}); if(p.avo_materna) avosMaternos.push({name:p.avo_materna, type:'avo'});
-    if(avosPaternos.length) paiNode.children=[{name:'Avós paternos', type:'family', children: avosPaternos}];
-    if(avosMaternos.length) maeNode.children=[{name:'Avós maternos', type:'family', children: avosMaternos}];
-    // top root: avos -> pais -> pessoa -> filhos
-    // We'll make hierarchy top-down: root = family of avos
-    const topChildren=[];
-    if(avosPaternos.length || avosMaternos.length){
-      topChildren.push({name:'Avós', type:'family', children:[...avosPaternos, ...avosMaternos]});
-    }
-    return {name:'Família de '+nomeP, type:'root', children:[...topChildren, {name:'Pais', type:'family', children:[paiNode, maeNode]}, familyNode]};
-  } else if(paiNode || maeNode){
-    const par=paiNode||maeNode;
-    const avos=[]; if(p.avo_paterno) avos.push({name:p.avo_paterno, type:'avo'}); if(p.avo_paterna) avos.push({name:p.avo_paterna, type:'avo'}); if(p.avo_materno) avos.push({name:p.avo_materno, type:'avo'}); if(p.avo_materna) avos.push({name:p.avo_materna, type:'avo'});
-    if(avos.length){
-      return {name:'Família de '+nomeP, type:'root', children:[{name:'Avós', type:'family', children:avos}, par, familyNode]};
-    }
-    return {name:'Família de '+nomeP, type:'root', children:[par, familyNode]};
-  } else {
-    // no parents, just avos + central
-    const avos=[]; if(p.avo_paterno) avos.push({name:p.avo_paterno, type:'avo'}); if(p.avo_paterna) avos.push({name:p.avo_paterna, type:'avo'}); if(p.avo_materno) avos.push({name:p.avo_materno, type:'avo'}); if(p.avo_materna) avos.push({name:p.avo_materna, type:'avo'});
-    if(avos.length){
-      return {name:'Família de '+nomeP, type:'root', children:[{name:'Avós', type:'family', children:avos}, familyNode]};
-    }
-    // fallback: just central + filhos
-    if(filhosNodes.length) return familyNode;
-    return centralNode;
-  }
-}
+            <div class="legend-row">
+                <span><span class="legend-dot" style="background:#8179ff"></span>Pessoa principal</span>
+                <span><span class="legend-dot" style="background:#e2b857"></span>Cônjuge / Casamento</span>
+                <span><span class="legend-dot" style="background:#34d399"></span>Filhos / Descendentes</span>
+                <span><span class="legend-dot" style="background:#e5935c"></span>Pais / Irmãos</span>
+            </div>
 
-function renderTree(fam){
-  const wrap=document.getElementById('treeWrap');
-  wrap.innerHTML='<div id="tooltip" class="tooltip" style="display:none"></div>';
-  const width=wrap.clientWidth; const height=Math.max(600, window.innerHeight-140);
-  const hierarchy=buildFullHierarchy(fam);
-  const root=d3.hierarchy(hierarchy);
-  // layout: tree top-down, width = breadth, height = depth
-  const treeLayout=d3.tree().nodeSize([140, 110]).separation((a,b)=> a.parent===b.parent?1.2:1.6);
-  treeLayout(root);
-  // compute bounds
-  let x0=Infinity, x1=-Infinity; root.each(d=>{ if(d.x<x0) x0=d.x; if(d.x>x1) x1=d.x; });
-  const svgWidth=Math.max(width, (x1-x0)+280);
-  svg=d3.select('#treeWrap').append('svg').attr('width','100%').attr('height', height).attr('viewBox',`0 0 ${svgWidth} ${height}`).style('background','transparent');
-  g=svg.append('g');
-  zoomBehavior=d3.zoom().scaleExtent([0.2,3]).on('zoom', e=> g.attr('transform', e.transform));
-  svg.call(zoomBehavior);
-  const yOffset=80;
-  const xOffset= svgWidth/2 - (x0+x1)/2;
-  // links
-  g.selectAll('.link').data(root.links()).join('path').attr('class','link').attr('d', d3.linkVertical().x(d=>d.x + xOffset).y(d=>d.y + yOffset));
-  // nodes
-  const node=g.selectAll('.node').data(root.descendants()).join('g').attr('class',d=>`node node--${d.data.type}`).attr('transform', d=>`translate(${d.x + xOffset},${d.y + yOffset})`).on('click', (e,d)=>{ if(d.data.id) location.href=`/pessoa/${d.data.id}`; else if(d.data.type==='filho'||d.data.type==='pai'||d.data.type==='mae') location.href=`/pessoas?q=${encodeURIComponent(d.data.name.split(' ')[0])}`; }).on('mouseover', (e,d)=> showTip(e,d)).on('mouseout', hideTip);
-  node.append('circle').attr('r', d=> d.data.type==='central'?16 : d.data.type==='root'?6 : d.data.type==='family'?5 : 11).attr('fill', d=>{
-    if(d.data.type==='central') return '#6c63ff';
-    if(d.data.type==='pai'||d.data.type==='mae') return '#22c55e';
-    if(d.data.type==='avo') return '#eab308';
-    if(d.data.type==='filho') return '#38bdf8';
-    if(d.data.type==='conjuge') return '#a78bfa';
-    if(d.data.type==='family'||d.data.type==='root') return '#334155';
-    return '#64748b';
-  }).attr('stroke','var(--border)').attr('stroke-width',2);
-  node.append('text').attr('dy','0.32em').attr('y', d=> d.children? -18 : 22).attr('text-anchor','middle').text(d=> d.data.name.length>22? d.data.name.slice(0,22)+'…' : d.data.name).style('font-size', d=> d.data.type==='central'?'12px':'10px').style('font-weight', d=> d.data.type==='central'?'700':'500');
-  // initial zoom centered
-  const initial = d3.zoomIdentity.translate(0,20).scale(0.95);
-  svg.call(zoomBehavior.transform, initial);
-}
+            <div class="tree-wrap" id="tree-wrap">
+                <div class="state-box" style="border:none;background:transparent;padding-top:200px"><div class="spinner"></div>A construir árvore...</div>
+                <div class="tree-controls">
+                    <button type="button" class="btn btn-secondary btn-sm" id="z-in" title="Aproximar">+</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="z-out" title="Afastar">-</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="z-reset" title="Repor vista">1:1</button>
+                </div>
+            </div>
+        </div>
+    </main>
 
-function showTip(e,d){
-  const t=document.getElementById('tooltip');
-  if(d.data.type==='family'||d.data.type==='root'){ t.style.display='none'; return; }
-  t.style.display='block';
-  t.style.left=(e.pageX+12)+'px'; t.style.top=(e.pageY-20)+'px';
-  const dd=d.data.data||{};
-  let html=`<h4>${d.data.name}</h4>`;
-  if(d.data.type==='central') html+=`<div style="color:var(--text2)">Pessoa central • <a href="/pessoa/${d.data.id}" style="color:var(--accent2)">ver ficha →</a></div>`;
-  if(dd.freguesia) html+=`<div style="color:var(--text2)">Freguesia: <span style="color:var(--text)">${dd.freguesia}</span></div>`;
-  if(dd.data_obito||dd.data_nascimento) html+=`<div style="color:var(--text2)">Data: <span style="color:var(--text)">${dd.data_obito||dd.data_nascimento}</span></div>`;
-  if(d.data.type==='avo') html+=`<div style="color:var(--text2)">Avô/avó</div>`;
-  t.innerHTML=html;
-}
-function hideTip(){ document.getElementById('tooltip').style.display='none';}
-function zoomBy(k){ svg.transition().call(zoomBehavior.scaleBy, k); }
-function zoomTo(s){ svg.transition().call(zoomBehavior.transform, d3.zoomIdentity.scale(s)); }
-function exportSVG(){
-  const el=document.querySelector('#treeWrap svg');
-  const data=new XMLSerializer().serializeToString(el);
-  const blob=new Blob([data],{type:'image/svg+xml'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a'); a.href=url; a.download=`arvore-${PID}.svg`; a.click();
-}
-window.addEventListener('resize', ()=> { if(familiaData) renderTree(familiaData); });
-load();
-</script>
+    <div class="tree-tooltip" id="tooltip"></div>
+    <div id="gp-footer"></div>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const pid = window.location.pathname.split('/').filter(Boolean).pop();
+
+        function fullName(p) {
+            if (!p) return 'Desconhecido';
+            return [p.nome, p.sobrenome].filter(Boolean).join(' ') || 'Desconhecido';
+        }
+
+        function matchIdByName(list, name) {
+            if (!Array.isArray(list) || !name) return null;
+            const norm = String(name).trim().toLowerCase();
+            const found = list.find(x => fullName(x).toLowerCase() === norm || String(x.nome || '').trim().toLowerCase() === norm);
+            return found ? found.id : null;
+        }
+
+        function positionTooltip(tip, clientX, clientY) {
+            const pad = 14;
+            const w = tip.offsetWidth || 220;
+            const h = tip.offsetHeight || 80;
+            const left = Math.min(window.innerWidth - w - pad, Math.max(pad, clientX + pad));
+            const top = Math.min(window.innerHeight - h - pad, Math.max(pad, clientY + pad));
+            tip.style.left = `${left}px`;
+            tip.style.top = `${top}px`;
+        }
+
+        function buildHierarchy(fam) {
+            const p = fam.pessoa || {};
+            const children = [];
+            const pais = Array.isArray(fam.pais) ? fam.pais : [];
+            const conjuges = Array.isArray(fam.conjuges) ? fam.conjuges : [];
+            const filhos = Array.isArray(fam.filhos) ? fam.filhos : [];
+            const irmaos = Array.isArray(fam.irmaos) ? fam.irmaos : [];
+
+            const asc = [];
+            if (p.pai) asc.push({ name: p.pai, role: 'Pai', color: '#e5935c', id: matchIdByName(pais, p.pai) });
+            if (p.mae) asc.push({ name: p.mae, role: 'Mãe', color: '#e5935c', id: matchIdByName(pais, p.mae) });
+            if (asc.length) children.push({ name: 'Pais', role: 'Ascendência', color: '#e5935c', children: asc });
+
+            if (p.conjuge || conjuges.length) {
+                const cj = conjuges.length
+                    ? conjuges.map(c => ({ name: fullName(c), role: 'Cônjuge', color: '#e2b857', id: c.id, data: c }))
+                    : [{ name: p.conjuge, role: 'Cônjuge', color: '#e2b857' }];
+                children.push({ name: 'Cônjuge(s)', role: 'Casamento', color: '#e2b857', children: cj });
+            }
+            if (filhos.length) {
+                children.push({
+                    name: `Filhos (${filhos.length})`,
+                    role: 'Descendência',
+                    color: '#34d399',
+                    children: filhos.slice(0, 25).map(f => ({ name: fullName(f), role: 'Filho(a)', color: '#34d399', id: f.id, data: f }))
+                });
+            }
+            if (irmaos.length) {
+                children.push({
+                    name: `Irmãos (${irmaos.length})`,
+                    role: 'Colaterais',
+                    color: '#e5935c',
+                    children: irmaos.slice(0, 25).map(i => ({ name: fullName(i), role: 'Irmão/Irmã', color: '#e5935c', id: i.id, data: i }))
+                });
+            }
+            return d3.hierarchy({ name: fullName(p), role: GP.tipoLabel(p.tipo_registo), color: '#8179ff', id: p.id, data: p, children });
+        }
+
+        async function load() {
+            GP.setProgress(25);
+            try {
+                const res = await fetch(`/api/pessoa/${encodeURIComponent(pid)}/familia`);
+                if (!res.ok) throw new Error();
+                const fam = await res.json();
+                const p = fam.pessoa || {};
+                const nm = fullName(p);
+                const imgUrl = GP.safeUrl(p.imagem_url);
+
+                document.title = `Árvore de ${nm} — Genealogia Portugal`;
+                document.getElementById('at-title').textContent = nm;
+                document.getElementById('bc-person').textContent = nm;
+                document.getElementById('bc-person').href = `/pessoa/${encodeURIComponent(pid)}`;
+                document.getElementById('at-lead').textContent = [p.freguesia, p.concelho, GP.formatDate(p.data_obito || p.data_nascimento || p.data_casamento)].filter(Boolean).join(' · ');
+
+                const act = document.getElementById('at-actions');
+                act.innerHTML = `<a href="/pessoa/${encodeURIComponent(pid)}" class="btn btn-primary btn-sm">Ver ficha completa</a>` +
+                    (imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Imagem original</a>` : '') +
+                    `<a href="/family-tree" class="btn btn-ghost btn-sm">Árvore geral</a>`;
+
+                const wrap = document.getElementById('tree-wrap');
+                const controls = wrap.querySelector('.tree-controls');
+                wrap.innerHTML = '';
+                wrap.appendChild(controls);
+
+                const width = wrap.clientWidth || 1000;
+                const height = wrap.clientHeight || 620;
+                const root = buildHierarchy(fam);
+                d3.tree().nodeSize([38, 220])(root);
+
+                const svg = d3.select(wrap).insert('svg', '.tree-controls').attr('width', width).attr('height', height);
+                const g = svg.append('g');
+                const zoom = d3.zoom().scaleExtent([0.3, 3]).on('zoom', e => g.attr('transform', e.transform));
+                svg.call(zoom);
+                const initTransform = d3.zoomIdentity.translate(180, height / 2);
+                svg.call(zoom.transform, initTransform);
+
+                document.getElementById('z-in').addEventListener('click', () => svg.transition().duration(250).call(zoom.scaleBy, 1.25));
+                document.getElementById('z-out').addEventListener('click', () => svg.transition().duration(250).call(zoom.scaleBy, 0.8));
+                document.getElementById('z-reset').addEventListener('click', () => svg.transition().duration(250).call(zoom.transform, initTransform));
+
+                g.selectAll('.link').data(root.links()).join('path')
+                    .attr('fill', 'none').attr('stroke', '#333a52').attr('stroke-width', 1.6)
+                    .attr('d', d3.linkHorizontal().x(d => d.y).y(d => d.x));
+
+                const tip = document.getElementById('tooltip');
+                const nodes = g.selectAll('.node').data(root.descendants()).join('g')
+                    .attr('transform', d => `translate(${d.y},${d.x})`)
+                    .style('cursor', d => d.data.id ? 'pointer' : 'default')
+                    .on('click', (_, d) => { if (d.data.id && String(d.data.id) !== String(pid)) window.location.href = `/pessoa/${encodeURIComponent(d.data.id)}`; })
+                    .on('mousemove', (ev, d) => {
+                        const dt = d.data.data ? (d.data.data.data_obito || d.data.data.data_nascimento || d.data.data.data_casamento || '') : '';
+                        tip.innerHTML = `<div class="serif" style="font-weight:700;font-size:0.96rem">${esc(d.data.name)}</div>
+                            <div class="muted" style="margin-top:2px">${esc(d.data.role || '')}${dt ? ' · ' + esc(GP.formatDate(dt)) : ''}</div>
+                            ${d.data.data && d.data.data.freguesia ? `<div class="subtle" style="margin-top:2px">${esc(d.data.data.freguesia)}</div>` : ''}`;
+                        tip.style.display = 'block';
+                        positionTooltip(tip, ev.clientX, ev.clientY);
+                    })
+                    .on('mouseleave', () => { tip.style.display = 'none'; });
+
+                nodes.append('circle').attr('r', d => d.depth === 0 ? 10 : 7)
+                    .attr('fill', d => d.data.color || '#6c63ff')
+                    .attr('stroke', '#0f1117').attr('stroke-width', 2);
+
+                nodes.append('text').attr('dy', '0.32em').attr('x', d => d.children ? -14 : 14)
+                    .attr('text-anchor', d => d.children ? 'end' : 'start')
+                    .attr('fill', '#eef0f8').attr('font-size', d => d.depth === 0 ? '13px' : '12px')
+                    .attr('font-family', 'Source Serif 4, Georgia, serif')
+                    .attr('font-weight', d => d.depth === 0 ? 700 : 600)
+                    .text(d => d.data.name);
+            } catch (e) {
+                document.getElementById('tree-wrap').innerHTML = '<div class="state-box" style="border:none;background:transparent;padding-top:180px"><h3>Erro ao carregar árvore</h3><p>Não foi possível obter os dados familiares desta pessoa.</p></div>';
+                GP.toast('Erro ao carregar árvore individual.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
+        load();
+    </script>
 </body>
 </html>

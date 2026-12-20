@@ -3,311 +3,208 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Genealogia Portugal — Mapa de Distribuição</title>
+    <title>Mapa das Freguesias — Genealogia Portugal</title>
+    <meta name="description" content="Mapa interativo dos registos paroquiais por freguesia nos concelhos de Celorico da Beira, Trancoso e Pinhel.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <style>
-        :root { --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a; --border: #2e3347; --text: #e8eaf6; --text2: #8b93b8; --accent: #6c63ff; --accent2: #8b83ff; --green: #22c55e; --radius: 12px; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-        .topbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-        .logo { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 8px; }
-        .logo span { color: var(--accent2); }
-        .nav-links { display: flex; gap: 16px; }
-        .nav-link { color: var(--text2); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color .2s; }
-        .nav-link:hover, .nav-link.active { color: var(--text); }
-        .menu-toggle { display: none; background: none; border: 1px solid var(--border); color: var(--text); font-size: 1.2rem; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
-        @media (max-width: 768px) {
-            .menu-toggle { display: block; }
-            .nav-links { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--bg2); flex-direction: column; padding: 12px 24px 16px; gap: 14px; border-bottom: 1px solid var(--border); z-index: 99; }
-            .nav-links.open { display: flex; }
+        #map {
+            height: 540px; width: 100%; border-radius: var(--radius);
+            border: 1px solid var(--border-subtle); background: var(--bg2);
         }
-        .hero { text-align: center; padding: 40px 20px 20px; }
-        .hero h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
-        .hero p { color: var(--text2); font-size: 1.05rem; max-width: 600px; margin: 0 auto; }
-        .map-wrapper { max-width: 1100px; margin: 0 auto 50px; padding: 0 20px; width: 100%; }
-        .map-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
-        #map { height: 65vh; width: 100%; border-radius: 8px; z-index: 1; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
-        .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-align: center; }
-        .stat-val { font-size: 1.8rem; font-weight: 700; color: var(--accent2); margin-top: 4px; }
-        .stat-lbl { color: var(--text2); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
-        @media (max-width: 640px) {
-            .topbar { padding: 0 14px; height: 56px; }
-            .hero h1 { font-size: 1.6rem; }
-            #map { height: 55vh; }
-            .map-wrapper { padding: 0 14px; }
-            .map-card { padding: 14px; }
+        .leaflet-popup-content-wrapper { background: var(--bg2); color: var(--text); border: 1px solid var(--border); }
+        .leaflet-popup-tip { background: var(--bg2); }
+        .leaflet-popup-content a { color: var(--accent-hover); text-decoration: none; font-weight: 600; }
+        .leaflet-popup-content a:hover { text-decoration: underline; }
+        .unmapped-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .unmapped-link {
+            font-size: 0.84rem; color: var(--text2); text-decoration: none;
+            padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+            background: var(--bg);
         }
+        .unmapped-link:hover { color: var(--text); border-color: var(--accent-hover); }
     </style>
 </head>
 <body>
-    <div id="topProgress" style="position:fixed; top:0; left:0; height:3px; width:0%; background: linear-gradient(90deg, #6c63ff, #8b83ff); z-index:9999; transition: width 0.3s ease, opacity 0.3s; opacity:1;"></div>
-    <div class="topbar">
-        <a href="/" class="logo">Genealogia <span>Portugal</span></a>
-        <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-        <div class="nav-links">
-            <a href="/" class="nav-link">Pesquisa</a>
-            <a href="/batismos" class="nav-link">Batismos 👶</a>
-            <a href="/casamentos" class="nav-link">Casamentos 💍</a>
-            <a href="/family-tree" class="nav-link">Árvore 🌲</a>
-            <a href="/mapa" class="nav-link active">Mapa</a>
-            <a href="/cobertura.html" class="nav-link">Cobertura</a>
-            <a href="/validar" class="nav-link">Revisão</a>
-        </div>
-    </div>
+    <div id="gp-header"></div>
 
-    <div class="hero">
-        <h1>Distribuição Geográfica de Registos</h1>
-        <p>Análise de concentração de óbitos e registos paroquiais por concelho e freguesia.</p>
-    </div>
-
-    <div class="map-wrapper">
-        <div class="stats-grid" id="statsGrid">
-            <div class="stat-card">
-                <div class="stat-lbl">Total na BD</div>
-                <div class="stat-val" id="statTotal">8.754</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-lbl">Freguesias Mapeadas</div>
-                <div class="stat-val" id="statFregs">12</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-lbl">Concelhos</div>
-                <div class="stat-val" id="statConcelhos">1</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-lbl">Freguesia com Mais Registos</div>
-                <div class="stat-val" style="font-size: 1.3rem; margin-top: 10px;" id="statTop">Mesquitela</div>
-            </div>
-        </div>
-
-        <div class="map-card" style="position: relative;">
-            <div id="map"></div>
-            <div id="heatLegend" style="position: absolute; bottom: 18px; left: 18px; background: rgba(26,29,39,0.92); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; z-index: 10; font-family: Inter, sans-serif; color: var(--text); box-shadow: 0 4px 14px rgba(0,0,0,0.4);">
-                <div style="font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px;">Densidade de registos</div>
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.7rem; color: var(--text2);">
-                    <span id="legendMin">0</span>
-                    <div style="flex: 1; width: 120px; height: 10px; border-radius: 6px; background: linear-gradient(90deg, #3b82f6, #22c55e, #eab308, #ef4444);"></div>
-                    <span id="legendMax">0</span>
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Geografia paroquial</div>
+                    <h1 class="page-title">Mapa das Freguesias</h1>
+                    <p class="page-lead">Distribuição geográfica dos registos paroquiais indexados nos concelhos de Celorico da Beira, Trancoso e Pinhel.</p>
+                </div>
+                <div class="page-actions">
+                    <div class="segmented" role="group" aria-label="Filtrar por concelho" id="conc-filter">
+                        <button type="button" data-conc="" class="active">Todos</button>
+                        <button type="button" data-conc="Celorico da Beira">Celorico</button>
+                        <button type="button" data-conc="Trancoso">Trancoso</button>
+                        <button type="button" data-conc="Pinhel">Pinhel</button>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="map-card" id="unmappedCard" style="margin-top: 24px; display: none;">
-            <h3 style="color: var(--text); margin-bottom: 6px; font-size: 1.15rem;">Freguesias ainda sem marcador</h3>
-            <p style="color: var(--text2); font-size: 0.9rem; margin-bottom: 12px;">Com registos na base de dados mas sem coordenadas no mapa. Pesquisa direta:</p>
-            <div id="unmappedList" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
-        </div>
-
-        <div class="map-card" style="margin-top: 24px;">
-            <h3 style="color: var(--text); margin-bottom: 6px; font-size: 1.15rem;">Distribuição por Século (clique para filtrar)</h3>
-            <p style="color: var(--text2); font-size: 0.9rem; margin-bottom: 18px;">Volume de registos de óbitos indexados por século civil.</p>
-            <div id="seculosChart" style="display: flex; flex-direction: column; gap: 12px;"></div>
-        </div>
-        <div class="map-card" style="margin-top: 24px;">
-            <h3 style="color: var(--text); margin-bottom: 6px; font-size: 1.15rem;">Timeline por Década (clique para filtrar)</h3>
-            <p style="color: var(--text2); font-size: 0.9rem; margin-bottom: 18px;">Evolução por década — clique numa década para ver os registos.</p>
-            <div id="decadasChart" style="display: flex; flex-direction: column; gap: 8px;"></div>
-        </div>
-        <div class="map-card" style="margin-top: 24px;">
-            <h3 style="color: var(--text); margin-bottom: 6px; font-size: 1.15rem;">Top Sobrenomes & Idades</h3>
-            <p style="color: var(--text2); font-size: 0.9rem; margin-bottom: 18px;">Apelidos mais frequentes e distribuição por faixa etária.</p>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <div><div style="font-size: 0.8rem; color: var(--text2); margin-bottom: 8px; font-weight: 600;">TOP SOBRENOMES</div><div id="topNomes" style="display: flex; flex-direction: column; gap: 6px;"></div></div>
-                <div><div style="font-size: 0.8rem; color: var(--text2); margin-bottom: 8px; font-weight: 600;">POR IDADE</div><div id="idadeChart" style="display: flex; flex-direction: column; gap: 6px;"></div></div>
+            <div class="kpi-strip">
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="m-total">—</div>
+                    <div class="kpi-label">Registos georreferenciados</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="m-mapped">—</div>
+                    <div class="kpi-label">Freguesias no mapa</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="m-unmapped">—</div>
+                    <div class="kpi-label">Sem coordenadas</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="m-top">—</div>
+                    <div class="kpi-label">Freguesia com mais registos</div>
+                </div>
             </div>
+
+            <div id="map" style="margin-bottom:24px"></div>
+
+            <div class="split-2">
+                <section class="panel">
+                    <h2 class="panel-title">Maiores freguesias</h2>
+                    <div class="bar-list" id="top-fregs"><div class="muted">A carregar...</div></div>
+                </section>
+                <section class="panel">
+                    <h2 class="panel-title">Séculos representados</h2>
+                    <div class="bar-list" id="seculos-chart"><div class="muted">A carregar...</div></div>
+                </section>
+            </div>
+
+            <section class="panel" id="unmapped-panel" style="display:none">
+                <h2 class="panel-title">Freguesias sem coordenadas registadas</h2>
+                <div class="unmapped-list" id="unmapped-list"></div>
+            </section>
         </div>
-    </div>
+    </main>
 
+    <div id="gp-footer"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/js/archive.js"></script>
     <script>
-        const map = L.map('map').setView([40.633, -7.392], 12);
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+        let allData = [];
+        let activeConc = '';
+        let map = null;
+        let layerGroup = null;
 
-        // Usar tema escuro para o mapa (CartoDB Dark Matter)
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            subdomains: 'abcd',
-            maxZoom: 19
-        }).addTo(map);
+        function renderMap() {
+            const filtered = allData.filter(d => !activeConc || d.concelho === activeConc);
+            const mapped = filtered.filter(d => Array.isArray(d.coords) && d.coords.length === 2);
+            const unmapped = filtered.filter(d => !Array.isArray(d.coords) || d.coords.length !== 2);
+            const total = filtered.reduce((acc, d) => acc + (d.count || 0), 0);
+            const sorted = [...filtered].sort((a, b) => (b.count || 0) - (a.count || 0));
 
-        function setProgress(p) { const el=document.getElementById('topProgress'); if(!el) return; el.style.width=p+'%'; el.style.opacity=p>=100?'0':'1'; if(p>=100) setTimeout(()=>el.style.width='0%', 400); }
-        async function loadMapData() {
-            try {
-                setProgress(20);
-                const resp = await fetch('/api/mapa');
-                setProgress(60);
-                const data = await resp.json();
-                setProgress(80);
+            document.getElementById('m-total').textContent = fmt(total);
+            document.getElementById('m-mapped').textContent = fmt(mapped.length);
+            document.getElementById('m-unmapped').textContent = fmt(unmapped.length);
+            document.getElementById('m-top').textContent = sorted.length ? sorted[0].freguesia : '—';
 
-                let total = 0;
-                let maxCount = 0;
-                let minCount = Infinity;
-                let topFreguesia = '-';
-
-                data.forEach(item => {
-                    total += item.count;
-                    if (item.count > maxCount) {
-                        maxCount = item.count;
-                        topFreguesia = `${item.freguesia} (${item.count})`;
-                    }
-                    if (item.count > 0 && item.count < minCount) minCount = item.count;
-                });
-                if (!isFinite(minCount)) minCount = 0;
-                // Freguesias com registos mas sem coordenadas (ex: Trancoso):
-                // sem marcador, mas contam para os totais e têm link de pesquisa.
-                const unmapped = data.filter(d => d.count > 0 && !d.coords);
-                const concSet = new Set(data.filter(d => d.count > 0).map(d => d.concelho || 'Celorico da Beira'));
-
-                // Cor por densidade: gradiente que varia com o número de registos
-                // (azul escuro -> azul claro -> verde -> amarelo -> vermelho)
-                function densityColor(count) {
-                    if (count <= 0) return '#6c63ff';
-                    const t = Math.min(1, (count - minCount) / Math.max(1, maxCount - minCount));
-                    const stops = [ [0, '#3b82f6'], [0.33, '#22c55e'], [0.66, '#eab308'], [1, '#ef4444'] ];
-                    for (let i = 1; i < stops.length; i++) {
-                        if (t <= stops[i][0]) {
-                            const [x0, c0] = stops[i - 1];
-                            const [x1, c1] = stops[i];
-                            const f = (t - x0) / Math.max(0.0001, (x1 - x0));
-                            const parse = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
-                            const a = parse(c0), b = parse(c1);
-                            const mix = a.map((v, i) => Math.round(v + (b[i] - v) * f));
-                            return `rgb(${mix[0]},${mix[1]},${mix[2]})`;
-                        }
-                    }
-                    return '#ef4444';
-                }
-
-                data.forEach(item => {
-                    if (item.coords && item.count > 0) {
-                        const radius = Math.max(8, Math.sqrt(item.count) * 2.5);
-                        const heatColor = densityColor(item.count);
-                        // Períodos cronológicos (séculos) com registos para esta freguesia
-                        const roman = {16:'XVI',17:'XVII',18:'XVIII',19:'XIX',20:'XX',21:'XXI'};
-                        const periodos = item.periodos || {};
-                        const periodosKeys = Object.keys(periodos).map(Number).sort((a,b)=>a-b);
-                        let periodosHtml = '';
-                        if (periodosKeys.length) {
-                            periodosHtml = '<div style="margin-top: 6px; font-size: 0.85rem; line-height: 1.5;">' +
-                                periodosKeys.slice(0, 4).map(s => {
-                                    const label = roman[s] || (s + 'º');
-                                    return `<span style="display:inline-block; margin-right:8px; color:#374151;"><strong>${label}</strong>: ${periodos[s].toLocaleString('pt-PT')}</span>`;
-                                }).join('') +
-                                (periodosKeys.length > 4 ? `<span style="color:#374151;">+${periodosKeys.length - 4} séc.</span>` : '') +
-                                '</div>';
-                        }
-                        L.circleMarker([item.coords[0], item.coords[1]], {
-                            radius: radius,
-                            fillColor: heatColor,
-                            color: '#1f2937',
-                            weight: 1.5,
-                            opacity: 1,
-                            fillOpacity: 0.8
-                        })
-                        .bindPopup(`
-                            <div style="color: #111; font-family: Inter, sans-serif; padding: 4px; min-width: 220px;">
-                                <strong style="font-size: 1.1rem; color: #4f46e5;">${item.freguesia}</strong><br>
-                                <span style="font-size: 0.85rem; color: #6b7280;">${item.concelho || 'Celorico da Beira'}</span><br>
-                                <span style="font-size: 0.95rem;"><strong>${item.count.toLocaleString('pt-PT')}</strong> registos indexados</span>
-                                ${periodosHtml}
-                                <a href="/?q=${encodeURIComponent(item.freguesia)}" style="color: #2563eb; font-size: 0.85rem; text-decoration: underline; margin-top: 6px; display: inline-block;">Ver registos desta freguesia ➔</a>
-                            </div>
-                        `)
-                        .addTo(map);
-                    }
-                });
-
-                document.getElementById('statTotal').textContent = total.toLocaleString('pt-PT');
-                document.getElementById('statFregs').textContent = data.filter(d => d.count > 0).length;
-                document.getElementById('statConcelhos').textContent = concSet.size;
-                document.getElementById('statTop').textContent = topFreguesia;
-                document.getElementById('legendMin').textContent = minCount.toLocaleString('pt-PT');
-                document.getElementById('legendMax').textContent = maxCount.toLocaleString('pt-PT');
-                if (unmapped.length) {
-                    document.getElementById('unmappedCard').style.display = 'block';
-                    document.getElementById('unmappedList').innerHTML = unmapped
-                        .sort((a,b) => b.count - a.count)
-                        .map(d => `<a href="/?freguesia=${encodeURIComponent(d.freguesia)}&concelho=${encodeURIComponent(d.concelho||'')}" style="background: var(--bg3); border: 1px solid var(--border); color: var(--text); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; text-decoration: none;">${d.freguesia} (${d.count.toLocaleString('pt-PT')})</a>`).join('');
-                }
-                setProgress(100);
-            } catch (e) {
-                console.error("Erro ao carregar dados do mapa:", e);
-                setProgress(100);
-            }
-        }
-
-        async function loadDecadas() {
-            try {
-                const resp = await fetch('/api/decadas');
-                const json = await resp.json();
-                const data = json.decadas || [];
-                const container = document.getElementById('decadasChart');
-                if (!container) return;
-                if (!data.length) { container.innerHTML = '<div style="color: var(--text2); font-size: 0.9rem;">Sem dados por década.</div>'; return; }
-                const max = Math.max(...data.map(d => d.count));
-                container.innerHTML = data.map(d => {
-                    const pct = max > 0 ? (d.count / max) * 100 : 0;
-                    return `<a href="/?from_year=${d.decada}&to_year=${d.decada+9}" style="display: flex; align-items: center; gap: 12px; text-decoration: none; cursor: pointer;"><div style="width: 64px; text-align: right; color: var(--accent2); font-weight: 600; font-size: 0.85rem;">${d.decada}s</div><div style="flex: 1; background: var(--bg3); border-radius: 8px; height: 22px; overflow: hidden; border: 1px solid var(--border);"><div style="width: ${pct}%; height: 100%; background: linear-gradient(90deg, #22c55e, #06b6d4); border-radius: 8px;"></div></div><div style="width: 60px; color: var(--text2); font-size: 0.82rem; text-align: right;">${d.count.toLocaleString('pt-PT')}</div></a>`;
-                }).join('');
-            } catch {}
-        }
-        async function loadExtras() {
-            try {
-                const resp = await fetch('/api/stats-extras');
-                const json = await resp.json();
-                const top = json.top_sobrenomes || [];
-                const idades = json.idade_dist || [];
-                const c1 = document.getElementById('topNomes');
-                if (c1) {
-                    const max = Math.max(...top.map(t=>t.count),1);
-                    c1.innerHTML = top.map(t => `<a href="/?q=${encodeURIComponent(t.nome)}" style="display:flex; justify-content: space-between; background: var(--bg3); border:1px solid var(--border); border-radius:6px; padding:6px 10px; text-decoration:none; color: var(--text); font-size:0.82rem;"><span>${t.nome}</span><span style="color: var(--accent2); font-weight:600;">${t.count}</span></a>`).join('');
-                }
-                const c2 = document.getElementById('idadeChart');
-                if (c2) {
-                    const max2 = Math.max(...idades.map(d=>d.count),1);
-                    c2.innerHTML = idades.map(d => { const pct=(d.count/max2)*100; return `<div style="display:flex; align-items:center; gap:8px; font-size:0.8rem;"><span style="width:50px; color: var(--text2);">${d.faixa}</span><div style="flex:1; background: var(--bg3); border-radius:6px; height:14px; overflow:hidden; border:1px solid var(--border);"><div style="width:${pct}%; height:100%; background: var(--accent);"></div></div><span style="color:var(--text); font-size:0.75rem;">${d.count}</span></div>`}).join('');
-                }
-            } catch {}
-        }
-        async function loadSeculos() {
-            try {
-                setProgress(30);
-                const resp = await fetch('/api/seculos');
-                const json = await resp.json();
-                setProgress(90);
-                const data = json.seculos || [];
-                const container = document.getElementById('seculosChart');
-                if (!data.length) {
-                    container.innerHTML = '<div style="color: var(--text2); font-size: 0.9rem;">Sem dados de data disponíveis.</div>';
-                    return;
-                }
-                const max = Math.max(...data.map(d => d.count));
-                const roman = {16:'XVI',17:'XVII',18:'XVIII',19:'XIX',20:'XX',21:'XXI'};
-                container.innerHTML = data.map(d => {
-                    const pct = max > 0 ? (d.count / max) * 100 : 0;
-                    const label = roman[d.seculo] || d.seculo + 'º';
-                    const total = d.count.toLocaleString('pt-PT');
-                    return `
-                        <a href="/?from_year=${(parseInt(d.seculo)-1)*100+1}&to_year=${parseInt(d.seculo)*100}" style="display: flex; align-items: center; gap: 12px; text-decoration: none; cursor: pointer;">
-                            <div style="width: 64px; text-align: right; color: var(--text); font-weight: 600; font-size: 0.9rem;">${label}</div>
-                            <div style="flex: 1; background: var(--bg3); border-radius: 8px; height: 26px; overflow: hidden; border: 1px solid var(--border);">
-                                <div style="width: ${pct}%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 8px; transition: width .6s ease;"></div>
-                            </div>
-                            <div style="width: 70px; color: var(--text2); font-size: 0.85rem; text-align: right;">${total}</div>
+            layerGroup.clearLayers();
+            const pts = [];
+            mapped.forEach(item => {
+                const ct = item.counts_tipo || {};
+                const color = item.concelho === 'Trancoso' ? '#e2b857' : item.concelho === 'Pinhel' ? '#34d399' : '#8179ff';
+                const radius = Math.max(6, Math.min(26, Math.sqrt(item.count || 1) * 0.34));
+                pts.push(item.coords);
+                const popup = `
+                    <div style="min-width:190px;font-family:'Plus Jakarta Sans',sans-serif">
+                        <div style="font-family:'Source Serif 4',serif;font-size:1.05rem;font-weight:700;margin-bottom:2px">${esc(item.freguesia)}</div>
+                        <div style="color:#9aa2c2;font-size:0.8rem;margin-bottom:8px">${esc(item.concelho || '—')}</div>
+                        <div style="font-size:0.84rem;line-height:1.55">
+                            <div>Total: <strong>${fmt(item.count || 0)}</strong></div>
+                            <div>Batismos: ${fmt(ct.BIRT || 0)}</div>
+                            <div>Casamentos: ${fmt(ct.MARR || 0)}</div>
+                            <div>Óbitos: ${fmt(ct.DEAT || 0)}</div>
                         </div>
-                    `;
-                }).join('');
-            } catch (e) {
-                console.error("Erro ao carregar distribuição por século:", e);
+                        <div style="margin-top:8px">
+                            <a href="/pessoas?freguesia=${encodeURIComponent(item.freguesia)}">Pesquisar registos</a>
+                        </div>
+                    </div>`;
+                L.circleMarker(item.coords, {
+                    radius, color, fillColor: color, fillOpacity: 0.55, weight: 1.8
+                }).bindPopup(popup).addTo(layerGroup);
+            });
+            if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 12 });
+
+            const topEl = document.getElementById('top-fregs');
+            const top12 = sorted.slice(0, 12);
+            const max = Math.max(...top12.map(d => d.count || 0), 1);
+            topEl.innerHTML = top12.map(d => {
+                const pct = Math.max(2, Math.round(((d.count || 0) / max) * 100));
+                return `<a class="bar-row" href="/pessoas?freguesia=${encodeURIComponent(d.freguesia)}">
+                    <span class="bar-name" title="${esc(d.freguesia)}">${esc(d.freguesia)}</span>
+                    <span class="bar-track"><span class="bar-fill" style="display:block;width:${pct}%"></span></span>
+                    <span class="bar-val">${fmt(d.count || 0)}</span>
+                </a>`;
+            }).join('');
+
+            const unPanel = document.getElementById('unmapped-panel');
+            const unList = document.getElementById('unmapped-list');
+            if (unmapped.length) {
+                unPanel.style.display = 'block';
+                unList.innerHTML = unmapped.map(d => `<a class="unmapped-link" href="/pessoas?freguesia=${encodeURIComponent(d.freguesia)}">${esc(d.freguesia)} (${fmt(d.count || 0)})</a>`).join('');
+            } else {
+                unPanel.style.display = 'none';
             }
         }
 
-        loadMapData();
-        loadSeculos();
-        loadDecadas();
-        loadExtras();
+        async function init() {
+            map = L.map('map', { scrollWheelZoom: true }).setView([40.68, -7.36], 10);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                maxZoom: 18
+            }).addTo(map);
+            layerGroup = L.layerGroup().addTo(map);
+
+            GP.setProgress(25);
+            try {
+                const [mRes, sRes] = await Promise.all([fetch('/api/mapa'), fetch('/api/seculos')]);
+                allData = mRes.ok ? await mRes.json() : [];
+                renderMap();
+
+                if (sRes.ok) {
+                    const sJson = await sRes.json();
+                    const secs = (sJson.seculos || []).sort((a, b) => Number(a.seculo) - Number(b.seculo));
+                    const max = Math.max(...secs.map(s => s.count || 0), 1);
+                    document.getElementById('seculos-chart').innerHTML = secs.map(s => {
+                        const sec = Number(s.seculo);
+                        const pct = Math.max(2, Math.round(((s.count || 0) / max) * 100));
+                        return `<a class="bar-row" href="/pessoas?de=${(sec - 1) * 100}&ate=${sec * 100 - 1}">
+                            <span class="bar-name">Séc. ${sec}</span>
+                            <span class="bar-track"><span class="bar-fill birt" style="display:block;width:${pct}%"></span></span>
+                            <span class="bar-val">${fmt(s.count || 0)}</span>
+                        </a>`;
+                    }).join('');
+                }
+            } catch (e) {
+                GP.toast('Erro ao carregar dados do mapa.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
+
+        document.querySelectorAll('#conc-filter [data-conc]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeConc = btn.dataset.conc || '';
+                document.querySelectorAll('#conc-filter [data-conc]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderMap();
+            });
+        });
+
+        init();
     </script>
 </body>
 </html>

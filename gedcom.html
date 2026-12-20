@@ -3,207 +3,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Exportar GEDCOM — Genealogia Portugal</title>
+    <title>Exportar GEDCOM e CSV — Genealogia Portugal</title>
+    <meta name="description" content="Exporta registos paroquiais filtrados em formato GEDCOM 5.5.1 ou CSV para Gramps, MyHeritage, Ancestry, FamilySearch e Excel.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
     <style>
-        :root {
-            --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a;
-            --border: #2e3347; --text: #e8eaf6; --text2: #8b93b8;
-            --accent: #6c63ff; --accent2: #8b83ff; --green: #22c55e;
-            --radius: 12px;
+        .fmt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .fmt-btn {
+            background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+            padding: 16px; text-align: left; cursor: pointer; color: var(--text);
+            transition: border-color 0.16s, background 0.16s;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-
-        .topbar {
-            background: var(--bg2); border-bottom: 1px solid var(--border);
-            padding: 0 24px; height: 60px; display: flex; align-items: center;
-            justify-content: space-between; position: sticky; top: 0; z-index: 100;
+        .fmt-btn:hover { border-color: var(--accent-hover); }
+        .fmt-btn.active { border-color: var(--accent-hover); background: var(--accent-soft); }
+        .fmt-name { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; }
+        .fmt-desc { font-size: 0.84rem; color: var(--text2); }
+        .preview-code {
+            background: #0a0c12; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+            padding: 14px 16px; font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 0.8rem; color: #b7c2ef; line-height: 1.65; overflow-x: auto; white-space: pre;
         }
-        .logo { font-size: 1.1rem; font-weight: 700; }
-        .logo span { color: var(--accent2); }
-        .nav-links { display: flex; gap: 4px; }
-        .nav-link {
-            color: var(--text2); font-size: .85rem; padding: 6px 12px;
-            border-radius: 8px; text-decoration: none; transition: .2s;
-        }
-        .nav-link:hover, .nav-link.active { background: var(--bg3); color: var(--text); }
-        .menu-toggle { display: none; background: none; border: 1px solid var(--border); color: var(--text); font-size: 1.2rem; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
-        @media (max-width: 768px) {
-            .menu-toggle { display: block; }
-            .nav-links { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--bg2); flex-direction: column; padding: 12px 24px 16px; gap: 10px; border-bottom: 1px solid var(--border); z-index: 99; }
-            .nav-links.open { display: flex; }
-        }
-
-        .content { max-width: 800px; margin: 0 auto; padding: 32px 24px; }
-        h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; }
-        .subtitle { color: var(--text2); margin-bottom: 32px; }
-
-        .card {
-            background: var(--bg2); border: 1px solid var(--border);
-            border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
-        }
-        .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 16px; }
-
-        .form-group { margin-bottom: 16px; }
-        .form-label { display: block; font-size:.78rem; color:var(--text2); margin-bottom:6px; font-weight:500; }
-        .form-input, .form-select {
-            width: 100%; background: var(--bg3); border: 1px solid var(--border);
-            border-radius: 8px; padding: 10px 14px; color: var(--text);
-            font-size:.9rem; font-family:inherit; outline:none; transition:.2s;
-        }
-        .form-input:focus, .form-select:focus { border-color: var(--accent); }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-        .btn {
-            padding: 12px 24px; border-radius: 10px; font-size:.9rem;
-            font-weight:600; cursor:pointer; border:none; font-family:inherit;
-            transition:all .2s; display:inline-flex; align-items:center; gap:8px;
-        }
-        .btn-primary { background: var(--accent); color:#fff; width:100%; justify-content:center; }
-        .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
-        .btn-secondary {
-            background: var(--bg3); color: var(--text2);
-            border: 1px solid var(--border); width:100%; justify-content:center;
-        }
-        .btn-secondary:hover { color: var(--text); }
-
-        .stats-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 12px; margin-bottom: 24px;
-        }
-        .stat-box {
-            background: var(--bg3); border-radius: 10px; padding: 16px;
-            text-align: center; border: 1px solid var(--border);
-        }
-        .stat-num { font-size: 1.8rem; font-weight: 700; color: var(--accent2); }
-        .stat-label { font-size: .75rem; color: var(--text2); margin-top: 4px; }
-
-        .format-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-        .format-card {
-            background: var(--bg3); border: 2px solid var(--border);
-            border-radius: 10px; padding: 16px; cursor: pointer; transition: .2s;
-        }
-        .format-card:hover, .format-card.selected { border-color: var(--accent); }
-        .format-card.selected { background: rgba(108,99,255,.1); }
-        .format-name { font-weight: 600; margin-bottom: 4px; }
-        .format-desc { font-size: .78rem; color: var(--text2); }
-
-        .compatible-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-        .compat-badge {
-            font-size: .75rem; padding: 4px 10px; border-radius: 100px;
-            background: var(--bg3); border: 1px solid var(--border); color: var(--text2);
-        }
-
-        .preview-box {
-            background: #000; border-radius: 8px; padding: 16px;
-            font-family: 'Courier New', monospace; font-size: .8rem;
-            color: #88ccff; line-height: 1.6; max-height: 200px; overflow-y: auto;
-            border: 1px solid var(--border);
-        }
-
-        .progress-bar {
-            height: 4px; background: var(--border); border-radius: 100px;
-            overflow: hidden; margin-top: 12px; display: none;
-        }
-        .progress-fill {
-            height: 100%; background: var(--accent);
-            border-radius: 100px; transition: width .3s;
-        }
+        @media (max-width: 640px) { .fmt-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
+    <div id="gp-header"></div>
 
-<nav class="topbar">
-    <div style="display:flex;align-items:center;gap:16px;">
-        <div class="logo">🌳 Genealogia <span>Portugal</span></div>
-        <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-        <div class="nav-links">
-            <a href="index_pages.html" class="nav-link">📚 Livros</a>
-            <a href="review.html" class="nav-link">✅ Revisão</a>
-            <a href="gedcom.html" class="nav-link active">📤 Exportar</a>
-        </div>
-    </div>
-</nav>
-
-<div class="content">
-    <h1>📤 Exportar Dados</h1>
-    <p class="subtitle">Exporta os registos aprovados para software de árvore genealógica</p>
-
-    <!-- Stats -->
-    <div class="stats-grid">
-        <div class="stat-box">
-            <div class="stat-num" id="stat-aprovados">—</div>
-            <div class="stat-label">Registos aprovados</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-num" id="stat-pendentes">—</div>
-            <div class="stat-label">Pendentes revisão</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-num" id="stat-anos">—</div>
-            <div class="stat-label">Anos cobertos</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-num" id="stat-freguesias">—</div>
-            <div class="stat-label">Freguesias</div>
-        </div>
-    </div>
-
-    <!-- Formato -->
-    <div class="card">
-        <div class="card-title">📋 Formato de exportação</div>
-        <div class="format-cards">
-            <div class="format-card selected" onclick="selectFormat('gedcom')" id="fmt-gedcom">
-                <div class="format-name">📁 GEDCOM 5.5.1</div>
-                <div class="format-desc">Formato universal de genealogia. Ideal para importar em qualquer software.</div>
+    <main class="page-main">
+        <div class="container-narrow">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Exportação aberta</div>
+                    <h1 class="page-title">Exportar GEDCOM e CSV</h1>
+                    <p class="page-lead">Gera ficheiros compatíveis com Gramps, MyHeritage, Ancestry, FamilySearch ou folha de cálculo diretamente a partir da base de dados.</p>
+                </div>
             </div>
-            <div class="format-card" onclick="selectFormat('csv')" id="fmt-csv">
-                <div class="format-name">📊 CSV / Excel</div>
-                <div class="format-desc">Tabela simples com todos os campos. Abre no Excel ou Google Sheets.</div>
-            </div>
-        </div>
-        <div style="margin-top:16px;">
-            <div style="font-size:.78rem;color:var(--text2);margin-bottom:8px;">✅ Compatível com:</div>
-            <div class="compatible-list" id="compatible-list">
-                <span class="compat-badge">Gramps</span>
-                <span class="compat-badge">Ancestry.com</span>
-                <span class="compat-badge">MyHeritage</span>
-                <span class="compat-badge">FamilySearch</span>
-                <span class="compat-badge">MacFamilyTree</span>
-                <span class="compat-badge">Family Tree Maker</span>
-                <span class="compat-badge">RootsMagic</span>
-            </div>
-        </div>
-    </div>
 
-    <!-- Filtros -->
-    <div class="card">
-        <div class="card-title">🔍 Filtros (opcional)</div>
-        <div class="form-row">
-            <div class="form-group">
-                <label class="form-label">Ano início</label>
-                <input type="number" class="form-input" id="ano-inicio" placeholder="ex: 1800" min="1600" max="1950">
+            <div class="kpi-strip">
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="g-total">—</div>
+                    <div class="kpi-label">Registos totais</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="g-birt">—</div>
+                    <div class="kpi-label">Batismos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="g-marr">—</div>
+                    <div class="kpi-label">Casamentos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="g-fregs">—</div>
+                    <div class="kpi-label">Freguesias</div>
+                </div>
             </div>
-            <div class="form-group">
-                <label class="form-label">Ano fim</label>
-                <input type="number" class="form-input" id="ano-fim" placeholder="ex: 1900" min="1600" max="1950">
-            </div>
-        </div>
-        <div class="form-group">
-            <label class="form-label">Freguesia</label>
-            <select class="form-select" id="freguesia-filter">
-                <option value="">Todas as freguesias</option>
-            </select>
-        </div>
-    </div>
 
-    <!-- Preview GEDCOM -->
-    <div class="card" id="preview-card">
-        <div class="card-title">👁️ Prévia do ficheiro GEDCOM</div>
-        <div class="preview-box" id="preview-box">
-0 HEAD
+            <section class="panel">
+                <h2 class="panel-title">Formato</h2>
+                <div class="fmt-grid">
+                    <button type="button" class="fmt-btn active" data-fmt="gedcom">
+                        <div class="fmt-name">GEDCOM 5.5.1</div>
+                        <div class="fmt-desc">Padrão universal de genealogia (Gramps, Ancestry, MyHeritage, RootsMagic).</div>
+                    </button>
+                    <button type="button" class="fmt-btn" data-fmt="csv">
+                        <div class="fmt-name">CSV (UTF-8)</div>
+                        <div class="fmt-desc">Tabela simples para análise em Excel, Google Sheets ou LibreOffice Calc.</div>
+                    </button>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">Filtros de exportação</h2>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+                    <div class="field">
+                        <label for="g-tipo">Tipo de registo</label>
+                        <select id="g-tipo" class="select">
+                            <option value="">Todos</option>
+                            <option value="BIRT">Batismos</option>
+                            <option value="MARR">Casamentos</option>
+                            <option value="DEAT">Óbitos</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="g-conc">Concelho</label>
+                        <select id="g-conc" class="select">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="g-freg">Freguesia</label>
+                        <select id="g-freg" class="select">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="g-limit">Limite de registos</label>
+                        <select id="g-limit" class="select">
+                            <option value="500">500 registos</option>
+                            <option value="1000" selected>1.000 registos</option>
+                            <option value="2500">2.500 registos</option>
+                            <option value="5000">5.000 registos</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-primary" id="btn-export">Descarregar ficheiro</button>
+                    <button type="button" class="btn btn-secondary" id="btn-export-csv">Descarregar também em CSV</button>
+                </div>
+                <p class="muted" id="g-status" style="font-size:0.84rem;margin-top:12px"></p>
+            </section>
+
+            <section class="panel" id="preview-panel">
+                <h2 class="panel-title">Exemplo de estrutura GEDCOM 5.5.1</h2>
+                <div class="preview-code">0 HEAD
 1 SOUR genealogia-portugal
 1 GEDC
 2 VERS 5.5.1
@@ -211,130 +125,163 @@
 0 @I1@ INDI
 1 NAME João /Silva da Costa/
 1 DEAT Y
-2 DATE 15 JAN 1864
+2 DATE 1864-01-15
 2 PLAC Celorico (Santa Maria), Celorico da Beira, Guarda, Portugal
-1 SOUR Livro: PCLB01-003-00014 | Pág. 253 | Digitarq/Tombo.pt
+1 SOUR Digitarq / Tombo.pt
 0 TRLR</div>
-    </div>
+            </section>
 
-    <!-- Exportar -->
-    <div class="card">
-        <div class="card-title">⬇️ Descarregar</div>
-        <button class="btn btn-primary" onclick="exportar()" id="export-btn">
-            <span id="export-spinner" style="display:none">⏳</span>
-            <span id="export-label">📤 Exportar e Descarregar</span>
-        </button>
-        <div class="progress-bar" id="progress-bar">
-            <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+            <section class="panel">
+                <h2 class="panel-title">Como importar no Gramps</h2>
+                <ol class="muted" style="padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem">
+                    <li>Abre o Gramps e acede ao menu <strong>Ficheiro → Importar</strong>.</li>
+                    <li>Seleciona o ficheiro <strong>.ged</strong> descarregado acima.</li>
+                    <li>Confirma a importação — cada assento será criado como pessoa individual com data, freguesia e fonte.</li>
+                </ol>
+            </section>
         </div>
-        <div style="margin-top:12px;">
-            <button class="btn btn-secondary" onclick="exportarCSV()">
-                📊 Descarregar CSV (para Excel)
-            </button>
-        </div>
-    </div>
+    </main>
 
-    <!-- Instruções -->
-    <div class="card">
-        <div class="card-title">📖 Como importar no Gramps</div>
-        <ol style="color:var(--text2);font-size:.85rem;line-height:2;padding-left:20px;">
-            <li>Abre o <strong style="color:var(--text)">Gramps</strong> (descarrega em gramps-project.org)</li>
-            <li>Menu <strong style="color:var(--text)">Ficheiro → Importar</strong></li>
-            <li>Seleciona o ficheiro <strong style="color:var(--text)">.ged</strong> que descarregaste</li>
-            <li>Clica em <strong style="color:var(--text)">Importar</strong></li>
-            <li>Todos os registos aparecem como pessoas na árvore 🎉</li>
-        </ol>
-        <div style="margin-top:16px;padding:12px;background:var(--bg3);border-radius:8px;font-size:.82rem;color:var(--text2);">
-            💡 <strong style="color:var(--text)">Dica:</strong> Para criar a árvore genealógica visual, depois de importar liga as pessoas com relações de parentesco no Gramps.
-        </div>
-    </div>
-</div>
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+        let selectedFmt = 'gedcom';
+        let allFregs = [];
 
-<script>
-const API = 'http://localhost:5001';
-let selectedFormat = 'gedcom';
-
-async function init() {
-    try {
-        const r = await fetch(`${API}/api/stats`);
-        const s = await r.json();
-        document.getElementById('stat-aprovados').textContent = s.aprovados;
-        document.getElementById('stat-pendentes').textContent = s.pendentes;
-        const anos = s.por_ano;
-        if (anos.length) {
-            const range = anos[anos.length-1].ano - anos[0].ano + 1;
-            document.getElementById('stat-anos').textContent = `${anos[0].ano}–${anos[anos.length-1].ano}`;
+        function populateFregs() {
+            const conc = document.getElementById('g-conc').value;
+            const sel = document.getElementById('g-freg');
+            const filtered = allFregs.filter(f => !conc || f.concelho === conc);
+            sel.innerHTML = '<option value="">Todas</option>' +
+                filtered.map(f => `<option value="${esc(f.freguesia)}">${esc(f.freguesia)} (${fmt(f.count)})</option>`).join('');
         }
-        document.getElementById('stat-freguesias').textContent = s.por_freguesia.length;
 
-        // Preencher select de freguesias
-        const sel = document.getElementById('freguesia-filter');
-        s.por_freguesia.forEach(f => {
-            if (!f.freguesia) return;
-            const o = document.createElement('option');
-            o.value = f.freguesia;
-            o.textContent = `${f.freguesia} (${f.total})`;
-            sel.appendChild(o);
+        async function loadMeta() {
+            try {
+                const [rRes, mRes] = await Promise.all([fetch('/api/resumo'), fetch('/api/mapa')]);
+                if (rRes.ok) {
+                    const r = await rRes.json();
+                    const t = r.tipos || {};
+                    document.getElementById('g-total').textContent = fmt(r.linhas || 0);
+                    document.getElementById('g-birt').textContent = fmt(t.BIRT || 0);
+                    document.getElementById('g-marr').textContent = fmt(t.MARR || 0);
+                    document.getElementById('g-fregs').textContent = fmt(r.freguesias || 0);
+                }
+                if (mRes.ok) {
+                    const mapa = await mRes.json();
+                    allFregs = (Array.isArray(mapa) ? mapa : [])
+                        .map(m => ({ freguesia: m.freguesia, concelho: m.concelho || '', count: m.count || 0 }))
+                        .sort((a, b) => a.freguesia.localeCompare(b.freguesia, 'pt'));
+                    const concs = [...new Set(allFregs.map(f => f.concelho).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+                    document.getElementById('g-conc').innerHTML = '<option value="">Todos</option>' +
+                        concs.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+                    populateFregs();
+                }
+            } catch (e) {}
+        }
+
+        async function fetchRecords() {
+            const tipo = document.getElementById('g-tipo').value;
+            const conc = document.getElementById('g-conc').value;
+            const freg = document.getElementById('g-freg').value;
+            const limit = Math.min(5000, parseInt(document.getElementById('g-limit').value, 10) || 1000);
+            const batchSize = 1000;
+            const collected = [];
+
+            for (let offset = 0; offset < limit; offset += batchSize) {
+                const take = Math.min(batchSize, limit - offset);
+                const params = new URLSearchParams();
+                params.set('select', 'id,nome,sobrenome,tipo_registo,data_nascimento,data_casamento,data_obito,freguesia,concelho,pai,mae,conjuge,fonte,imagem_url');
+                params.set('order', 'id.asc');
+                params.set('limit', String(take));
+                params.set('offset', String(offset));
+                if (tipo) params.set('tipo_registo', `eq.${tipo}`);
+                if (conc) params.set('concelho', `eq.${conc}`);
+                if (freg) params.set('freguesia', `eq.${freg}`);
+                const res = await fetch(`${GP.SUPABASE_URL}/rest/v1/pessoas?${params.toString()}`, { headers: GP.sbHeaders() });
+                if (!res.ok) throw new Error('Falha ao obter registos');
+                const chunk = await res.json();
+                collected.push(...chunk);
+                document.getElementById('g-status').textContent = `A preparar exportação: ${fmt(collected.length)} registos carregados...`;
+                if (chunk.length < take) break;
+            }
+            return collected;
+        }
+
+        function toGedcom(records) {
+            const lines = ['0 HEAD', '1 SOUR genealogia-portugal', '1 GEDC', '2 VERS 5.5.1', '1 CHAR UTF-8'];
+            records.forEach((r, idx) => {
+                const tag = r.tipo_registo === 'BIRT' ? 'BIRT' : r.tipo_registo === 'MARR' ? 'MARR' : 'DEAT';
+                const dt = r.tipo_registo === 'BIRT' ? r.data_nascimento : r.tipo_registo === 'MARR' ? r.data_casamento : r.data_obito;
+                const plac = [r.freguesia, r.concelho, 'Guarda, Portugal'].filter(Boolean).join(', ');
+                const nm = (r.nome || 'Desconhecido').replace(/\//g, '');
+                const sn = (r.sobrenome || '').replace(/\//g, '');
+                lines.push(`0 @I${idx + 1}@ INDI`);
+                lines.push(`1 NAME ${sn ? `${nm} /${sn}/` : nm}`);
+                lines.push(`1 ${tag} Y`);
+                if (dt) lines.push(`2 DATE ${String(dt).trim()}`);
+                if (plac) lines.push(`2 PLAC ${plac}`);
+                if (r.pai || r.mae) lines.push(`1 NOTE Pais: ${[r.pai, r.mae].filter(Boolean).join(' e ')}`);
+                if (r.conjuge) lines.push(`1 NOTE Cônjuge: ${r.conjuge}`);
+                if (r.fonte || r.imagem_url) lines.push(`1 SOUR ${[r.fonte, r.imagem_url].filter(Boolean).join(' | ')}`);
+            });
+            lines.push('0 TRLR');
+            return lines.join('\n');
+        }
+
+        function toCsv(records) {
+            const cols = ['id', 'nome', 'sobrenome', 'tipo_registo', 'data_nascimento', 'data_casamento', 'data_obito', 'freguesia', 'concelho', 'pai', 'mae', 'conjuge', 'fonte', 'imagem_url'];
+            return [
+                cols.map(GP.csvCell).join(','),
+                ...records.map(r => cols.map(c => GP.csvCell(r[c] || '')).join(','))
+            ].join('\n');
+        }
+
+        async function runExport(format) {
+            const btn = document.getElementById('btn-export');
+            const btnCsv = document.getElementById('btn-export-csv');
+            btn.disabled = true;
+            btnCsv.disabled = true;
+            GP.setProgress(25);
+            try {
+                const records = await fetchRecords();
+                if (!records.length) {
+                    document.getElementById('g-status').textContent = 'Nenhum registo corresponde aos filtros escolhidos.';
+                    GP.toast('Sem registos para exportar.', 'error');
+                    return;
+                }
+                if (format === 'csv') {
+                    GP.downloadText('genealogia_portugal.csv', toCsv(records), 'text/csv;charset=utf-8');
+                } else {
+                    GP.downloadText('genealogia_portugal.ged', toGedcom(records), 'text/plain;charset=utf-8');
+                }
+                document.getElementById('g-status').textContent = `Exportados ${fmt(records.length)} registos em ${format.toUpperCase()}.`;
+                GP.toast(`Exportação ${format.toUpperCase()} concluída (${fmt(records.length)} registos).`, 'success');
+            } catch (e) {
+                document.getElementById('g-status').textContent = 'Erro ao gerar ficheiro de exportação.';
+                GP.toast('Erro ao exportar registos.', 'error');
+            } finally {
+                btn.disabled = false;
+                btnCsv.disabled = false;
+                GP.setProgress(100);
+            }
+        }
+
+        document.querySelectorAll('[data-fmt]').forEach(b => {
+            b.addEventListener('click', () => {
+                selectedFmt = b.dataset.fmt;
+                document.querySelectorAll('[data-fmt]').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                document.getElementById('preview-panel').style.display = selectedFmt === 'gedcom' ? 'block' : 'none';
+            });
         });
-    } catch {
-        document.getElementById('stat-aprovados').textContent = '⚠️';
-    }
-}
+        document.getElementById('g-conc').addEventListener('change', populateFregs);
+        document.getElementById('btn-export').addEventListener('click', () => runExport(selectedFmt));
+        document.getElementById('btn-export-csv').addEventListener('click', () => runExport('csv'));
 
-function selectFormat(fmt) {
-    selectedFormat = fmt;
-    document.querySelectorAll('.format-card').forEach(c => c.classList.remove('selected'));
-    document.getElementById(`fmt-${fmt}`).classList.add('selected');
-
-    const previewCard = document.getElementById('preview-card');
-    const compatList = document.getElementById('compatible-list');
-
-    if (fmt === 'csv') {
-        previewCard.style.display = 'none';
-        compatList.innerHTML = `
-            <span class="compat-badge">Excel</span>
-            <span class="compat-badge">Google Sheets</span>
-            <span class="compat-badge">LibreOffice Calc</span>
-            <span class="compat-badge">Numbers (Mac)</span>
-        `;
-        document.getElementById('export-label').textContent = '📊 Exportar CSV';
-    } else {
-        previewCard.style.display = '';
-        compatList.innerHTML = `
-            <span class="compat-badge">Gramps</span>
-            <span class="compat-badge">Ancestry.com</span>
-            <span class="compat-badge">MyHeritage</span>
-            <span class="compat-badge">FamilySearch</span>
-            <span class="compat-badge">MacFamilyTree</span>
-            <span class="compat-badge">Family Tree Maker</span>
-            <span class="compat-badge">RootsMagic</span>
-        `;
-        document.getElementById('export-label').textContent = '📤 Exportar GEDCOM';
-    }
-}
-
-function buildParams() {
-    const params = new URLSearchParams();
-    const anoInicio = document.getElementById('ano-inicio').value;
-    const anoFim = document.getElementById('ano-fim').value;
-    const freguesia = document.getElementById('freguesia-filter').value;
-    if (anoInicio) params.set('ano_inicio', anoInicio);
-    if (anoFim) params.set('ano_fim', anoFim);
-    if (freguesia) params.set('freguesia', freguesia);
-    return params.toString();
-}
-
-function exportar() {
-    if (selectedFormat === 'csv') { exportarCSV(); return; }
-    const params = buildParams();
-    window.location.href = `${API}/api/export/gedcom?${params}`;
-}
-
-function exportarCSV() {
-    window.location.href = `${API}/api/export/csv`;
-}
-
-init();
-</script>
+        loadMeta();
+    </script>
 </body>
 </html>

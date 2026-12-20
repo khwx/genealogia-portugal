@@ -1,194 +1,179 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Timeline 1700–1911 — Genealogia Portugal</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3347;--text:#e8eaf6;--text2:#8b93b8;--accent:#6c63ff;--accent2:#8b83ff;--radius:12px}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
-.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
-.logo{font-family:'Source Serif 4',serif;letter-spacing:-0.02em;font-weight:700;font-size:1.1rem;color:var(--text);text-decoration:none}
-.logo span{color:#6C63FF}
-.nav-links{display:flex;gap:16px;align-items:center}
-.nav-link{color:var(--text2);text-decoration:none;font-size:0.92rem;font-weight:500}
-.nav-link:hover,.nav-link.active{color:var(--text)}
-.menu-toggle{display:none;background:none;border:1px solid var(--border);color:var(--text);font-size:1.2rem;border-radius:8px;padding:4px 12px;cursor:pointer}
-@media(max-width:768px){.menu-toggle{display:block}.nav-links{display:none;position:absolute;top:60px;left:0;right:0;background:var(--bg2);flex-direction:column;align-items:stretch;padding:12px 24px 16px;gap:14px;border-bottom:1px solid var(--border);z-index:99}.nav-links.open{display:flex}}
-.hero{text-align:center;padding:28px 20px 10px}
-.hero h1{font-family:'Source Serif 4',serif;font-weight:700;letter-spacing:-0.02em;font-size:2rem}
-.hero p{color:var(--text2);max-width:800px;margin:8px auto 0;line-height:1.5}
-.wrap{max-width:1280px;margin:0 auto;padding:18px 20px 40px;width:100%}
-.controls{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}
-.btn{border:none;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;font-family:inherit;font-size:0.85rem}
-.btn-primary{background:var(--accent);color:white}
-.btn-ghost{background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
-.btn.active{background:var(--accent);color:white;border-color:var(--accent)}
-.filter-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.font-mono-caps{font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;font-weight:500;font-size:0.7rem}
-.timeline-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;overflow:hidden}
-#brushWrap{margin-top:10px}
-#bars{overflow-x:auto;overflow-y:hidden;padding-bottom:8px}
-.bars-row{display:flex;align-items:flex-end;gap:6px;min-width:760px;height:260px;padding:10px 6px 0;border-bottom:1px solid var(--border)}
-.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:28px}
-.bar{width:100%;border-radius:8px 8px 0 0;cursor:pointer;transition:opacity .15s, transform .15s;min-height:4px}
-.bar:hover{opacity:0.85;transform:translateY(-2px)}
-.bar-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--text2);transform:rotate(-30deg);transform-origin:left;white-space:nowrap;margin-top:4px}
-input[type=range]{accent-color:var(--accent);width:100%}
-.skeleton{height:180px;background:linear-gradient(90deg,var(--bg3) 25%,var(--bg2) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:8px}
-@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linha do Tempo — Genealogia Portugal</title>
+    <meta name="description" content="Evolução cronológica dos registos paroquiais de Celorico da Beira, Trancoso e Pinhel por século e por década.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+    <style>
+        .century-bars {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 12px; align-items: end; padding-top: 12px;
+        }
+        .c-col {
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            text-decoration: none; color: inherit; padding: 10px 8px;
+            border-radius: var(--radius-sm); border: 1px solid transparent;
+            transition: background 0.16s, border-color 0.16s;
+        }
+        .c-col:hover { background: var(--bg3); border-color: var(--border); }
+        .c-track {
+            width: 100%; max-width: 68px; height: 150px;
+            display: flex; align-items: flex-end; justify-content: center;
+            background: var(--bg); border-radius: 6px; overflow: hidden;
+        }
+        .c-fill { width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; }
+        .c-count { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.78rem; color: var(--text2); }
+        .c-label { font-family: 'Source Serif 4', Georgia, serif; font-size: 1rem; font-weight: 600; }
+    </style>
 </head>
 <body>
-<div class="topbar">
-  <a href="/" class="logo"><span style="color:#6C63FF">Genealogia</span> Portugal</a>
-  <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-  <div class="nav-links">
-    <a href="/" class="nav-link">Pesquisa</a>
-    <a href="/pessoas" class="nav-link">Pessoas</a>
-    <a href="/apelidos" class="nav-link">Apelidos</a>
-    <a href="/timeline" class="nav-link active">Timeline</a>
-    <a href="/mapa" class="nav-link">Mapa</a>
-  </div>
-</div>
-<div class="hero">
-  <h1>Timeline 1700 — 1911</h1>
-  <p>Timeline horizontal fullscreen — explore a evolução dos registos por década. Filtre por tipo (Óbito, Nascimento, Casamento), faça brush no intervalo 1700–1911 e clique numa barra para ver pessoas da década.</p>
-</div>
-<div class="wrap">
-  <div class="controls">
-    <div class="filter-group">
-      <span class="font-mono-caps" style="color:var(--text2)">Tipo:</span>
-      <button class="btn active" data-tipo="" onclick="setTipo('')">Todos</button>
-      <button class="btn btn-ghost" data-tipo="DEAT" onclick="setTipo('DEAT')">✝️ Óbitos</button>
-      <button class="btn btn-ghost" data-tipo="BIRT" onclick="setTipo('BIRT')">👶 Nascimentos</button>
-      <button class="btn btn-ghost" data-tipo="MARR" onclick="setTipo('MARR')">💍 Casamentos</button>
-    </div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <span class="font-mono-caps" style="color:var(--text2)">Intervalo:</span>
-      <span id="rangeLabel" class="font-mono-caps" style="color:var(--accent2)">1700 – 1911</span>
-      <a href="/apelidos" style="color:var(--text2);font-size:0.85rem;text-decoration:none;border:1px solid var(--border);padding:6px 12px;border-radius:20px;background:var(--bg2)">Nuvem de apelidos →</a>
-    </div>
-  </div>
+    <div id="gp-header"></div>
 
-  <div class="timeline-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-      <h3 style="font-size:1rem">Barras por década (clique para filtrar)</h3>
-      <div style="display:flex;gap:12px;align-items:center;font-size:0.75rem;color:var(--text2)">
-        <span><span class="legend-dot" style="background:#db761f"></span> DEAT</span>
-        <span><span class="legend-dot" style="background:#6C63FF"></span> BIRT</span>
-        <span><span class="legend-dot" style="background:#d4af37"></span> MARR</span>
-        <span id="totalLabel" class="font-mono-caps" style="color:var(--text2)"></span>
-      </div>
-    </div>
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Cronologia histórica</div>
+                    <h1 class="page-title">Linha do tempo</h1>
+                    <p class="page-lead">Distribuição dos registos datados por século e por década. Seleciona qualquer período para abrir os registos correspondentes.</p>
+                </div>
+                <div class="page-actions">
+                    <div class="segmented" role="group" aria-label="Filtrar ligação por tipo">
+                        <button type="button" data-tipo="" class="active">Todos</button>
+                        <button type="button" data-tipo="BIRT">Batismos</button>
+                        <button type="button" data-tipo="MARR">Casamentos</button>
+                        <button type="button" data-tipo="DEAT">Óbitos</button>
+                    </div>
+                </div>
+            </div>
 
-    <div id="bars"><div class="skeleton"></div></div>
+            <div class="notice-bar" id="tl-tip">
+                <span><strong>Nota:</strong> os totais abaixo representam todos os registos datados do arquivo; a seleção de tipo define o filtro aplicado ao abrir cada século ou década.</span>
+            </div>
 
-    <div id="brushWrap">
-      <div style="display:flex;gap:12px;align-items:center">
-        <span class="font-mono-caps" style="color:var(--text2);white-space:nowrap">Brush 1700–1911</span>
-        <input type="range" id="brushFrom" min="1700" max="1911" value="1700" step="10" oninput="onBrush()">
-        <input type="range" id="brushTo" min="1700" max="1911" value="1911" step="10" oninput="onBrush()">
-      </div>
-      <div style="display:flex;justify-content:space-between;color:var(--text2);font-size:0.72rem;margin-top:4px;font-family:'JetBrains Mono',monospace"><span>1700</span><span>1800</span><span>1911</span></div>
-    </div>
-  </div>
+            <section class="panel">
+                <h2 class="panel-title">Distribuição por século</h2>
+                <div class="century-bars" id="century-chart"><div class="muted">A carregar séculos...</div></div>
+            </section>
 
-  <div class="timeline-card" style="margin-top:16px">
-    <h3 style="font-size:1rem;margin-bottom:6px">Séculos (usa /api/seculos)</h3>
-    <p style="color:var(--text2);font-size:0.85rem;margin-bottom:10px">Clique para ver pessoas do século.</p>
-    <div id="seculosChart" style="display:flex;flex-direction:column;gap:8px"></div>
-  </div>
-</div>
-<script>
-let decadasRaw=[];
-let seculosRaw=[];
-let tipoFiltro='';
-let brushFrom=1700, brushTo=1911;
+            <section class="panel">
+                <h2 class="panel-title">Detalhe por década</h2>
+                <div class="filter-bar" style="padding:12px 14px;background:var(--bg);margin-bottom:16px">
+                    <div class="field">
+                        <label for="dec-from">Ano inicial</label>
+                        <input id="dec-from" class="input mono" type="number" min="1500" max="2020" step="10" value="1700">
+                    </div>
+                    <div class="field">
+                        <label for="dec-to">Ano final</label>
+                        <input id="dec-to" class="input mono" type="number" min="1500" max="2020" step="10" value="1920">
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="dec-apply">Aplicar intervalo</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="dec-all">Mostrar tudo</button>
+                </div>
+                <div class="bar-list" id="decade-chart"><div class="muted">A carregar décadas...</div></div>
+            </section>
+        </div>
+    </main>
 
-function setTipo(t){
-  tipoFiltro=t;
-  document.querySelectorAll('[data-tipo]').forEach(b=>{ b.classList.toggle('active', b.dataset.tipo===t); b.classList.toggle('btn-ghost', b.dataset.tipo!==t); });
-  // reload if needed — for now just re-render bars with same data (tipo filter is server side ideally, but decadas endpoint is global; we just inform user)
-  // If tipo selected, bars link with tipo param
-  renderBars();
-}
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+        let selectedTipo = '';
+        let seculos = [];
+        let decadas = [];
 
-function onBrush(){
-  const f=parseInt(document.getElementById('brushFrom').value);
-  const tt=parseInt(document.getElementById('brushTo').value);
-  brushFrom=Math.min(f,tt);
-  brushTo=Math.max(f,tt);
-  document.getElementById('rangeLabel').textContent=brushFrom+' – '+brushTo;
-  renderBars();
-}
+        function linkForRange(de, ate) {
+            const p = new URLSearchParams();
+            p.set('de', String(de));
+            p.set('ate', String(ate));
+            if (selectedTipo) p.set('tipo', selectedTipo);
+            return `/pessoas?${p.toString()}`;
+        }
 
-function barColorForDecada(){
-  if(tipoFiltro==='BIRT') return 'linear-gradient(180deg,#6C63FF,#8b83ff)';
-  if(tipoFiltro==='MARR') return 'linear-gradient(180deg,#d4af37,#f0c75e)';
-  if(tipoFiltro==='DEAT') return 'linear-gradient(180deg,#db761f,#f59e0b)';
-  return 'linear-gradient(180deg,#6c63ff,#22c55e)';
-}
+        function renderCenturies() {
+            const el = document.getElementById('century-chart');
+            if (!seculos.length) {
+                el.innerHTML = '<div class="muted">Sem dados cronológicos disponíveis.</div>';
+                return;
+            }
+            const max = Math.max(...seculos.map(s => s.count || 0), 1);
+            el.innerHTML = seculos.map(s => {
+                const sec = Number(s.seculo);
+                const de = (sec - 1) * 100;
+                const ate = sec * 100 - 1;
+                const h = Math.max(4, Math.round(((s.count || 0) / max) * 100));
+                return `<a class="c-col" href="${esc(linkForRange(de, ate))}">
+                    <span class="c-count">${fmt(s.count || 0)}</span>
+                    <span class="c-track"><span class="c-fill" style="height:${h}%"></span></span>
+                    <span class="c-label">Séc. ${sec}</span>
+                </a>`;
+            }).join('');
+        }
 
-function renderBars(){
-  const container=document.getElementById('bars');
-  if(!decadasRaw.length){ container.innerHTML='<div style="color:var(--text2);padding:20px;text-align:center">Sem dados por década.</div>'; return; }
-  const filtered=decadasRaw.filter(d=> d.decada>=brushFrom && d.decada<=brushTo);
-  if(!filtered.length){ container.innerHTML='<div style="color:var(--text2);padding:20px;text-align:center">Nenhuma década no intervalo.</div>'; return; }
-  const max=Math.max(...filtered.map(d=>d.count),1);
-  let html='<div class="bars-row">';
-  filtered.forEach(d=>{
-    const pct=(d.count/max)*100;
-    const h=Math.max(8, pct*1.8); // height px scaled
-    const tipoParam=tipoFiltro?`&tipo=${tipoFiltro}`:'';
-    html+=`<div class="bar-col">
-      <div style="color:var(--text2);font-family:'JetBrains Mono',monospace;font-size:0.65rem">${d.count}</div>
-      <a href="/pessoas?from_year=${d.decada}&to_year=${d.decada+9}${tipoParam?`&tipo=${tipoFiltro}`:''}" title="${d.decada}s — ${d.count} registos" class="bar" style="height:${h}px;background:${barColorForDecada()}"></a>
-      <div class="bar-label">${d.decada}</div>
-    </div>`;
-  });
-  html+='</div>';
-  container.innerHTML=html;
-  document.getElementById('totalLabel').textContent=filtered.reduce((a,b)=>a+b.count,0).toLocaleString('pt-PT')+' no intervalo';
-}
+        function renderDecades() {
+            const el = document.getElementById('decade-chart');
+            const from = parseInt(document.getElementById('dec-from').value, 10) || 0;
+            const to = parseInt(document.getElementById('dec-to').value, 10) || 9999;
+            const filtered = decadas.filter(d => {
+                const y = Number(d.decada);
+                return y >= from && y <= to;
+            });
+            if (!filtered.length) {
+                el.innerHTML = '<div class="muted">Sem décadas neste intervalo.</div>';
+                return;
+            }
+            const max = Math.max(...filtered.map(d => d.count || 0), 1);
+            el.innerHTML = filtered.map(d => {
+                const y = Number(d.decada);
+                const pct = Math.max(2, Math.round(((d.count || 0) / max) * 100));
+                return `<a class="bar-row" href="${esc(linkForRange(y, y + 9))}">
+                    <span class="bar-name mono">${y}–${y + 9}</span>
+                    <span class="bar-track"><span class="bar-fill" style="display:block;width:${pct}%"></span></span>
+                    <span class="bar-val">${fmt(d.count || 0)}</span>
+                </a>`;
+            }).join('');
+        }
 
-async function loadDecadas(){
-  try{
-    const r=await fetch('/api/decadas');
-    const j=await r.json();
-    decadasRaw=j.decadas||[];
-    renderBars();
-  }catch(e){
-    document.getElementById('bars').innerHTML=`<div style="color:#ef4444;padding:12px">${e.message}</div>`;
-  }
-}
-async function loadSeculos(){
-  try{
-    const r=await fetch('/api/seculos');
-    const j=await r.json();
-    seculosRaw=j.seculos||[];
-    const c=document.getElementById('seculosChart');
-    if(!seculosRaw.length){ c.innerHTML='<div style="color:var(--text2)">Sem dados.</div>'; return; }
-    const max=Math.max(...seculosRaw.map(x=>x.count));
-    const roman={17:'XVII',18:'XVIII',19:'XIX',20:'XX'};
-    c.innerHTML=seculosRaw.map(s=>{
-      const pct=(s.count/max)*100;
-      const label=roman[s.seculo]||s.seculo+'º';
-      const from=(parseInt(s.seculo)-1)*100+1, to=parseInt(s.seculo)*100;
-      const tipoParam=tipoFiltro?`&tipo=${tipoFiltro}`:'';
-      return `<a href="/pessoas?from_year=${from}&to_year=${to}${tipoParam}" style="display:flex;align-items:center;gap:10px;text-decoration:none">
-        <span style="width:48px;text-align:right;color:var(--text);font-weight:700">${label}</span>
-        <span style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;height:24px;overflow:hidden"><span style="display:block;width:${pct}%;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></span></span>
-        <span style="color:var(--text2);font-size:0.85rem;width:70px;text-align:right">${s.count.toLocaleString('pt-PT')}</span></a>`;
-    }).join('');
-  }catch{}
-}
-loadDecadas();
-loadSeculos();
-</script>
+        document.querySelectorAll('[data-tipo]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedTipo = btn.dataset.tipo || '';
+                document.querySelectorAll('[data-tipo]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderCenturies();
+                renderDecades();
+            });
+        });
+        document.getElementById('dec-apply').addEventListener('click', renderDecades);
+        document.getElementById('dec-all').addEventListener('click', () => {
+            document.getElementById('dec-from').value = 1500;
+            document.getElementById('dec-to').value = 2020;
+            renderDecades();
+        });
+
+        async function load() {
+            GP.setProgress(30);
+            try {
+                const [sRes, dRes] = await Promise.all([fetch('/api/seculos'), fetch('/api/decadas')]);
+                const sJson = sRes.ok ? await sRes.json() : {};
+                const dJson = dRes.ok ? await dRes.json() : {};
+                seculos = (sJson.seculos || []).sort((a, b) => Number(a.seculo) - Number(b.seculo));
+                decadas = (dJson.decadas || []).sort((a, b) => Number(a.decada) - Number(b.decada));
+                renderCenturies();
+                renderDecades();
+            } catch (e) {
+                GP.toast('Erro ao carregar dados cronológicos.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
+        load();
+    </script>
 </body>
 </html>

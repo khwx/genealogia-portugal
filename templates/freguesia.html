@@ -1,68 +1,50 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Freguesia: {{ freguesia }} - Genealogia Portugal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        :root{--bg:#0f1117;--bg2:#1a1d27;--border:#2e3347;--text:#e8eaf6;--text2:#8b93b8;--accent:#6c63ff}
-        body{padding-top:0;background:var(--bg);color:var(--text);font-family:Inter,sans-serif}
-        .nav-links{display:flex;gap:14px;font-size:.85rem;align-items:center}
-        .nav-links a{color:var(--text2);text-decoration:none}
-        .nav-links a:hover,.nav-links a.active{color:var(--text)}
-        .menu-toggle{display:none;background:none;border:1px solid var(--border);color:var(--text);font-size:1.2rem;border-radius:8px;padding:4px 12px;cursor:pointer}
-        @media(max-width:768px){.menu-toggle{display:block}.nav-links{display:none;position:absolute;top:44px;left:0;right:0;background:var(--bg2);flex-direction:column;align-items:stretch;padding:12px 20px 16px;gap:14px;border-bottom:1px solid var(--border);z-index:99}.nav-links.open{display:flex}}
-    </style>
+    <title>{{ freguesia or 'Freguesia' }} — Genealogia Portugal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
 </head>
 <body>
-    <div style="background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;height:44px;display:flex;align-items:center;justify-content:space-between">
-        <div style="display:flex;align-items:center;gap:12px">
-        <a href="/" style="font-family:'Source Serif 4',serif;font-weight:700;color:var(--text);text-decoration:none"><span style="color:var(--accent)">Genealogia</span> Portugal</a>
-        <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
+    <div id="gp-header"></div>
+    <main class="page-main">
+        <div class="container">
+            <nav class="breadcrumb"><a href="/">Início</a><span>/</span><a href="/cobertura.html">Cobertura</a><span>/</span><span>{{ freguesia or 'Freguesia' }}</span></nav>
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Freguesia paroquial</div>
+                    <h1 class="page-title">{{ freguesia or 'Freguesia' }}</h1>
+                    <p class="page-lead">{{ total or 0 }} registo(s) indexado(s).</p>
+                </div>
+                <div class="page-actions">
+                    <a href="/mapa" class="btn btn-secondary btn-sm">Ver no mapa</a>
+                </div>
+            </div>
+            {% if results and results.length %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Nome</th><th>Data</th><th>Fonte</th></tr></thead>
+                    <tbody>
+                        {% for item in results %}
+                        <tr>
+                            <td><a class="person-name" href="/pessoa/{{ item.id }}">{{ item.nome or 'Nome desconhecido' }}</a></td>
+                            <td class="mono muted">{{ item.data_obito or item.data_nascimento or item.data_casamento or '—' }}</td>
+                            <td class="mono muted" style="font-size:0.8rem">{{ item.fonte or '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="state-box"><h3>Sem registos carregados nesta vista</h3><p>Usa a <a href="/pessoas" class="btn-text">pesquisa por freguesia</a> para consultar os assentos desta localidade.</p></div>
+            {% endif %}
         </div>
-        <div class="nav-links"><a href="/">Pesquisa</a><a href="/batismos">Batismos 👶</a><a href="/casamentos">Casamentos 💍</a><a href="/family-tree">Árvore 🌲</a><a href="/mapa">Mapa</a><a href="/cobertura.html">Cobertura</a><a href="/validar">Revisão</a></div>
-    </div>
-
-    <div class="container" style="max-width:900px;margin:0 auto;padding:30px 20px">
-        <nav style="margin-bottom:20px;color:var(--text2);font-size:0.85rem">
-            <a href="/" style="color:var(--accent);text-decoration:none">Home</a> → <span>{{ freguesia }}</span>
-        </nav>
-
-        <h2 style="font-size:1.3rem">Registos de Óbitos — {{ freguesia }}</h2>
-        <p style="color:var(--text2);margin-bottom:20px">{{ total_results }} registos encontrados</p>
-
-        {% if results %}
-        <div class="table-responsive">
-            <table class="table table-striped table-hover" style="color:var(--text)">
-                <thead style="background:var(--bg2)">
-                    <tr>
-                        <th>Nome</th>
-                        <th>Data Óbito</th>
-                        <th>Nº Registo</th>
-                        <th>Fonte</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for obito in results %}
-                    <tr>
-                        <td><a href="/obito/{{ obito.id }}" style="color:var(--accent)">{{ obito.nome or '—' }}</a></td>
-                        <td>{{ obito.data_obito or '—' }}</td>
-                        <td>{{ obito.numero_registo or '—' }}</td>
-                        <td><span style="background:rgba(108,99,255,0.15);color:#8b83ff;padding:4px 10px;border-radius:12px;font-size:0.8rem">{{ obito.fonte or '—' }}</span></td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% else %}
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;color:var(--text2)">
-            Nenhum registo de óbito encontrado para {{ freguesia }}.
-        </div>
-        {% endif %}
-
-        <a href="/" style="display:inline-block;margin-top:20px;color:var(--accent);text-decoration:none">← Voltar à pesquisa</a>
-    </div>
+    </main>
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
 </body>
 </html>

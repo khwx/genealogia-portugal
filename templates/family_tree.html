@@ -1,477 +1,439 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Árvore Genealógica - Celorico da Beira</title>
+    <title>Árvore Genealógica — Genealogia Portugal</title>
+    <meta name="description" content="Exploração visual em diagrama dos registos paroquiais de Celorico da Beira, Trancoso e Pinhel agrupados por freguesia.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: #0F1117; color: #e2e8f0; }
-        .header { background: linear-gradient(135deg, #1a1d27, #2e3347); padding: 20px; border-bottom: 1px solid #334155; display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px }
-        .header h1 { font-size: 24px; color: #f8fafc; font-family:'Source Serif 4',serif;font-weight:700;letter-spacing:-0.02em }
-        .font-names{font-family:'Source Serif 4',serif;font-weight:700;letter-spacing:-0.015em}
-        .font-mono-caps{font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;font-weight:500;font-size:0.68rem}
-        .header .subtitle { color: #94a3b8; font-size: 14px; margin-top: 4px; }
-        .stats { display: flex; gap: 24px; margin-top: 12px; }
-        .stat { text-align: center; }
-        .stat-value { font-size: 28px; font-weight: bold; color: #38bdf8; }
-        .stat-label { font-size: 12px; color: #94a3b8; }
-        .controls { background: #1e293b; padding: 12px 20px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #334155; flex-wrap: wrap; }
-        .controls label { font-size: 13px; color: #94a3b8; }
-        .controls select, .controls input { background: #0f172a; color: #e2e8f0; border: 1px solid #475569; padding: 6px 10px; border-radius: 6px; font-size: 13px; }
-        .controls button { background: #2563eb; color: white; border: none; padding: 6px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-        .controls button:hover { background: #1d4ed8; }
-        #tree-container { width: 100%; height: calc(100vh - 140px); overflow: auto; position: relative; }
-        #tree-container svg { width: 100%; height: 100%; }
-        .node { cursor: pointer; }
-        .node circle { stroke-width: 2px; }
-        .node text { font-size: 11px; fill: #e2e8f0; font-family:'Source Serif 4',serif;font-weight:600; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
-        .node--obito circle { fill: #db761f; stroke: #a85a18; }
-        .node--birt circle { fill: #6C63FF; stroke: #4f46e5; }
-        .node--marr circle { fill: #d4af37; stroke: #b7952e; }
-        .node--family circle { fill: #10b981; stroke: #059669; }
-        .node--more circle { fill: transparent; stroke: #475569; stroke-dasharray: 3 3; }
-        .node--more text { fill: #64748b; font-style: italic; font-size: 10px; }
-        #tree-notice { background: #1e293b; border-bottom: 1px solid #334155; color: #94a3b8; font-size: 12px; padding: 8px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
-        .legend { display: flex; gap: 14px; align-items: center; font-size: 11px; }
-        .legend-item { display: flex; align-items: center; gap: 4px; }
-        .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-        .tree-zoom-controls { position: absolute; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 6px; z-index: 10; }
-        .tree-zoom-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; width: 36px; height: 36px; border-radius: 8px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        .tree-zoom-btn:hover { background: #334155; }
-        .node--person circle { fill: #3b82f6; stroke: #2563eb; }
-        .link { fill: none; stroke: #475569; stroke-width: 1.5px; stroke-opacity: 0.6; }
-        .tooltip { position: absolute; background: #1e293b; border: 1px solid #475569; border-radius: 8px; padding: 12px; font-size: 13px; pointer-events: none; z-index: 100; max-width: 300px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
-        .tooltip h3 { color: #38bdf8; margin-bottom: 6px; font-size: 15px; }
-        .tooltip .field { color: #94a3b8; margin: 3px 0; }
-        .tooltip .field span { color: #e2e8f0; }
-        .sidebar { position: absolute; right: 0; top: 0; width: 350px; height: 100%; background: #1e293b; border-left: 1px solid #334155; overflow-y: auto; transform: translateX(100%); transition: transform 0.3s; z-index: 50; }
-        .sidebar.open { transform: translateX(0); }
-        .sidebar-header { padding: 16px; background: #334155; display: flex; justify-content: space-between; align-items: center; }
-        .sidebar-header h2 { font-size: 16px; color: #f8fafc; }
-        .sidebar-close { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 20px; }
-        .sidebar-content { padding: 16px; }
-        .detail-section { margin-bottom: 16px; }
-        .detail-section h4 { color: #38bdf8; font-size: 13px; margin-bottom: 8px; text-transform: uppercase; }
-        .detail-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #1e293b; }
-        .detail-label { color: #94a3b8; font-size: 13px; }
-        .detail-value { color: #e2e8f0; font-size: 13px; text-align: right; }
-        .search-results { margin-top: 12px; }
-        .search-result { padding: 8px; margin: 4px 0; background: #0f172a; border-radius: 6px; cursor: pointer; }
-        .search-result:hover { background: #334155; }
-        .search-result .name { color: #38bdf8; font-weight: 500; }
-        .search-result .info { color: #94a3b8; font-size: 12px; }
-        .loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
-        .loading .spinner { width: 40px; height: 40px; border: 3px solid #334155; border-top-color: #38bdf8; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 12px; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .image-viewer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 200; display: none; justify-content: center; align-items: center; }
-        .image-viewer.open { display: flex; }
-        .image-viewer img { max-width: 95%; max-height: 95%; }
-        .image-viewer-close { position: absolute; top: 20px; right: 20px; color: white; font-size: 30px; cursor: pointer; background: none; border: none; }
-        .nav-links { display: flex; gap: 14px; font-size: 0.85rem; align-items: center; }
-        .nav-links a { color: #8b93b8; text-decoration: none; }
-        .nav-links a:hover, .nav-links a.active { color: #e2e8f0; }
-        .nav-links a.active { font-weight: 600; }
-        .menu-toggle { display: none; background: none; border: 1px solid #2e3347; color: #e2e8f0; font-size: 1.2rem; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
-        @media (max-width: 768px) {
-            .menu-toggle { display: block; }
-            .nav-links { display: none; position: absolute; top: 44px; left: 0; right: 0; background: #1a1d27; flex-direction: column; align-items: stretch; padding: 12px 20px 16px; gap: 14px; border-bottom: 1px solid #2e3347; z-index: 99; }
-            .nav-links.open { display: flex; }
+        .tree-shell {
+            position: relative; background: var(--bg2);
+            border: 1px solid var(--border-subtle); border-radius: var(--radius);
+            height: 640px; overflow: hidden;
         }
+        .tree-shell svg { width: 100%; height: 100%; display: block; }
+        .tree-zoom {
+            position: absolute; bottom: 16px; right: 16px;
+            display: flex; flex-direction: column; gap: 6px; z-index: 10;
+        }
+        .drawer {
+            position: absolute; top: 0; right: 0; width: 340px; max-width: 100%;
+            height: 100%; background: var(--bg2); border-left: 1px solid var(--border);
+            overflow-y: auto; transform: translateX(100%); transition: transform 0.22s ease; z-index: 20;
+        }
+        .drawer.open { transform: translateX(0); }
+        .drawer-head {
+            padding: 16px 18px; border-bottom: 1px solid var(--border-subtle);
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            position: sticky; top: 0; background: var(--bg2);
+        }
+        .drawer-body { padding: 16px 18px; }
+        .drawer-row {
+            display: flex; justify-content: space-between; gap: 12px;
+            padding: 7px 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem;
+        }
+        .drawer-row span:first-child { color: var(--text3); }
+        .drawer-row span:last-child { color: var(--text); text-align: right; }
+        .drawer-list-item {
+            display: block; width: 100%; text-align: left;
+            background: var(--bg); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm); padding: 9px 11px; margin-bottom: 6px;
+            color: var(--text); cursor: pointer;
+        }
+        .drawer-list-item:hover { border-color: var(--accent-hover); }
+        .tree-tooltip {
+            position: fixed; pointer-events: none; z-index: 800;
+            background: var(--bg3); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); padding: 10px 14px;
+            font-size: 0.82rem; color: var(--text); max-width: 280px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); display: none;
+        }
+        .legend-row { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text2); margin-bottom: 12px; align-items: center; }
+        .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+        .lightbox {
+            position: fixed; inset: 0; background: rgba(7, 9, 14, 0.92);
+            display: none; align-items: center; justify-content: center; padding: 24px; z-index: 1200;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 94%; max-height: 90vh; border-radius: var(--radius-sm); }
     </style>
 </head>
 <body>
-    <div style="background:#1a1d27;border-bottom:1px solid #2e3347;padding:0 20px;height:44px;display:flex;align-items:center;justify-content:space-between">
-        <div style="display:flex;align-items:center;gap:12px">
-        <a href="/" style="font-family:'Source Serif 4',serif;font-weight:700;color:#e2e8f0;text-decoration:none"><span style="color:#6C63FF">Genealogia</span> Portugal</a>
-        <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Visualização hierárquica</div>
+                    <h1 class="page-title">Árvore Genealógica</h1>
+                    <p class="page-lead">Explora os registos mais recentes agrupados por freguesia. Clica em qualquer pessoa para abrir o painel de detalhes e a árvore individual.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-reload">Recarregar dados</button>
+                </div>
+            </div>
+
+            <div class="kpi-strip">
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="st-total">—</div>
+                    <div class="kpi-label">Total de registos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="st-fregs">—</div>
+                    <div class="kpi-label">Freguesias no arquivo</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="st-sample">—</div>
+                    <div class="kpi-label">Amostra carregada</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="st-shown">—</div>
+                    <div class="kpi-label">Nós visíveis no diagrama</div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <div class="field grow">
+                    <label for="ft-search">Pesquisar nome (na BD)</label>
+                    <input id="ft-search" class="input" type="search" placeholder="Ex.: Maria Fonseca, Manoel Silva...">
+                </div>
+                <div class="field">
+                    <label for="ft-freg">Freguesia</label>
+                    <select id="ft-freg" class="select"><option value="">Todas</option></select>
+                </div>
+                <div class="field">
+                    <label for="ft-period">Período</label>
+                    <select id="ft-period" class="select">
+                        <option value="">Todos</option>
+                        <option value="1700-1750">1700–1750</option>
+                        <option value="1750-1800">1750–1800</option>
+                        <option value="1800-1850">1800–1850</option>
+                        <option value="1850-1900">1850–1900</option>
+                        <option value="1900-1950">1900–1950</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-search">Pesquisar</button>
+            </div>
+
+            <div class="legend-row">
+                <span><span class="legend-dot" style="background:#34d399"></span>Freguesia</span>
+                <span><span class="legend-dot" style="background:#8179ff"></span>Batismo</span>
+                <span><span class="legend-dot" style="background:#e2b857"></span>Casamento</span>
+                <span><span class="legend-dot" style="background:#e5935c"></span>Óbito</span>
+                <span id="ft-notice" class="muted" style="margin-left:auto">A carregar registos...</span>
+            </div>
+
+            <div class="tree-shell" id="tree-shell">
+                <div id="tree-canvas" style="width:100%;height:100%"></div>
+                <div class="tree-zoom">
+                    <button type="button" class="btn btn-secondary btn-sm" id="z-in" title="Aproximar">+</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="z-out" title="Afastar">-</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="z-reset" title="Repor vista">1:1</button>
+                </div>
+                <aside class="drawer" id="drawer" aria-label="Detalhes do nó">
+                    <div class="drawer-head">
+                        <h2 class="serif" id="drawer-title" style="font-size:1.05rem">Detalhes</h2>
+                        <button type="button" class="btn btn-ghost btn-sm" id="drawer-close" aria-label="Fechar">Fechar</button>
+                    </div>
+                    <div class="drawer-body" id="drawer-body"></div>
+                </aside>
+            </div>
         </div>
-        <div class="nav-links"><a href="/">Pesquisa</a><a href="/batismos">Batismos 👶</a><a href="/casamentos">Casamentos 💍</a><a href="/family-tree" class="active">Árvore 🌲</a><a href="/mapa">Mapa</a><a href="/cobertura.html">Cobertura</a><a href="/validar">Revisão</a></div>
-    </div>
-    <div class="header">
-        <div>
-        <h1 style="display:flex;align-items:center;gap:10px"><span style="font-family:'Source Serif 4',serif;letter-spacing:-0.02em;font-weight:700"><span style="color:#6C63FF">Genealogia</span> Portugal</span><span style="font-weight:400;opacity:0.6;font-size:16px;font-family:'Inter',sans-serif">— Celorico da Beira</span></h1>
-        <div class="subtitle font-mono-caps" style="color:#94a3b8;margin-top:4px">Registos de Óbitos do Arquivo Distrital da Guarda | Séculos XVII–XX</div>
-        </div>
-        <div class="stats">
-            <div class="stat"><div class="stat-value" id="stat-docs">2.343</div><div class="stat-label">Livros Paroquiais</div></div>
-            <div class="stat"><div class="stat-value" id="stat-images">26.813</div><div class="stat-label">Páginas Processadas</div></div>
-            <div class="stat"><div class="stat-value" id="stat-people">36.098</div><div class="stat-label">Pessoas Indexadas</div></div>
-            <div class="stat"><div class="stat-value" id="stat-families">25</div><div class="stat-label">Freguesias</div></div>
-        </div>
-    </div>
-    <div class="controls">
-        <label>Freguesia:</label>
-        <select id="freguesia-filter" onchange="buildTree()">
-            <option value="">Todas</option>
-        </select>
-        <label>Período:</label>
-        <select id="period-filter" onchange="buildTree()">
-            <option value="">Todos</option>
-            <option value="1700-1750">1700-1750</option>
-            <option value="1750-1800">1750-1800</option>
-            <option value="1800-1850">1800-1850</option>
-            <option value="1850-1900">1850-1900</option>
-            <option value="1900-1950">1900-1950</option>
-        </select>
-        <label>Pesquisar:</label>
-        <input type="text" id="search-input" placeholder="Nome de pessoa...">
-        <button onclick="searchPeople()">Pesquisar</button>
-        <button onclick="loadFromSupabase()">Recarregar BD</button>
-    </div>
-    <div id="tree-notice">
-        <span id="notice-text">A carregar registos...</span>
-        <div class="legend">
-            <div class="legend-item"><span class="legend-dot" style="background:#10b981"></span> Freguesia</div>
-            <div class="legend-item"><span class="legend-dot" style="background:#6C63FF"></span> Batismo</div>
-            <div class="legend-item"><span class="legend-dot" style="background:#d4af37"></span> Casamento</div>
-            <div class="legend-item"><span class="legend-dot" style="background:#db761f"></span> Óbito</div>
-        </div>
-    </div>
-    <div id="tree-container">
-        <div class="loading"><div class="spinner"></div><div>A carregar dados...</div></div>
-        <div class="tree-zoom-controls">
-            <button class="tree-zoom-btn" onclick="zoomIn()" title="Aproximar">+</button>
-            <button class="tree-zoom-btn" onclick="zoomOut()" title="Afastar">-</button>
-            <button class="tree-zoom-btn" onclick="resetZoom()" title="Repor Vista" style="font-size:12px">⌂</button>
-        </div>
-    </div>
-    <div class="tooltip" id="tooltip" style="display:none;"></div>
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <h2 id="sidebar-title">Detalhes</h2>
-            <button class="sidebar-close" onclick="closeSidebar()">&times;</button>
-        </div>
-        <div class="sidebar-content" id="sidebar-content"></div>
-    </div>
-    <div class="image-viewer" id="image-viewer">
-        <button class="image-viewer-close" onclick="closeImageViewer()">&times;</button>
-        <img id="viewer-image" src="">
+    </main>
+
+    <div class="tree-tooltip" id="tooltip"></div>
+    <div class="lightbox" id="lightbox">
+        <button type="button" class="btn btn-secondary btn-sm" id="lb-close" style="position:absolute;top:20px;right:20px">Fechar</button>
+        <img id="lb-img" alt="Imagem original do documento">
     </div>
 
-<script>
-const SUPABASE_URL = 'https://qljopxbxgflozrcdblrl.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_-oWYfk9uhb5DIByIe7xUhw_jb_touP1';
-const DIGITARQ_BASE = 'https://digitarq.arquivos.pt';
+    <div id="gp-footer"></div>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+        let allPeople = [];
+        let svgSelection = null;
+        let svgZoom = null;
+        let initTransform = null;
+        let detailMap = new Map();
 
-let svgZoom = null;
-let svgSelection = null;
-
-function zoomIn() {
-    if (svgSelection && svgZoom) {
-        svgSelection.transition().duration(300).call(svgZoom.scaleBy, 1.3);
-    }
-}
-
-function zoomOut() {
-    if (svgSelection && svgZoom) {
-        svgSelection.transition().duration(300).call(svgZoom.scaleBy, 0.77);
-    }
-}
-
-function resetZoom() {
-    if (svgSelection && svgZoom) {
-        svgSelection.transition().duration(300).call(svgZoom.transform, d3.zoomIdentity);
-    }
-}
-
-async function loadFromSupabase() {
-    document.querySelector('.loading').style.display = 'block';
-    try {
-        const headers = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` };
-        
-        const COLS = 'id,nome,sobrenome,data_obito,data_nascimento,data_casamento,freguesia,concelho,tipo_registo,pai,mae,conjuge,avo_paterno,avo_paterna,avo_materno,avo_materna,legitimidade,godfather,godmother,assinatura,naturalidade_pai,naturalidade_mae,imagem_url,fonte,idade,criado_em';
-        const [pplRes, booksRes] = await Promise.all([
-            fetch(`${SUPABASE_URL}/rest/v1/pessoas?select=${COLS}&order=id.desc&limit=1500`, { headers }),
-            fetch(`${SUPABASE_URL}/rest/v1/livros?select=*&freguesia=like.*Celorico*`, { headers })
-        ]);
-        
-        allPeople = await pplRes.json();
-        allBooks = await booksRes.json();
-        
-        document.getElementById('stat-docs').textContent = allBooks.length;
-        try {
-            const h2 = { ...headers, 'Prefer': 'count=exact' };
-            const cRes = await fetch(`${SUPABASE_URL}/rest/v1/pessoas?select=id&limit=1`, { headers: h2, method: 'HEAD' });
-            const tot = (cRes.headers.get('content-range') || '').split('/').pop();
-            if (tot) document.getElementById('stat-people').textContent = parseInt(tot).toLocaleString('pt-PT');
-        } catch (e) {}
-        populateFreguesiaFilter();
-        buildTree();
-        document.querySelector('.loading').style.display = 'none';
-    } catch (e) {
-        console.error('Error loading from Supabase:', e);
-        loadLocalData();
-    }
-}
-
-async function loadLocalData() {
-    try {
-        const res = await fetch('output/data/celorico_completo.json');
-        const data = await res.json();
-        allBooks = data.documentos || [];
-        buildTree();
-    } catch (e) {
-        console.error('Error loading local data:', e);
-    }
-    document.querySelector('.loading').style.display = 'none';
-}
-
-function buildTree() {
-    const container = document.getElementById('tree-container');
-    container.innerHTML = '';
-    
-    if (allPeople.length === 0) {
-        container.innerHTML = '<div style="text-align:center;padding:60px;color:#94a3b8;"><h3>Sem dados de pessoas</h3><p>As imagens estão a ser processadas por OCR. Quando estiverem prontas, os nomes aparecerão aqui.</p><p style="margin-top:20px;">Ficheiros de imagens: 4152</p></div>';
-        return;
-    }
-    
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    
-    svgSelection = d3.select('#tree-container').append('svg')
-        .attr('width', width).attr('height', height);
-    
-    const g = svgSelection.append('g');
-    
-    svgZoom = d3.zoom().scaleExtent([0.1, 4]).on('zoom', (event) => {
-        g.attr('transform', event.transform);
-    });
-    
-    svgSelection.call(svgZoom);
-    
-    const root = buildHierarchy();
-    const treeLayout = d3.tree().nodeSize([30, 200]); // [vertical, horizontal] spacing
-    treeLayout(root);
-    
-    // Adjust container offset based on tree size if needed, but tree is now dynamic.
-    // For now, center the tree roughly.
-    g.attr('transform', `translate(100, 50)`);
-
-    g.selectAll('.link')
-        .data(root.links())
-        .join('path')
-        .attr('class', 'link')
-        .attr('d', d3.linkHorizontal().x(d => d.y).y(d => d.x)); // Swapped x/y for horizontal layout
-    
-    const node = g.selectAll('.node')
-        .data(root.descendants())
-        .join('g')
-        .attr('class', d => `node node--${d.data.type || 'person'}`)
-        .attr('transform', d => `translate(${d.y},${d.x})`) // Swapped x/y
-        .on('click', (event, d) => { if (d.data.data) showDetails(d.data); })
-        .on('mouseover', (event, d) => showTooltip(event, d.data))
-        .on('mouseout', hideTooltip);
-    
-    node.append('circle').attr('r', d => d.data.type === 'family' ? 12 : 8);
-    node.append('text').attr('dy', '0.31em').attr('x', d => d.children ? -16 : 16)
-        .attr('text-anchor', d => d.children ? 'end' : 'start')
-        .text(d => d.data.name || 'Desconhecido');
-}
-
-function populateFreguesiaFilter() {
-    const sel = document.getElementById('freguesia-filter');
-    if (!sel) return;
-    const counts = {};
-    allPeople.forEach(p => { const f = p.freguesia || 'Desconhecida'; counts[f] = (counts[f] || 0) + 1; });
-    const cur = sel.value;
-    sel.innerHTML = '<option value="">Todas</option>' + Object.keys(counts).sort()
-        .map(f => `<option value="${f}">${f} (${counts[f]})</option>`).join('');
-    if (cur && counts[cur]) sel.value = cur;
-}
-
-const MAX_PER_FREG = 100;
-const MAX_TOTAL_NODES = 1000;
-
-function buildHierarchy() {
-    const fregSel = (document.getElementById('freguesia-filter') || {}).value || '';
-    const perSel = (document.getElementById('period-filter') || {}).value || '';
-    const q = ((document.getElementById('search-input') || {}).value || '').trim().toLowerCase();
-    let perFrom = 0, perTo = 9999;
-    if (perSel && perSel.includes('-')) { const a = perSel.split('-'); perFrom = +a[0]; perTo = +a[1]; }
-
-    const families = {};
-    let matched = 0, shown = 0, hidden = 0;
-    for (const p of allPeople) {
-        if (fregSel && (p.freguesia || '') !== fregSel) continue;
-        if (q && !(((p.nome || '') + ' ' + (p.sobrenome || '')).toLowerCase().includes(q))) continue;
-        if (perSel) {
-            const d = p.data_obito || p.data_nascimento || p.data_casamento || '';
-            const y = parseInt((d || '').slice(0, 4));
-            if (!y || y < perFrom || y > perTo) continue;
+        function fullName(p) {
+            return [p.nome, p.sobrenome].filter(Boolean).join(' ') || 'Desconhecido';
         }
-        matched++;
-        if (shown >= MAX_TOTAL_NODES) { hidden++; continue; }
-        const key = p.freguesia || 'Desconhecida';
-        if (!families[key]) families[key] = { name: key, type: 'family', children: [], _hidden: 0 };
-        if (families[key].children.length >= MAX_PER_FREG) { families[key]._hidden++; hidden++; continue; }
-        const t = (p.tipo_registo || 'DEAT').toLowerCase();
-        const nodeType = t === 'birt' ? 'birt' : t === 'marr' ? 'marr' : 'obito';
-        families[key].children.push({
-            name: (p.nome || 'Desconhecido') + (p.sobrenome ? ' ' + p.sobrenome : ''),
-            type: nodeType,
-            data: p
-        });
-        shown++;
-    }
-    Object.values(families).forEach(f => {
-        if (f._hidden > 0) f.children.push({ name: `… +${f._hidden} (refine a pesquisa)`, type: 'more', data: null });
-        delete f._hidden;
-    });
 
-    const noticeText = document.getElementById('notice-text');
-    if (noticeText) {
-        noticeText.textContent = hidden > 0
-            ? `A mostrar ${shown} de ${matched} registos — use freguesia, período ou pesquisa para refinar.`
-            : (matched > 0 ? `${matched} registo(s) no diagrama.` : 'Sem resultados — ajuste os filtros.');
-    }
+        function nodeColor(type) {
+            if (type === 'family') return '#34d399';
+            if (type === 'birt') return '#8179ff';
+            if (type === 'marr') return '#e2b857';
+            if (type === 'more') return '#6f7796';
+            return '#e5935c';
+        }
 
-    return d3.hierarchy({
-        name: 'Celorico da Beira',
-        type: 'family',
-        children: Object.values(families)
-    });
-}
+        function positionTooltip(tip, clientX, clientY) {
+            const pad = 14;
+            const w = tip.offsetWidth || 220;
+            const h = tip.offsetHeight || 80;
+            tip.style.left = `${Math.min(window.innerWidth - w - pad, Math.max(pad, clientX + pad))}px`;
+            tip.style.top = `${Math.min(window.innerHeight - h - pad, Math.max(pad, clientY + pad))}px`;
+        }
 
-function showTooltip(event, data) {
-    const tooltip = document.getElementById('tooltip');
-    tooltip.style.display = 'block';
-    tooltip.style.left = (event.pageX + 10) + 'px';
-    tooltip.style.top = (event.pageY - 10) + 'px';
-    
-    let html = `<h3>${data.name || 'Desconhecido'}</h3>`;
-    if (data.data) {
-        const p=data.data;
-        if (p.tipo_registo==='BIRT') html += `<div class="field">👶 Batismo: <span>${p.data_nascimento||p.data_obito||'-'}</span></div>`;
-        else if (p.data_obito) html += `<div class="field">Óbito: <span>${p.data_obito}</span></div>`;
-        if (p.freguesia) html += `<div class="field">Freguesia: <span>${p.freguesia}</span></div>`;
-        if (p.pai) html += `<div class="field">Pai: <span>${p.pai}</span></div>`;
-        if (p.mae) html += `<div class="field">Mãe: <span>${p.mae}</span></div>`;
-        const avos=[p.avo_paterno,p.avo_paterna,p.avo_materno,p.avo_materna].filter(Boolean);
-        if (avos.length) html += `<div class="field">🌲 Avós: <span>${avos.join(', ')}</span></div>`;
-        if (p.legitimidade) html += `<div class="field">Legitimidade: <span>${p.legitimidade}</span></div>`;
-    }
-    tooltip.innerHTML = html;
-}
+        async function loadData() {
+            GP.setProgress(25);
+            document.getElementById('ft-notice').textContent = 'A carregar registos...';
+            try {
+                const COLS = 'id,nome,sobrenome,data_obito,data_nascimento,data_casamento,freguesia,concelho,tipo_registo,pai,mae,conjuge,avo_paterno,avo_paterna,avo_materno,avo_materna,legitimidade,godfather,godmother,assinatura,imagem_url,fonte';
+                const [rRes, pRes] = await Promise.all([
+                    fetch('/api/resumo'),
+                    fetch(`${GP.SUPABASE_URL}/rest/v1/pessoas?select=${COLS}&order=id.desc&limit=1000`, { headers: GP.sbHeaders() })
+                ]);
+                if (rRes.ok) {
+                    const r = await rRes.json();
+                    document.getElementById('st-total').textContent = fmt(r.linhas || 0);
+                    document.getElementById('st-fregs').textContent = fmt(r.freguesias || 0);
+                }
+                if (!pRes.ok) throw new Error();
+                const data = await pRes.json();
+                allPeople = Array.isArray(data) ? data : [];
+                document.getElementById('st-sample').textContent = fmt(allPeople.length);
+                populateFregs();
+                buildTree();
+            } catch (e) {
+                document.getElementById('ft-notice').textContent = 'Erro ao carregar dados.';
+                GP.toast('Erro ao carregar dados da árvore.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
 
-function hideTooltip() {
-    document.getElementById('tooltip').style.display = 'none';
-}
-
-function showDetails(data) {
-    const sidebar = document.getElementById('sidebar');
-    const content = document.getElementById('sidebar-content');
-    document.getElementById('sidebar-title').textContent = data.name || 'Detalhes';
-    
-    let html = '';
-    if (data.type === 'family') {
-        html += `<div class="detail-section"><h4>Freguesia</h4>`;
-        html += `<div class="detail-row"><span class="detail-label">Nome</span><span class="detail-value">${data.name}</span></div>`;
-        html += `<div class="detail-row"><span class="detail-label">Pessoas</span><span class="detail-value">${data.children ? data.children.length : 0}</span></div>`;
-        html += `</div>`;
-        
-        if (data.children) {
-            const list = data.children.filter(c => c.type !== 'more');
-            const extra = data.children.length - list.length;
-            html += `<div class="detail-section"><h4>Pessoas (${list.length}${extra ? ` +${extra} ocultas` : ''})</h4>`;
-            list.slice(0, 50).forEach(c => {
-                html += `<div class="search-result" onclick="showDetails(${JSON.stringify(c).replace(/"/g, '&quot;')})">`;
-                html += `<div class="name">${c.name}</div>`;
-                if (c.data && c.data.data_obito) html += `<div class="info">Óbito: ${c.data.data_obito}</div>`;
-                html += `</div>`;
+        function populateFregs() {
+            const sel = document.getElementById('ft-freg');
+            const prev = sel.value;
+            const counts = {};
+            allPeople.forEach(p => {
+                const f = p.freguesia || 'Desconhecida';
+                counts[f] = (counts[f] || 0) + 1;
             });
-            if (list.length > 50) html += `<div class="info" style="color:#64748b;font-size:12px;padding:4px 8px;">… +${list.length - 50} — use a pesquisa para refinar.</div>`;
-            html += `</div>`;
+            sel.innerHTML = '<option value="">Todas</option>' +
+                Object.keys(counts).sort((a, b) => a.localeCompare(b, 'pt'))
+                    .map(f => `<option value="${esc(f)}">${esc(f)} (${counts[f]})</option>`).join('');
+            if (prev && counts[prev]) sel.value = prev;
         }
-    } else if (data.data) {
-        const p = data.data;
-        html += `<div class="detail-section"><h4>Dados Pessoais</h4>`;
-        html += `<div class="detail-row"><span class="detail-label">Nome</span><span class="detail-value">${p.nome || '-'}</span></div>`;
-        if (p.tipo_registo==='BIRT') html += `<div class="detail-row"><span class="detail-label">Tipo</span><span class="detail-value">👶 Batismo</span></div>`;
-        html += `<div class="detail-row"><span class="detail-label">Nascimento</span><span class="detail-value">${p.data_nascimento || '-'}</span></div>`;
-        html += `<div class="detail-row"><span class="detail-label">Óbito</span><span class="detail-value">${p.data_obito || '-'}</span></div>`;
-        html += `<div class="detail-row"><span class="detail-label">Casamento</span><span class="detail-value">${p.data_casamento || '-'}</span></div>`;
-        html += `<div class="detail-row"><span class="detail-label">Freguesia</span><span class="detail-value">${p.freguesia || '-'}</span></div>`;
-        html += `<div class="detail-row"><span class="detail-label">Concelho</span><span class="detail-value">${p.concelho || '-'}</span></div>`;
-        html += `<div class="detail-row"><span class="detail-label">Fonte</span><span class="detail-value">${p.fonte || '-'}</span></div>`;
-        html += `</div>`;
-        if (p.tipo_registo==='BIRT' && (p.pai||p.mae||p.avo_paterno||p.legitimidade)) {
-            html += `<div class="detail-section"><h4>👶 Batismo</h4>`;
-            if (p.pai) html += `<div class="detail-row"><span class="detail-label">Pai</span><span class="detail-value">${p.pai}${p.naturalidade_pai?` (${p.naturalidade_pai})`:''}</span></div>`;
-            if (p.mae) html += `<div class="detail-row"><span class="detail-label">Mãe</span><span class="detail-value">${p.mae}${p.naturalidade_mae?` (${p.naturalidade_mae})`:''}</span></div>`;
-            if (p.legitimidade) html += `<div class="detail-row"><span class="detail-label">Legitimidade</span><span class="detail-value">${p.legitimidade}</span></div>`;
-            if (p.avo_paterno) html += `<div class="detail-row"><span class="detail-label">Avô paterno</span><span class="detail-value">${p.avo_paterno}</span></div>`;
-            if (p.avo_paterna) html += `<div class="detail-row"><span class="detail-label">Avó paterna</span><span class="detail-value">${p.avo_paterna}</span></div>`;
-            if (p.avo_materno) html += `<div class="detail-row"><span class="detail-label">Avô materno</span><span class="detail-value">${p.avo_materno}</span></div>`;
-            if (p.avo_materna) html += `<div class="detail-row"><span class="detail-label">Avó materna</span><span class="detail-value">${p.avo_materna}</span></div>`;
-            if (p.godfather) html += `<div class="detail-row"><span class="detail-label">Padrinho</span><span class="detail-value">${p.godfather}</span></div>`;
-            if (p.godmother) html += `<div class="detail-row"><span class="detail-label">Madrinha</span><span class="detail-value">${p.godmother}</span></div>`;
-            if (p.assinatura) html += `<div class="detail-row"><span class="detail-label">Assinatura</span><span class="detail-value" style="font-style:italic">${p.assinatura}</span></div>`;
-            html += `</div>`;
+
+        function buildTree() {
+            const canvas = document.getElementById('tree-canvas');
+            canvas.innerHTML = '';
+            const fregSel = document.getElementById('ft-freg').value;
+            const perSel = document.getElementById('ft-period').value;
+            const q = document.getElementById('ft-search').value.trim().toLowerCase();
+            let fromY = 0, toY = 9999;
+            if (perSel && perSel.includes('-')) {
+                const parts = perSel.split('-');
+                fromY = parseInt(parts[0], 10);
+                toY = parseInt(parts[1], 10);
+            }
+
+            const groups = {};
+            let matched = 0, shown = 0;
+            const MAX_PER_FREG = 40;
+            const MAX_TOTAL = 500;
+            for (const p of allPeople) {
+                if (fregSel && (p.freguesia || '') !== fregSel) continue;
+                if (q && !fullName(p).toLowerCase().includes(q)) continue;
+                if (perSel) {
+                    const dt = p.data_obito || p.data_nascimento || p.data_casamento || '';
+                    const y = parseInt(String(dt).slice(0, 4), 10);
+                    if (!y || y < fromY || y > toY) continue;
+                }
+                matched++;
+                if (shown >= MAX_TOTAL) continue;
+                const key = p.freguesia || 'Desconhecida';
+                if (!groups[key]) groups[key] = { name: key, type: 'family', children: [], _hidden: 0 };
+                if (groups[key].children.length >= MAX_PER_FREG) { groups[key]._hidden++; continue; }
+                const t = String(p.tipo_registo || 'DEAT').toLowerCase();
+                groups[key].children.push({
+                    name: fullName(p),
+                    type: t === 'birt' ? 'birt' : t === 'marr' ? 'marr' : 'obito',
+                    data: p
+                });
+                shown++;
+            }
+            Object.values(groups).forEach(g => {
+                if (g._hidden > 0) g.children.push({ name: `+${g._hidden} registos (refine)`, type: 'more', data: null });
+                delete g._hidden;
+            });
+
+            document.getElementById('st-shown').textContent = fmt(shown);
+            document.getElementById('ft-notice').textContent = matched > 0
+                ? `A exibir ${fmt(shown)} de ${fmt(matched)} registos na amostra.`
+                : 'Sem resultados para os filtros atuais.';
+
+            if (shown === 0) {
+                canvas.innerHTML = '<div class="state-box" style="border:none;background:transparent;padding-top:200px"><h3>Sem nós para exibir</h3><p>Altera os filtros ou pesquisa um nome diretamente na base de dados.</p></div>';
+                return;
+            }
+
+            const width = canvas.clientWidth || 1000;
+            const height = canvas.clientHeight || 640;
+            const root = d3.hierarchy({ name: 'Arquivo', type: 'family', children: Object.values(groups) });
+            d3.tree().nodeSize([26, 220])(root);
+
+            svgSelection = d3.select(canvas).append('svg').attr('width', width).attr('height', height);
+            const g = svgSelection.append('g');
+            svgZoom = d3.zoom().scaleExtent([0.15, 3]).on('zoom', e => g.attr('transform', e.transform));
+            svgSelection.call(svgZoom);
+            initTransform = d3.zoomIdentity.translate(100, height / 2);
+            svgSelection.call(svgZoom.transform, initTransform);
+
+            g.selectAll('.link').data(root.links()).join('path')
+                .attr('fill', 'none').attr('stroke', '#333a52').attr('stroke-width', 1.3).attr('stroke-opacity', 0.7)
+                .attr('d', d3.linkHorizontal().x(d => d.y).y(d => d.x));
+
+            const tip = document.getElementById('tooltip');
+            const node = g.selectAll('.node').data(root.descendants()).join('g')
+                .attr('transform', d => `translate(${d.y},${d.x})`)
+                .style('cursor', d => d.data.type === 'more' ? 'default' : 'pointer')
+                .on('click', (_, d) => { if (d.data.type !== 'more') showDetails(d.data); })
+                .on('mousemove', (ev, d) => {
+                    if (d.data.type === 'more') return;
+                    const p = d.data.data;
+                    let html = `<div class="serif" style="font-weight:700">${esc(d.data.name)}</div>`;
+                    if (p) {
+                        const dt = p.data_nascimento || p.data_obito || p.data_casamento || '';
+                        html += `<div class="muted">${esc(GP.tipoLabel(p.tipo_registo))}${dt ? ' · ' + esc(GP.formatDate(dt)) : ''}</div>`;
+                        if (p.freguesia) html += `<div class="subtle">${esc(p.freguesia)}</div>`;
+                    }
+                    tip.innerHTML = html;
+                    tip.style.display = 'block';
+                    positionTooltip(tip, ev.clientX, ev.clientY);
+                })
+                .on('mouseleave', () => { tip.style.display = 'none'; });
+
+            node.append('circle').attr('r', d => d.data.type === 'family' ? 8 : 5)
+                .attr('fill', d => nodeColor(d.data.type))
+                .attr('stroke', '#0f1117').attr('stroke-width', 1.6);
+
+            node.append('text').attr('dy', '0.32em').attr('x', d => d.children ? -12 : 11)
+                .attr('text-anchor', d => d.children ? 'end' : 'start')
+                .attr('fill', '#eef0f8').attr('font-size', d => d.data.type === 'family' ? '12px' : '11px')
+                .text(d => d.data.name.length > 32 ? d.data.name.slice(0, 30) + '…' : d.data.name);
         }
-        
-        if (p.imagem_url) {
-            html += `<div class="detail-section"><h4>Imagem Original</h4>`;
-            html += `<img src="${p.imagem_url}" style="width:100%;border-radius:6px;cursor:pointer" onclick="openImageViewer('${p.imagem_url}')">`;
-            html += `</div>`;
+
+        function row(label, val) {
+            if (!val) return '';
+            return `<div class="drawer-row"><span>${esc(label)}</span><span>${esc(val)}</span></div>`;
         }
-    }
-    
-    content.innerHTML = html;
-    sidebar.classList.add('open');
-}
 
-function closeSidebar() {
-    document.getElementById('sidebar').classList.remove('open');
-}
+        function showDetails(item) {
+            const drawer = document.getElementById('drawer');
+            const body = document.getElementById('drawer-body');
+            document.getElementById('drawer-title').textContent = item.name || 'Detalhes';
+            detailMap = new Map();
 
-function openImageViewer(url) {
-    document.getElementById('viewer-image').src = url;
-    document.getElementById('image-viewer').classList.add('open');
-}
+            if (item.type === 'family') {
+                const list = (item.children || []).filter(c => c.type !== 'more');
+                list.forEach((c, i) => detailMap.set(String(i), c));
+                body.innerHTML = row('Registos visíveis', fmt(list.length)) +
+                    `<div class="section-label" style="margin-top:16px">Pessoas</div>` +
+                    list.slice(0, 40).map((c, i) => `
+                        <button type="button" class="drawer-list-item" data-detail-idx="${i}">
+                            <div class="serif" style="font-weight:600">${esc(c.name)}</div>
+                            <div class="muted" style="font-size:0.78rem">${esc(GP.tipoLabel(c.data && c.data.tipo_registo))}</div>
+                        </button>
+                    `).join('');
+                body.querySelectorAll('[data-detail-idx]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = detailMap.get(btn.dataset.detailIdx);
+                        if (target) showDetails(target);
+                    });
+                });
+            } else if (item.data) {
+                const p = item.data;
+                const imgUrl = GP.safeUrl(p.imagem_url);
+                body.innerHTML =
+                    row('Tipo', GP.tipoLabel(p.tipo_registo)) +
+                    row('Nascimento', p.data_nascimento ? GP.formatDate(p.data_nascimento) : '') +
+                    row('Casamento', p.data_casamento ? GP.formatDate(p.data_casamento) : '') +
+                    row('Óbito', p.data_obito ? GP.formatDate(p.data_obito) : '') +
+                    row('Freguesia', p.freguesia) +
+                    row('Concelho', p.concelho) +
+                    row('Pai', p.pai) +
+                    row('Mãe', p.mae) +
+                    row('Cônjuge', p.conjuge) +
+                    row('Padrinho', p.godfather) +
+                    row('Madrinha', p.godmother) +
+                    row('Fonte', p.fonte) +
+                    `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+                        <a href="/pessoa/${encodeURIComponent(p.id)}" class="btn btn-primary btn-sm">Ver ficha</a>
+                        <a href="/arvore/${encodeURIComponent(p.id)}" class="btn btn-secondary btn-sm">Árvore individual</a>
+                    </div>` +
+                    (imgUrl ? `<div style="margin-top:16px"><div class="section-label">Documento</div><button type="button" id="open-img-btn" class="btn btn-ghost btn-sm" style="width:100%">Ampliar imagem original</button></div>` : '');
+                const imgBtn = document.getElementById('open-img-btn');
+                if (imgBtn && imgUrl) {
+                    imgBtn.addEventListener('click', () => {
+                        document.getElementById('lb-img').src = imgUrl;
+                        document.getElementById('lightbox').classList.add('open');
+                    });
+                }
+            }
+            drawer.classList.add('open');
+        }
 
-function closeImageViewer() {
-    document.getElementById('image-viewer').classList.remove('open');
-}
+        async function searchDatabase() {
+            const q = GP.sanitizeFilterTerm(document.getElementById('ft-search').value);
+            if (!q) { buildTree(); return; }
+            GP.setProgress(35);
+            try {
+                const res = await fetch(`${GP.SUPABASE_URL}/rest/v1/pessoas?select=id,nome,sobrenome,data_obito,data_nascimento,data_casamento,freguesia,concelho,tipo_registo,pai,mae,conjuge,imagem_url,fonte&or=(nome.ilike.*${encodeURIComponent(q)}*,sobrenome.ilike.*${encodeURIComponent(q)}*)&limit=40`, { headers: GP.sbHeaders() });
+                if (!res.ok) throw new Error();
+                const list = await res.json();
+                detailMap = new Map();
+                const body = document.getElementById('drawer-body');
+                document.getElementById('drawer-title').textContent = `Pesquisa: ${q}`;
+                if (!list.length) {
+                    body.innerHTML = '<div class="muted">Nenhum registo encontrado.</div>';
+                } else {
+                    list.forEach((p, i) => detailMap.set(String(i), { name: fullName(p), type: 'person', data: p }));
+                    body.innerHTML = list.map((p, i) => `
+                        <button type="button" class="drawer-list-item" data-detail-idx="${i}">
+                            <div class="serif" style="font-weight:600">${esc(fullName(p))}</div>
+                            <div class="muted" style="font-size:0.78rem">${esc(GP.formatDate(p.data_obito || p.data_nascimento || p.data_casamento))} · ${esc(p.freguesia || '')}</div>
+                        </button>
+                    `).join('');
+                    body.querySelectorAll('[data-detail-idx]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const target = detailMap.get(btn.dataset.detailIdx);
+                            if (target) showDetails(target);
+                        });
+                    });
+                }
+                document.getElementById('drawer').classList.add('open');
+            } catch (e) {
+                GP.toast('Erro ao pesquisar na base de dados.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
 
-async function searchPeople() {
-    const query = document.getElementById('search-input').value.trim();
-    if (!query) return;
-    
-    try {
-        const headers = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` };
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/pessoas?nome=like.*${encodeURIComponent(query)}*&select=id,nome,sobrenome,data_obito,freguesia&limit=50`, { headers });
-        const results = await res.json();
-        
-        const sidebar = document.getElementById('sidebar');
-        const content = document.getElementById('sidebar-content');
-        document.getElementById('sidebar-title').textContent = `Resultados: "${query}"`;
-        
-        let html = `<div class="detail-section"><h4>${results.length} resultado(s)</h4>`;
-        results.forEach(p => {
-            html += `<div class="search-result" onclick='showDetails({name:"${p.nome}", type:"obito", data:${JSON.stringify(p).replace(/'/g, "\\'")}})'>`;
-            html += `<div class="name">${p.nome}</div>`;
-            html += `<div class="info">${p.data_obito || 'Data desconhecida'} | ${p.freguesia || ''}</div>`;
-            html += `</div>`;
-        });
-        html += `</div>`;
-        
-        content.innerHTML = html;
-        sidebar.classList.add('open');
-    } catch (e) {
-        console.error('Search error:', e);
-    }
-}
+        document.getElementById('z-in').addEventListener('click', () => svgSelection && svgZoom && svgSelection.transition().duration(250).call(svgZoom.scaleBy, 1.3));
+        document.getElementById('z-out').addEventListener('click', () => svgSelection && svgZoom && svgSelection.transition().duration(250).call(svgZoom.scaleBy, 0.77));
+        document.getElementById('z-reset').addEventListener('click', () => svgSelection && svgZoom && initTransform && svgSelection.transition().duration(250).call(svgZoom.transform, initTransform));
+        document.getElementById('drawer-close').addEventListener('click', () => document.getElementById('drawer').classList.remove('open'));
+        document.getElementById('lb-close').addEventListener('click', () => document.getElementById('lightbox').classList.remove('open'));
+        document.getElementById('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') e.currentTarget.classList.remove('open'); });
+        document.getElementById('ft-freg').addEventListener('change', buildTree);
+        document.getElementById('ft-period').addEventListener('change', buildTree);
+        document.getElementById('btn-search').addEventListener('click', searchDatabase);
+        document.getElementById('btn-reload').addEventListener('click', loadData);
+        document.getElementById('ft-search').addEventListener('keydown', e => { if (e.key === 'Enter') searchDatabase(); });
 
-document.getElementById('search-input').addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') searchPeople();
-});
-
-loadFromSupabase();
-</script>
+        loadData();
+    </script>
 </body>
 </html>

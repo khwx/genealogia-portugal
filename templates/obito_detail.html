@@ -1,66 +1,51 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Óbito: {{ obito.nome or 'Registo' }} - Genealogia Portugal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        :root{--bg:#0f1117;--bg2:#1a1d27;--border:#2e3347;--text:#e8eaf6;--text2:#8b93b8;--accent:#6c63ff}
-        body{padding-top:0;background:var(--bg);color:var(--text);font-family:Inter,sans-serif}
-        .nav-links{display:flex;gap:14px;font-size:.85rem;align-items:center}
-        .nav-links a{color:var(--text2);text-decoration:none}
-        .nav-links a:hover,.nav-links a.active{color:var(--text)}
-        .menu-toggle{display:none;background:none;border:1px solid var(--border);color:var(--text);font-size:1.2rem;border-radius:8px;padding:4px 12px;cursor:pointer}
-        @media(max-width:768px){.menu-toggle{display:block}.nav-links{display:none;position:absolute;top:44px;left:0;right:0;background:var(--bg2);flex-direction:column;align-items:stretch;padding:12px 20px 16px;gap:14px;border-bottom:1px solid var(--border);z-index:99}.nav-links.open{display:flex}}
-    </style>
+    <title>{{ obito.nome if obito else 'Registo de Óbito' }} — Genealogia Portugal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
 </head>
 <body>
-    <div style="background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;height:44px;display:flex;align-items:center;justify-content:space-between">
-        <div style="display:flex;align-items:center;gap:12px">
-        <a href="/" style="font-family:'Source Serif 4',serif;font-weight:700;color:var(--text);text-decoration:none"><span style="color:var(--accent)">Genealogia</span> Portugal</a>
-        <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-        </div>
-        <div class="nav-links"><a href="/">Pesquisa</a><a href="/batismos">Batismos 👶</a><a href="/casamentos">Casamentos 💍</a><a href="/family-tree">Árvore 🌲</a><a href="/mapa">Mapa</a><a href="/cobertura.html">Cobertura</a><a href="/validar">Revisão</a></div>
-    </div>
-
-    <div class="container" style="max-width:900px;margin:0 auto;padding:30px 20px">
-        <nav style="margin-bottom:20px;color:var(--text2);font-size:0.85rem">
-            <a href="/" style="color:var(--accent);text-decoration:none">Home</a> → <span>{{ obito.nome or 'Registo' }}</span>
-        </nav>
-
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px">
-            <h2 style="font-size:1.4rem;margin-bottom:16px">{{ obito.nome or 'Nome desconhecido' }}</h2>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-                <div><strong style="color:var(--text2)">Data do Óbito:</strong> {{ obito.data_obito or '—' }}</div>
-                <div><strong style="color:var(--text2)">Ano:</strong> {{ obito.ano or '—' }}</div>
-                <div><strong style="color:var(--text2)">Nº Registo:</strong> {{ obito.numero_registo or '—' }}</div>
-                <div><strong style="color:var(--text2)">Freguesia:</strong> {{ obito.freguesia or '—' }}</div>
-                <div><strong style="color:var(--text2)">Fonte:</strong> <span style="background:rgba(108,99,255,0.15);color:#8b83ff;padding:4px 10px;border-radius:12px;font-size:0.8rem">{{ obito.fonte or '—' }}</span></div>
-                {% if obito.confidence_score %}
-                <div><strong style="color:var(--text2)">Confiança:</strong> {{ (obito.confidence_score * 100)|int }}%</div>
-                {% endif %}
-                {% if obito.data_extracao %}
-                <div><strong style="color:var(--text2)">Extraído em:</strong> {{ obito.data_extracao }}</div>
-                {% endif %}
+    <div id="gp-header"></div>
+    <main class="page-main">
+        <div class="container-narrow">
+            <nav class="breadcrumb"><a href="/">Início</a><span>/</span><a href="/pessoas">Pessoas</a><span>/</span><span>Registo de óbito</span></nav>
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Assento de óbito</div>
+                    <h1 class="page-title">{{ obito.nome if obito and obito.nome else 'Nome desconhecido' }}</h1>
+                    <p class="page-lead">{{ obito.freguesia if obito and obito.freguesia else '' }}{% if obito and obito.data_obito %} · {{ obito.data_obito }}{% endif %}</p>
+                </div>
+                <div class="page-actions">
+                    <a href="/pessoas" class="btn btn-secondary btn-sm">Voltar à pesquisa</a>
+                </div>
             </div>
+            {% if obito %}
+            <section class="panel">
+                <h2 class="panel-title">Dados do registo</h2>
+                <dl class="ledger-grid">
+                    <div class="ledger-item"><dt>Nome</dt><dd>{{ obito.nome or '—' }}</dd></div>
+                    <div class="ledger-item"><dt>Data de óbito</dt><dd class="mono">{{ obito.data_obito or '—' }}</dd></div>
+                    <div class="ledger-item"><dt>Idade</dt><dd class="mono">{{ (obito.idade | int) if obito.idade else '—' }}</dd></div>
+                    <div class="ledger-item"><dt>Freguesia</dt><dd>{{ obito.freguesia or '—' }}</dd></div>
+                    <div class="ledger-item"><dt>Pai</dt><dd>{{ obito.pai or '—' }}</dd></div>
+                    <div class="ledger-item"><dt>Mãe</dt><dd>{{ obito.mae or '—' }}</dd></div>
+                    <div class="ledger-item"><dt>Fonte</dt><dd class="mono">{{ obito.fonte or '—' }}</dd></div>
+                </dl>
+                {% if obito.imagem_url %}
+                <p style="margin-top:18px"><a href="{{ obito.imagem_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Abrir imagem original</a></p>
+                {% endif %}
+            </section>
+            {% else %}
+            <div class="state-box"><h3>Registo não encontrado</h3><p><a href="/pessoas" class="btn-text">Voltar à lista de pessoas</a></p></div>
+            {% endif %}
         </div>
-
-        {% if obito.texto_original %}
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px">
-            <h3 style="font-size:1rem;margin-bottom:10px;color:var(--text2)">Texto Original</h3>
-            <p style="font-family:monospace;font-size:0.9rem;background:var(--bg);padding:14px;border-radius:8px;white-space:pre-wrap">{{ obito.texto_original }}</p>
-        </div>
-        {% endif %}
-
-        {% if obito.imagem_url %}
-        <div style="margin-bottom:20px">
-            <a href="{{ obito.imagem_url }}" target="_blank" style="display:inline-block;padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;text-decoration:none;font-weight:600">📄 Ver no Digitarq ↗</a>
-        </div>
-        {% endif %}
-
-        <a href="/" style="color:var(--accent);text-decoration:none">← Voltar à pesquisa</a>
-    </div>
+    </main>
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
 </body>
 </html>

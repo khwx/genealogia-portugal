@@ -1,314 +1,266 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title id="pageTitle">Ficha — Genealogia Portugal</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<script src="https://d3js.org/d3.v7.min.js"></script>
-<style>
-:root{--bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3347;--text:#e8eaf6;--text2:#8b93b8;--accent:#6c63ff;--accent2:#8b83ff;--green:#22c55e;--red:#ef4444;--radius:12px}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
-.logo{font-size:1.05rem;font-weight:700;color:var(--text);text-decoration:none}
-.logo span{color:var(--accent2)}
-.nav-links{display:flex;align-items:center}
-.nav-link{color:var(--text2);text-decoration:none;font-size:0.9rem;font-weight:500;margin-left:16px}
-.nav-link:hover{color:var(--text)}
-.menu-toggle{display:none;background:none;border:1px solid var(--border);color:var(--text);font-size:1.2rem;border-radius:8px;padding:4px 12px;cursor:pointer}
-@media(max-width:768px){.menu-toggle{display:block}.nav-links{display:none;position:absolute;top:60px;left:0;right:0;background:var(--bg2);flex-direction:column;align-items:stretch;padding:12px 24px 16px;gap:14px;border-bottom:1px solid var(--border);z-index:99}.nav-links.open{display:flex}.nav-link{margin-left:0}}
-.wrap{max-width:1100px;margin:0 auto;padding:20px;width:100%}
-.breadcrumb{color:var(--text2);font-size:0.85rem;margin-bottom:16px}
-.breadcrumb a{color:var(--accent2);text-decoration:none}
-.grid{display:grid;grid-template-columns:1.3fr 0.9fr;gap:20px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
-.card h2{font-size:1.4rem;font-weight:700;margin-bottom:4px;font-family:'Source Serif 4',serif;letter-spacing:-0.015em}
-.font-names{font-family:'Source Serif 4',serif;letter-spacing:-0.015em;font-weight:700}
-.font-mono-caps{font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;font-weight:500;font-size:0.75rem}
-.card-tipo-DEAT{border-left:4px solid #db761f}
-.card-tipo-BIRT{border-left:4px solid #6C63FF}
-.card-tipo-MARR{border-left:4px solid #d4af37}
-.card-tipo-FAM{border-left:4px solid #6C63FF}
-/* timeline */
-.timeline{position:relative;padding-left:22px}
-.timeline::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--border);border-radius:2px}
-.tl-item{position:relative;padding:8px 0 8px 0;display:flex;flex-direction:column;gap:2px}
-.tl-dot{position:absolute;left:-16px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--border);border:2px solid var(--bg2)}
-.tl-dot.active-DEAT{background:#db761f;border-color:#db761f}
-.tl-dot.active-BIRT{background:#6C63FF;border-color:#6C63FF}
-.tl-dot.active-MARR{background:#d4af37;border-color:#d4af37}
-.tl-label{font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;font-size:0.68rem;color:var(--text2);font-weight:600}
-.tl-value{font-family:'Inter',sans-serif;font-size:0.88rem;color:var(--text)}
-.tl-value.muted{color:var(--text2)}
-.subtitle{color:var(--text2);font-size:0.9rem;margin-bottom:16px}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kv-item{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
-.kv-label{color:var(--text2);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.6px;font-weight:600}
-.kv-value{color:var(--text);font-size:0.92rem;margin-top:3px;word-break:break-word}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:0.78rem;font-weight:600;border:1px solid rgba(108,99,255,0.3);background:rgba(108,99,255,0.15);color:var(--accent2)}
-.btn{border:none;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-size:0.88rem}
-.btn-primary{background:var(--accent);color:white}
-.btn-ghost{background:var(--bg3);border:1px solid var(--border);color:var(--text)}
-.mini-tree{height:280px;background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;position:relative}
-.mini-tree svg{width:100%;height:100%}
-.viewer{height:420px;background:#000;border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.viewer-toolbar{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg3);border-bottom:1px solid var(--border)}
-.viewer-frame{flex:1;background:#0a0a0f;display:flex;align-items:center;justify-content:center;position:relative;overflow:auto}
-.viewer-frame img{max-width:100%;max-height:100%;transition:transform .2s;cursor:zoom-in}
-.link{color:var(--accent2);text-decoration:none}
-.link:hover{text-decoration:underline}
-.skeleton{background:linear-gradient(90deg,var(--bg3) 25%,var(--bg2) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:8px}
-@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-.node circle{stroke-width:2px}
-.node text{font-size:10px;fill:var(--text);font-family:Inter}
-.link-d3{fill:none;stroke:#3a3f55;stroke-width:1.4px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha de Pessoa — Genealogia Portugal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+    <style>
+        .doc-img {
+            width: 100%; border-radius: var(--radius-sm);
+            border: 1px solid var(--border); background: #000;
+            max-height: 520px; object-fit: contain; display: block;
+        }
+        .transc-box {
+            background: var(--bg); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm); padding: 16px;
+            font-size: 0.9rem; color: var(--text2); white-space: pre-wrap; line-height: 1.7;
+            max-height: 360px; overflow-y: auto;
+        }
+        .rel-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 11px 0; border-bottom: 1px solid var(--border-subtle);
+            text-decoration: none;
+        }
+        .rel-item:last-child { border-bottom: none; }
+        .rel-item:hover .rel-name { color: var(--accent-hover); }
+        .rel-name { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; color: var(--text); }
+        #mini-tree { width: 100%; height: 260px; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); }
+    </style>
 </head>
 <body>
-<div class="topbar">
-  <a href="/" class="logo" style="font-family:'Source Serif 4',serif;letter-spacing:-0.02em;font-weight:700;font-size:1.05rem;color:var(--text);text-decoration:none"><span style="color:#6C63FF">Genealogia</span> Portugal</a>
-  <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-  <div class="nav-links"><a href="/" class="nav-link">Pesquisa</a><a href="/pessoas" class="nav-link">Pessoas</a><a href="/family-tree" class="nav-link">Árvore</a><a href="/mapa" class="nav-link">Mapa</a><a href="/cobertura.html" class="nav-link">Cobertura</a></div>
-</div>
-<div class="wrap">
-  <div class="breadcrumb"><a href="/pessoas">← Pessoas</a> / <span id="bcName">a carregar</span></div>
-  <div id="loading"><div class="skeleton" style="height:280px"></div></div>
-  <div id="content" style="display:none">
-    <div class="grid">
-      <div style="display:flex;flex-direction:column;gap:20px">
-        <div class="card" id="fichaCard"></div>
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <h3 style="font-size:1rem">🌲 Mini árvore</h3>
-            <a id="arvoreLink" class="btn btn-ghost" style="padding:6px 12px;font-size:0.82rem">Ver árvore completa →</a>
-          </div>
-          <div class="mini-tree" id="miniTree"></div>
-          <div id="relacoesList" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"></div>
-        </div>
-        <div class="card" id="transcCard" style="display:none"></div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:20px">
-        <div class="card" id="timelineCard" style="display:none"></div>
-        <div class="card">
-          <h3 style="font-size:1rem;margin-bottom:10px;font-family:'Inter',sans-serif">📄 Imagem original — Digitarq</h3>
-          <div class="viewer" id="viewer">
-            <div class="viewer-toolbar">
-              <span id="viewerLabel" style="color:var(--text2);font-size:0.82rem">Sem imagem</span>
-              <div style="display:flex;gap:6px">
-                <button class="btn btn-ghost" style="padding:6px 10px" onclick="zoomImg(1.2)">＋</button>
-                <button class="btn btn-ghost" style="padding:6px 10px" onclick="zoomImg(0.83)">－</button>
-                <button class="btn btn-ghost" style="padding:6px 10px" onclick="resetZoom()">⟲</button>
-                <a id="openDigitarq" target="_blank" class="btn btn-primary" style="padding:6px 12px">Abrir no Digitarq ↗</a>
-              </div>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Navegação">
+                <a href="/">Início</a><span>/</span>
+                <a href="/pessoas">Pessoas</a><span>/</span>
+                <span id="bc-name">Ficha individual</span>
+            </nav>
+
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow" id="pd-tipo">Registo paroquial</div>
+                    <h1 class="page-title" id="pd-title">A carregar ficha...</h1>
+                    <p class="page-lead" id="pd-lead"></p>
+                </div>
+                <div class="page-actions" id="pd-actions">
+                    <a href="/pessoas" class="btn btn-secondary btn-sm">Voltar à lista</a>
+                </div>
             </div>
-            <div class="viewer-frame" id="viewerFrame"><span style="color:var(--text2);font-size:0.9rem;padding:24px;text-align:center">Imagem não disponível para este registo.<br><span style="font-size:0.8rem">O livro pode ser consultado via referência arquivo em arquivo_refs.json</span></span></div>
-          </div>
+
+            <div id="pd-body">
+                <div class="state-box"><div class="spinner"></div>A carregar dados da pessoa...</div>
+            </div>
         </div>
-        <div class="card" id="metaCard"></div>
-      </div>
-    </div>
-  </div>
-  <div id="notFound" style="display:none;text-align:center;padding:60px;color:var(--text2)"></div>
-</div>
-<script>
-const PID = window.location.pathname.split('/').pop();
-let zoom=1;
-function zoomImg(f){zoom*=f; const img=document.getElementById('viewerImg'); if(img) img.style.transform=`scale(${zoom})`;}
-function resetZoom(){zoom=1; const img=document.getElementById('viewerImg'); if(img) img.style.transform='scale(1)';}
+    </main>
 
-function tipoBadge(t){
-  t=(t||'DEAT').toUpperCase();
-  if(t==='BIRT') return '<span class="badge" style="background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.3);color:#4ade80">👶 Nascimento</span>';
-  if(t==='MARR') return '<span class="badge" style="background:rgba(168,85,247,0.12);border-color:rgba(168,85,247,0.3);color:#c084fc">💍 Casamento</span>';
-  return '<span class="badge">✝️ Óbito</span>';
-}
-function fmtDate(d){ if(!d) return '—'; try{ const dt=new Date(d); if(isNaN(dt)) return d; return dt.toLocaleDateString('pt-PT'); }catch{return d;}}
+    <div id="gp-footer"></div>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const pid = window.location.pathname.split('/').filter(Boolean).pop();
 
-async function loadPessoa(){
-  try{
-    const r=await fetch(`/api/pessoa/${PID}`);
-    if(!r.ok) throw new Error(r.status===404?'Pessoa não encontrada':'Erro '+r.status);
-    const p=await r.json();
-    renderPessoa(p);
-    loadFamilia(p);
-  }catch(e){
-    document.getElementById('loading').style.display='none';
-    const nf=document.getElementById('notFound'); nf.style.display='block'; nf.innerHTML=`<h2 style="color:var(--text)">Não encontrado</h2><p>${e.message}</p><a href="/pessoas" class="link">← voltar ao índice</a>`;
-  }
-}
-function renderPessoa(p){
-  document.getElementById('loading').style.display='none';
-  document.getElementById('content').style.display='block';
-  document.getElementById('bcName').textContent = `${p.nome||''} ${p.sobrenome||''}`.trim()||`#${p.id}`;
-  document.getElementById('pageTitle').textContent = `${p.nome||'Registo'} — Genealogia Portugal`;
-  document.getElementById('arvoreLink').href = `/arvore/${p.id}`;
+        function ledgerRow(label, value) {
+            if (!value && value !== 0) return '';
+            return `<div class="ledger-item"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
+        }
 
-  const nome = `${p.nome||''} ${p.sobrenome||''}`.trim()||'Registo';
-  const tipoU=(p.tipo_registo||'DEAT').toUpperCase();
-  const borderCls = tipoU==='BIRT'?'card-tipo-BIRT':tipoU==='MARR'?'card-tipo-MARR':'card-tipo-DEAT';
-  const ficha = document.getElementById('fichaCard');
-  ficha.className='card '+borderCls;
-  ficha.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 class="font-names">${nome}</h2> ${tipoBadge(p.tipo_registo)}</div>
-    <div class="subtitle"><span class="font-mono-caps" style="font-size:0.7rem">${p.freguesia||'Celorico da Beira'} • ${p.concelho||'Celorico da Beira'}${p.distrito?' / '+p.distrito:''} • ID #${p.id}</span></div>
-    <div class="kv">
-      <div class="kv-item"><div class="kv-label">Data óbito</div><div class="kv-value">${fmtDate(p.data_obito)}</div></div>
-      <div class="kv-item"><div class="kv-label">Data nascimento</div><div class="kv-value">${fmtDate(p.data_nascimento)}</div></div>
-      <div class="kv-item"><div class="kv-label">Data casamento</div><div class="kv-value">${fmtDate(p.data_casamento)}</div></div>
-      <div class="kv-item"><div class="kv-label">Idade</div><div class="kv-value">${p.idade!=null?p.idade+' anos':'—'}</div></div>
-      <div class="kv-item"><div class="kv-label">Freguesia</div><div class="kv-value">${p.freguesia||'—'}</div></div>
-      <div class="kv-item"><div class="kv-label">Concelho / Distrito</div><div class="kv-value">${p.concelho||'—'} / ${p.distrito||'—'}</div></div>
-      <div class="kv-item"><div class="kv-label">Estado civil</div><div class="kv-value">${p.estado_civil||'—'}</div></div>
-      <div class="kv-item"><div class="kv-label">Profissão</div><div class="kv-value">${p.profissao||'—'}</div></div>
-      <div class="kv-item"><div class="kv-label">Pai</div><div class="kv-value">${p.pai||'—'}</div></div>
-      <div class="kv-item"><div class="kv-label">Mãe</div><div class="kv-value">${p.mae||'—'}</div></div>
-      <div class="kv-item"><div class="kv-label">Cônjuge</div><div class="kv-value">${p.conjuge||'—'}</div></div>
-      <div class="kv-item"><div class="kv-label">Nº assento</div><div class="kv-value">${p.numero_assento||'—'}</div></div>
-    </div>
-    ${(p.avo_paterno||p.avo_paterna||p.avo_materno||p.avo_materna)?`<div style="margin-top:14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px"><div style="color:var(--accent2);font-weight:600;font-size:0.85rem;margin-bottom:6px">🌲 Avós</div><div style="display:flex;flex-direction:column;gap:4px;font-size:0.88rem;color:var(--text2)">${p.avo_paterno?`<div>Avô paterno: <span style="color:var(--text)">${p.avo_paterno}</span></div>`:''}${p.avo_paterna?`<div>Avó paterna: <span style="color:var(--text)">${p.avo_paterna}</span></div>`:''}${p.avo_materno?`<div>Avô materno: <span style="color:var(--text)">${p.avo_materno}</span></div>`:''}${p.avo_materna?`<div>Avó materna: <span style="color:var(--text)">${p.avo_materna}</span></div>`:''}${p.godfather||p.godmother?`<div style="margin-top:6px">Padrinhos: <span style="color:var(--text)">${[p.godfather,p.godmother].filter(Boolean).join(' & ')}</span></div>`:''}${p.legitimidade?`<div>Legitimidade: <span style="color:var(--text)">${p.legitimidade}</span></div>`:''}</div></div>`:''}
-    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
-      <a href="/arvore/${p.id}" class="btn btn-primary">🌲 Ver árvore centrada</a>
-      <a href="/pessoas?freguesia=${encodeURIComponent(p.freguesia||'')}" class="btn btn-ghost">📍 Ver freguesia</a>
-      ${p.pai?`<a href="/pessoas?q=${encodeURIComponent(p.pai.split(' ')[0])}" class="btn btn-ghost">Pesquisar pai</a>`:''}
-    </div>
-  `;
-  const meta=document.getElementById('metaCard');
-  meta.innerHTML=`
-    <h3 style="font-size:0.95rem;margin-bottom:10px">ℹ️ Metadados</h3>
-    <div style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;color:var(--text2)">
-      <div><span style="color:var(--text2)">Fonte:</span> <span style="color:var(--text)">${p.fonte||'—'}</span></div>
-      ${p.causa_morte?`<div>Causa: <span style="color:var(--text)">${p.causa_morte}</span></div>`:''}
-      ${p.local_sepultamento?`<div>Sepultamento: <span style="color:var(--text)">${p.local_sepultamento}</span></div>`:''}
-      ${p.testamento?`<div>Testamento: <span style="color:var(--text)">${p.testamento}</span></div>`:''}
-      ${p.sacramentos?`<div>Sacramentos: <span style="color:var(--text)">${p.sacramentos}</span></div>`:''}
-      ${p.assinatura?`<div>Assinatura: <span style="color:var(--text);font-style:italic">${p.assinatura}</span></div>`:''}
-      ${p.file_id?`<div>File ID: <code style="background:var(--bg3);padding:2px 6px;border-radius:6px">${p.file_id}</code></div>`:''}
-      <div style="margin-top:6px;padding-top:8px;border-top:1px solid var(--border)"><a href="/api/pessoa/${p.id}" class="link" target="_blank">Ver JSON da API →</a></div>
-    </div>
-  `;
-  const tc=document.getElementById('transcCard');
-  if(p.texto_original){
-    tc.style.display='block';
-    tc.innerHTML=`<h3 style="font-size:0.95rem;margin-bottom:8px">📝 Transcrição HTR</h3><div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:monospace;font-size:0.82rem;color:var(--text2);white-space:pre-wrap;max-height:280px;overflow:auto">${p.texto_original}</div>`;
-  }
-  // timeline sidebar
-  const tl=document.getElementById('timelineCard');
-  if(tl){
-    tl.style.display='block';
-    const hasNasc=!!p.data_nascimento, hasCas=!!p.data_casamento, hasOb=!!p.data_obito;
-    const tipoAct=tipoU;
-    tl.innerHTML=`<h3 style="font-size:0.9rem;margin-bottom:10px;font-family:'Inter',sans-serif">🕰️ Linha do tempo</h3>
-      <div class="timeline">
-        <div class="tl-item"><span class="tl-dot ${hasNasc?'active-BIRT':''}"></span><span class="tl-label">Nascimento</span><span class="tl-value ${hasNasc?'':'muted'}">${hasNasc?fmtDate(p.data_nascimento):'—'}</span></div>
-        <div class="tl-item"><span class="tl-dot ${p.batismo||hasNasc?'active-BIRT':''}"></span><span class="tl-label">Batismo</span><span class="tl-value">${p.batismo||fmtDate(p.data_nascimento)}</span></div>
-        <div class="tl-item"><span class="tl-dot ${hasCas?'active-MARR':''}"></span><span class="tl-label">Casamento</span><span class="tl-value ${hasCas?'':'muted'}">${hasCas?fmtDate(p.data_casamento):'—'}</span></div>
-        <div class="tl-item"><span class="tl-dot ${hasOb?'active-DEAT':''}"></span><span class="tl-label">Óbito</span><span class="tl-value ${hasOb?'':'muted'}">${hasOb?fmtDate(p.data_obito):'—'}</span></div>
-      </div>
-      ${p.imagem_url?`<a href="${p.imagem_url}" target="_blank" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px">📄 Ver documento original ↗</a>`:`<div style="margin-top:14px;color:var(--text2);font-size:0.82rem">Sem imagem disponível</div>`}
-    `;
-  }
-  // viewer
-  const frame=document.getElementById('viewerFrame');
-  const label=document.getElementById('viewerLabel');
-  const open=document.getElementById('openDigitarq');
-  if(p.imagem_url){
-    label.textContent='Imagem do livro paroquial';
-    open.href=p.imagem_url;
-    open.style.display='inline-flex';
-    frame.innerHTML=`<img id="viewerImg" src="${p.imagem_url}" alt="Imagem original" onerror="this.parentElement.innerHTML='<span style=color:var(--text2);padding:24px>Imagem indisponível (CORS/Digitarq). <br><a href=${JSON.stringify(p.imagem_url)} target=_blank class=link>Abrir diretamente ↗</a></span>'">`;
-  } else {
-    label.textContent='Sem imagem associada';
-    open.style.display='none';
-  }
-}
+        function renderMiniTree(container, fam) {
+            if (typeof d3 === 'undefined' || !fam || !fam.pessoa) return;
+            const p = fam.pessoa;
+            const fullName = [p.nome, p.sobrenome].filter(Boolean).join(' ') || 'Pessoa';
+            const children = [];
+            if (p.pai) children.push({ name: p.pai, role: 'Pai' });
+            if (p.mae) children.push({ name: p.mae, role: 'Mãe' });
+            if (p.conjuge) children.push({ name: p.conjuge, role: 'Cônjuge' });
+            if (Array.isArray(fam.filhos)) {
+                fam.filhos.slice(0, 6).forEach(f => {
+                    children.push({ name: [f.nome, f.sobrenome].filter(Boolean).join(' ') || 'Filho(a)', role: 'Filho(a)', id: f.id });
+                });
+            }
+            if (!children.length) {
+                container.innerHTML = '<div class="muted" style="padding:24px;text-align:center;font-size:0.86rem">Sem ligações diretas registadas nesta ficha.</div>';
+                return;
+            }
+            const width = container.clientWidth || 420;
+            const height = 260;
+            const root = d3.hierarchy({ name: fullName, role: 'Registo', children });
+            d3.tree().size([height - 40, width - 200])(root);
+            const svg = d3.select(container).append('svg').attr('width', '100%').attr('height', height).attr('viewBox', `0 0 ${width} ${height}`);
+            const g = svg.append('g').attr('transform', 'translate(100,20)');
+            g.selectAll('.link').data(root.links()).join('path')
+                .attr('fill', 'none').attr('stroke', '#2a2f42').attr('stroke-width', 1.5)
+                .attr('d', d3.linkHorizontal().x(d => d.y).y(d => d.x));
+            const nodes = g.selectAll('.node').data(root.descendants()).join('g')
+                .attr('transform', d => `translate(${d.y},${d.x})`)
+                .style('cursor', d => d.data.id ? 'pointer' : 'default')
+                .on('click', (_, d) => { if (d.data.id) window.location.href = `/pessoa/${encodeURIComponent(d.data.id)}`; });
+            nodes.append('circle').attr('r', d => d.depth === 0 ? 7 : 5).attr('fill', d => d.depth === 0 ? '#8179ff' : '#3b425c').attr('stroke', '#0f1117').attr('stroke-width', 1.5);
+            nodes.append('text').attr('dy', '0.32em').attr('x', d => d.children ? -12 : 12)
+                .attr('text-anchor', d => d.children ? 'end' : 'start')
+                .attr('fill', '#eef0f8').attr('font-size', '11px')
+                .text(d => d.data.name.length > 26 ? d.data.name.slice(0, 24) + '…' : d.data.name);
+        }
 
-async function loadFamilia(p){
-  try{
-    const r=await fetch(`/api/pessoa/${PID}/familia`);
-    if(!r.ok) throw new Error();
-    const fam=await r.json();
-    renderMiniTree(fam);
-    renderRelacoes(fam);
-  }catch{
-    document.getElementById('miniTree').innerHTML='<div style="color:var(--text2);text-align:center;padding:40px;font-size:0.85rem">Sem dados de família suficientes para árvore.<br>Este registo tem apenas nome e data.</div>';
-  }
-}
-function renderRelacoes(fam){
-  const c=document.getElementById('relacoesList');
-  const items=[];
-  if(fam.pais && fam.pais.length) fam.pais.forEach(x=> items.push(`<a href="${x.id?`/pessoa/${x.id}`:`/pessoas?q=${encodeURIComponent(x.nome)}`}" class="link" style="font-size:0.82rem;background:var(--bg3);border:1px solid var(--border);padding:4px 10px;border-radius:20px">👨‍👩‍👧 ${x.nome}</a>`));
-  if(fam.filhos && fam.filhos.length) fam.filhos.slice(0,6).forEach(x=> items.push(`<a href="${x.id?`/pessoa/${x.id}`:`/pessoas?q=${encodeURIComponent(x.nome)}`}" style="font-size:0.82rem;background:rgba(108,99,255,0.12);border:1px solid rgba(108,99,255,0.3);color:var(--accent2);padding:4px 10px;border-radius:20px;text-decoration:none">👶 ${x.nome}</a>`));
-  if(fam.filhos && fam.filhos.length>6) items.push(`<span style="font-size:0.78rem;color:var(--text2)">+${fam.filhos.length-6} filhos</span>`);
-  c.innerHTML=items.join('')||'<span style="color:var(--text2);font-size:0.82rem">Sem ligações familiares indexadas.</span>';
-}
+        async function load() {
+            if (!pid) {
+                document.getElementById('pd-body').innerHTML = '<div class="state-box"><h3>Identificador inválido</h3></div>';
+                return;
+            }
+            GP.setProgress(25);
+            try {
+                const [pRes, fRes] = await Promise.all([
+                    fetch(`/api/pessoa/${encodeURIComponent(pid)}`),
+                    fetch(`/api/pessoa/${encodeURIComponent(pid)}/familia`)
+                ]);
+                if (!pRes.ok) throw new Error('Pessoa não encontrada');
+                const p = await pRes.json();
+                const fam = fRes.ok ? await fRes.json() : null;
 
-function buildHierarchy(fam){
-  const p=fam.pessoa;
-  const nomeP=`${p.nome||''} ${p.sobrenome||''}`.trim()||p.nome||'Pessoa';
-  const filhos=(fam.filhos||[]).map(f=>({name:f.nome, type:'filho', id:f.id, data:f}));
-  const central={name:nomeP, type:'central', id:p.id, children: filhos.length?filhos:undefined};
-  // parents layer
-  let parents=[];
-  if(p.pai) parents.push({name:p.pai, type:'pai', children:[central]});
-  if(p.mae) parents.push({name:p.mae, type:'mae', children: parents.length?undefined:[central]});
-  // if both parents exist, merge central under a union node
-  let level;
-  if(parents.length===2){
-    // pai + mãe share central via family node
-    const famNode={name:'Pais', type:'family', children: parents.map(pa=>({...pa, children:undefined}))};
-    // attach central as child of family
-    famNode.children = [{name:nomeP, type:'central', id:p.id, children: filhos.length?filhos:undefined}];
-    // keep parents as grandparents generation? simpler: root = avos, then family
-    // Build avos layer
-    const avos=[];
-    if(p.avo_paterno) avos.push({name:p.avo_paterno, type:'avo'});
-    if(p.avo_paterna) avos.push({name:p.avo_paterna, type:'avo'});
-    if(p.avo_materno) avos.push({name:p.avo_materno, type:'avo'});
-    if(p.avo_materna) avos.push({name:p.avo_materna, type:'avo'});
-    if(avos.length){
-      return {name:'Família de '+nomeP, type:'family', children:[{name:'Avós', type:'family', children: avos}, famNode]};
-    }
-    return {name:'Família de '+nomeP, type:'family', children:[famNode]};
-  } else if(parents.length===1){
-    const par=parents[0];
-    par.children=[central];
-    const avos=[];
-    if(p.avo_paterno||p.avo_paterna) avos.push({name: p.avo_paterno||p.avo_paterna, type:'avo', children:[par]});
-    // simplified
-    if(avos.length) return {name: avos[0].name, type:'avo', children:[par]};
-    return par;
-  } else {
-    // no parents
-    const avos=[];
-    if(p.avo_paterno) avos.push({name:p.avo_paterno, type:'avo'});
-    if(p.avo_paterna) avos.push({name:p.avo_paterna, type:'avo'});
-    if(p.avo_materno) avos.push({name:p.avo_materno, type:'avo'});
-    if(p.avo_materna) avos.push({name:p.avo_materna, type:'avo'});
-    if(avos.length) return {name:'Família de '+nomeP, type:'family', children:[{name:'Avós', type:'family', children:avos}, central]};
-    return central;
-  }
-}
+                const fullName = [p.nome, p.sobrenome].filter(Boolean).join(' ') || 'Nome desconhecido';
+                const dt = p.data_obito || p.data_nascimento || p.data_casamento || '';
+                const imgUrl = GP.safeUrl(p.imagem_url);
+                const tipo = String(p.tipo_registo || 'DEAT').toUpperCase();
 
-function renderMiniTree(fam){
-  const container=document.getElementById('miniTree');
-  container.innerHTML='';
-  const width=container.clientWidth; const height=container.clientHeight;
-  const hierarchy=buildHierarchy(fam);
-  const root=d3.hierarchy(hierarchy);
-  const tree=d3.tree().size([width-40, height-60]);
-  tree(root);
-  const svg=d3.select('#miniTree').append('svg').attr('width',width).attr('height',height);
-  const g=svg.append('g').attr('transform','translate(20,30)');
-  g.selectAll('.link-d3').data(root.links()).join('path').attr('class','link-d3').attr('d', d3.linkVertical().x(d=>d.x).y(d=>d.y));
-  const node=g.selectAll('.node').data(root.descendants()).join('g').attr('class',d=>`node node--${d.data.type}`).attr('transform',d=>`translate(${d.x},${d.y})`).style('cursor',d=>d.data.id?'pointer':'default').on('click',(e,d)=>{ if(d.data.id) location.href=`/pessoa/${d.data.id}`; });
-  node.append('circle').attr('r',d=>d.data.type==='central'?10:d.data.type==='family'?7:6).attr('fill',d=>d.data.type==='central'?'#6c63ff':d.data.type==='pai'||d.data.type==='mae'?'#22c55e':d.data.type==='avo'?'#eab308':'#3b82f6').attr('stroke','#1a1d27');
-  node.append('text').attr('dy',d=>d.children?' -14':'18').attr('text-anchor','middle').text(d=>d.data.name.length>18?d.data.name.slice(0,18)+'…':d.data.name).style('font-size','9px').style('fill','#e8eaf6');
-}
+                document.title = `${fullName} — Genealogia Portugal`;
+                document.getElementById('bc-name').textContent = fullName;
+                document.getElementById('pd-tipo').innerHTML = GP.tipoMark(tipo);
+                document.getElementById('pd-title').textContent = fullName;
+                document.getElementById('pd-lead').textContent = [
+                    dt ? GP.formatDate(dt) : '',
+                    p.freguesia || '',
+                    p.concelho || ''
+                ].filter(Boolean).join(' · ');
 
-loadPessoa();
-</script>
+                const actions = document.getElementById('pd-actions');
+                actions.innerHTML = `<a href="/arvore/${encodeURIComponent(p.id)}" class="btn btn-primary btn-sm">Explorar árvore</a>` +
+                    (imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Abrir imagem original</a>` : '') +
+                    `<a href="/pessoas" class="btn btn-ghost btn-sm">Voltar à lista</a>`;
+
+                const relGroups = [];
+                if (fam) {
+                    ['pais', 'conjuges', 'filhos', 'irmaos'].forEach(k => {
+                        const arr = fam[k];
+                        if (Array.isArray(arr) && arr.length) {
+                            const label = k === 'pais' ? 'Pais sugeridos' : k === 'conjuges' ? 'Cônjuges sugeridos' : k === 'filhos' ? 'Filhos sugeridos' : 'Irmãos sugeridos';
+                            relGroups.push({ label, items: arr });
+                        }
+                    });
+                }
+
+                const body = document.getElementById('pd-body');
+                body.innerHTML = `
+                <div class="split-aside">
+                    <div>
+                        <section class="panel">
+                            <h2 class="panel-title">Dados do assento</h2>
+                            <dl class="ledger-grid">
+                                ${ledgerRow('Nome completo', fullName)}
+                                ${ledgerRow('Tipo de registo', GP.tipoLabel(tipo))}
+                                ${ledgerRow('Data de nascimento / batismo', p.data_nascimento ? GP.formatDate(p.data_nascimento) : '')}
+                                ${ledgerRow('Data de casamento', p.data_casamento ? GP.formatDate(p.data_casamento) : '')}
+                                ${ledgerRow('Data de óbito', p.data_obito ? GP.formatDate(p.data_obito) : '')}
+                                ${ledgerRow('Idade', p.idade)}
+                                ${ledgerRow('Freguesia', p.freguesia)}
+                                ${ledgerRow('Concelho', p.concelho)}
+                                ${ledgerRow('Estado civil', p.estado_civil)}
+                                ${ledgerRow('Legitimidade', p.legitimidade)}
+                                ${ledgerRow('Causa de óbito', p.causa_obito)}
+                                ${ledgerRow('Profissão', p.profissao)}
+                            </dl>
+                        </section>
+
+                        <section class="panel">
+                            <h2 class="panel-title">Filiação, avós e padrinhos</h2>
+                            <dl class="ledger-grid">
+                                ${ledgerRow('Pai', p.pai)}
+                                ${ledgerRow('Naturalidade do pai', p.naturalidade_pai)}
+                                ${ledgerRow('Mãe', p.mae)}
+                                ${ledgerRow('Naturalidade da mãe', p.naturalidade_mae)}
+                                ${ledgerRow('Cônjuge', p.conjuge)}
+                                ${ledgerRow('Avô paterno', p.avo_paterno)}
+                                ${ledgerRow('Avó paterna', p.avo_paterna)}
+                                ${ledgerRow('Avô materno', p.avo_materno)}
+                                ${ledgerRow('Avó materna', p.avo_materna)}
+                                ${ledgerRow('Padrinho', p.godfather)}
+                                ${ledgerRow('Madrinha', p.godmother)}
+                                ${ledgerRow('Assinatura', p.assinatura)}
+                            </dl>
+                        </section>
+
+                        <section class="panel">
+                            <h2 class="panel-title">Fonte e transcrição</h2>
+                            <dl class="ledger-grid" style="margin-bottom:${p.texto_original ? '16px' : '0'}">
+                                ${ledgerRow('Código / Fonte', p.fonte)}
+                                ${ledgerRow('Livro', p.livro_id || p.livro)}
+                                ${ledgerRow('Página', p.pagina)}
+                                ${ledgerRow('Identificador', p.id)}
+                            </dl>
+                            ${p.texto_original ? `<div class="section-label">Texto transcrito</div><div class="transc-box">${esc(p.texto_original)}</div>` : ''}
+                        </section>
+                    </div>
+
+                    <div>
+                        <section class="panel">
+                            <h2 class="panel-title">Documento original</h2>
+                            <div id="img-slot"></div>
+                        </section>
+
+                        <section class="panel">
+                            <h2 class="panel-title">Ligações familiares</h2>
+                            <div id="mini-tree"></div>
+                            <div id="rel-list" style="margin-top:14px"></div>
+                        </section>
+                    </div>
+                </div>`;
+
+                const imgSlot = document.getElementById('img-slot');
+                if (imgUrl) {
+                    const img = document.createElement('img');
+                    img.className = 'doc-img';
+                    img.alt = `Imagem original do registo de ${fullName}`;
+                    img.src = imgUrl;
+                    img.addEventListener('error', () => {
+                        imgSlot.innerHTML = `<div class="muted" style="font-size:0.88rem">A imagem não pôde ser exibida diretamente neste ecrã. <a href="${esc(imgUrl)}" target="_blank" rel="noopener" class="btn-text">Abrir ligação externa</a>.</div>`;
+                    });
+                    imgSlot.appendChild(img);
+                } else {
+                    imgSlot.innerHTML = '<div class="muted" style="font-size:0.88rem">Sem ligação direta para a imagem digitalizada neste registo.</div>';
+                }
+
+                renderMiniTree(document.getElementById('mini-tree'), fam);
+
+                const relEl = document.getElementById('rel-list');
+                if (relGroups.length) {
+                    relEl.innerHTML = relGroups.map(g => `
+                        <div style="margin-top:12px">
+                            <div class="section-label">${esc(g.label)}</div>
+                            ${g.items.slice(0, 8).map(it => {
+                                const nm = [it.nome, it.sobrenome].filter(Boolean).join(' ') || 'Sem nome';
+                                const d = it.data_obito || it.data_nascimento || it.data_casamento || '';
+                                return `<a class="rel-item" href="/pessoa/${encodeURIComponent(it.id)}">
+                                    <span class="rel-name">${esc(nm)}</span>
+                                    <span class="mono muted" style="font-size:0.78rem">${esc(GP.formatDate(d))}</span>
+                                </a>`;
+                            }).join('')}
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                document.getElementById('pd-title').textContent = 'Registo não encontrado';
+                document.getElementById('pd-body').innerHTML = '<div class="state-box"><h3>Não foi possível abrir esta ficha</h3><p>O identificador pedido pode não existir ou estar indisponível.</p><p style="margin-top:14px"><a href="/pessoas" class="btn btn-primary btn-sm">Voltar à lista</a></p></div>';
+                GP.toast('Erro ao carregar ficha da pessoa.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
+        load();
+    </script>
 </body>
 </html>

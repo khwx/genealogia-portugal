@@ -3,281 +3,249 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cobertura do Arquivo — Genealogia Portugal</title>
-    <meta name="description" content="Cobertura completa: 11.343 livros (Celorico da Beira + Trancoso + Pinhel) • 71.822 páginas de óbitos • 225.000+ registos sincronizados por freguesia.">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root { --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a; --border: #2e3347; --text: #e8eaf6; --text2: #8b93b8; --accent: #6c63ff; --accent2: #8b83ff; --green: #22c55e; --radius: 12px; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-        .topbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-        .logo { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; }
-        .logo span { color: var(--accent2); }
-        .nav-links { display: flex; gap: 16px; }
-        .nav-link { color: var(--text2); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
-        .nav-link:hover, .nav-link.active { color: var(--text); }
-        .menu-toggle { display: none; background: none; border: 1px solid var(--border); color: var(--text); font-size: 1.2rem; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
-        @media (max-width: 768px) {
-            .menu-toggle { display: block; }
-            .nav-links { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--bg2); flex-direction: column; padding: 12px 24px 16px; gap: 14px; border-bottom: 1px solid var(--border); z-index: 99; }
-            .nav-links.open { display: flex; }
-        }
-        .hero { text-align: center; padding: 40px 20px 20px; }
-        .hero h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 8px; }
-        .hero p { color: var(--text2); max-width: 700px; margin: 0 auto; line-height: 1.6; }
-        .wrap { max-width: 1100px; margin: 0 auto 60px; padding: 0 20px; }
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 14px; margin: 24px 0; }
-        .stat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-align: center; }
-        .stat b { display: block; font-size: 1.8rem; color: var(--accent2); }
-        .stat span { color: var(--text2); font-size: 0.85rem; }
-        .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
-        .search { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); margin-bottom: 14px; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-        th { color: var(--text2); text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-weight: 600; }
-        td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.04); }
-        tr:hover td { background: rgba(108,99,255,0.06); }
-        .bar { height: 6px; background: var(--bg3); border-radius: 6px; overflow: hidden; margin-top: 4px; }
-        .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
-        .pill { background: rgba(108,99,255,0.15); color: var(--accent2); padding: 2px 8px; border-radius: 20px; font-size: 0.75rem; }
-        .live { font-size: 0.7rem; color: var(--green); margin-left: 6px; }
-        th.sortable { cursor: pointer; user-select: none; }
-        th.sortable:hover { color: var(--text); }
-        @media (max-width: 640px) { .stats { grid-template-columns: 1fr 1fr; } table { font-size: 0.82rem; } }
-    </style>
+    <title>Cobertura por Freguesia — Genealogia Portugal</title>
+    <meta name="description" content="Tabela completa de cobertura dos livros paroquiais transcritos em Celorico da Beira, Trancoso e Pinhel.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
 </head>
 <body>
-    <div class="topbar">
-        <a href="/" class="logo">Genealogia <span>Portugal</span></a>
-        <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-        <div class="nav-links">
-            <a href="/" class="nav-link">Pesquisa</a>
-            <a href="/batismos" class="nav-link">Batismos 👶</a>
-            <a href="/casamentos" class="nav-link">Casamentos 💍</a>
-            <a href="/family-tree" class="nav-link">Árvore 🌲</a>
-            <a href="/mapa" class="nav-link">Mapa</a>
-            <a href="/cobertura.html" class="nav-link active">Cobertura</a>
-            <a href="/validar" class="nav-link">Revisão</a>
-        </div>
-    </div>
-    <div class="hero">
-        <h1>📚 Cobertura do Arquivo</h1>
-        <p>Inventário de <strong style="color:var(--text);">11.343 livros</strong> — 2.343 Celorico da Beira · 4.605 Trancoso · 4.395 Pinhel — <span id="heroStats" style="color:var(--text2)">✝️ óbitos + 👶 batismos + 💍 casamentos • 3 concelhos • 101 freguesias • 225.000+ registos sincronizados</span>. Cada freguesia com links live para <a href="/" style="color:var(--accent2)">Pesquisa</a>, <a href="/batismos" style="color:var(--accent2)">Batismos</a> e <a href="/mapa" style="color:var(--accent2)">Mapa</a>.</p>
-    </div>
-    <div class="wrap">
-        <div class="stats">
-            <div class="stat"><b>11.343</b><span>Livros paroquiais</span></div>
-            <div class="stat"><b>71.822</b><span>Páginas de óbitos</span></div>
-            <div class="stat"><b id="statObitos">58.139</b><span>✝️ Óbitos</span></div>
-            <div class="stat" style="border-color:var(--accent)"><b id="statBatismos" style="color:var(--accent2)">119.831</b><span>👶 Batismos <span id="liveBadge" class="live">● live</span></span></div>
-            <div class="stat"><b id="statNomes">225.139</b><span>Total nomes <span style="color:var(--text2);font-size:0.75rem">↕ live</span></span></div>
-            <div class="stat"><b id="statFregs">101</b><span>Freguesias <span style="color:var(--text2);font-size:0.75rem">↕ live</span></span></div>
-            <div class="stat"><b id="statConcelhos">3</b><span>Concelhos <span style="color:var(--text2);font-size:0.75rem">↕ live</span></span></div>
-        </div>
-        <div class="card">
-            <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-                <button class="pill active" id="filtroTodos" onclick="filtrarTipo('todos')" style="cursor:pointer;border:1px solid var(--accent)">Todos</button>
-                <button class="pill" onclick="filtrarTipo('BIRT')" style="cursor:pointer">👶 só Batismos</button>
-                <button class="pill" onclick="filtrarTipo('DEAT')" style="cursor:pointer">✝️ só Óbitos</button>
-                <span style="color:var(--text2);font-size:0.78rem;align-self:center;margin-left:8px">·</span>
-                <button class="pill active" onclick="filtrarConcelho('todos')" style="cursor:pointer;border:1px solid var(--accent)">Todos concelhos</button>
-                <button class="pill" onclick="filtrarConcelho('Celorico da Beira')" style="cursor:pointer">Celorico da Beira</button>
-                <button class="pill" onclick="filtrarConcelho('Trancoso')" style="cursor:pointer">Trancoso</button>
-                <button class="pill" onclick="filtrarConcelho('Pinhel')" style="cursor:pointer">Pinhel</button>
-                <span style="color:var(--text2);font-size:0.78rem;align-self:center;margin-left:8px">· Dados BIRT ricos: 4 avós, legitimidade, padrinhos, assinatura</span>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Inventário do arquivo</div>
+                    <h1 class="page-title">Cobertura por Freguesia</h1>
+                    <p class="page-lead">Contagem atualizada de óbitos, batismos, casamentos e inventário de livros disponíveis por freguesia e concelho.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-csv">Exportar CSV</button>
+                    <a href="/mapa" class="btn btn-primary btn-sm">Ver no mapa</a>
+                </div>
             </div>
-            <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
-                <input id="filtro" class="search" placeholder="Filtrar freguesia (ex: Rapa, Linhares)..." oninput="filtrar()" style="flex:1;min-width:200px">
-                <button class="pill" onclick="exportarCSV()" style="cursor:pointer;background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.3)">📥 Exportar CSV</button>
+
+            <div class="kpi-strip cols-5">
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="stat-total">—</div>
+                    <div class="kpi-label">Total de registos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="stat-birt">—</div>
+                    <div class="kpi-label">Batismos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="stat-marr">—</div>
+                    <div class="kpi-label">Casamentos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="stat-deat">—</div>
+                    <div class="kpi-label">Óbitos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="stat-fregs">—</div>
+                    <div class="kpi-label">Freguesias</div>
+                </div>
             </div>
-            <div style="overflow-x:auto;">
-                <table id="tabela">
-                    <thead><tr><th>Freguesia</th><th>Concelho</th><th style="text-align:right;">Livros (T/D/M/B)</th><th style="text-align:right;">Páginas</th><th class="sortable" style="text-align:right;" onclick="ordenarPorNomes()" title="Clique para ordenar">✝️ Óbitos ↕</th><th style="text-align:right;background:rgba(108,99,255,0.08)">👶 Batismos</th><th style="text-align:right;">💍 Casamentos</th><th></th></tr></thead>
-                    <tbody>
-                        <tr data-f="mesquitela"><td>Mesquitela</td><td style="text-align:right;">126 (59/56/11)</td><td style="text-align:right;">4424</td><td style="text-align:right;">2368</td><td style="text-align:right;">—</td><td style="text-align:right;">—</td><td><a class="pill" href="/?freguesia=Mesquitela">Ver →</a> <a class="pill" href="/batismos" style="font-size:0.7rem">👶</a></td></tr>
-                        <tr data-f="celorico (santa maria)"><td>Celorico (Santa Maria)</td><td style="text-align:right;">128 (58/55/15)</td><td style="text-align:right;">2037</td><td style="text-align:right;">4988</td><td><a class="pill" href="/?freguesia=Celorico">Ver →</a></td></tr>
-                        <tr data-f="vale de azares"><td>Vale de Azares</td><td style="text-align:right;">126 (58/55/13)</td><td style="text-align:right;">1787</td><td style="text-align:right;">3023</td><td><a class="pill" href="/?freguesia=Vale">Ver →</a></td></tr>
-                        <tr data-f="celorico (são pedro)"><td>Celorico (São Pedro)</td><td style="text-align:right;">126 (57/55/14)</td><td style="text-align:right;">1782</td><td style="text-align:right;">3431</td><td><a class="pill" href="/?freguesia=Celorico">Ver →</a></td></tr>
-                        <tr data-f="lajeosa do mondego"><td>Lajeosa do Mondego</td><td style="text-align:right;">123 (57/55/11)</td><td style="text-align:right;">1566</td><td style="text-align:right;">1985</td><td><a class="pill" href="/?freguesia=Lajeosa">Ver →</a></td></tr>
-                        <tr data-f="linhares"><td>Linhares</td><td style="text-align:right;">80 (35/34/11)</td><td style="text-align:right;">1434</td><td style="text-align:right;">2888</td><td><a class="pill" href="/?freguesia=Linhares">Ver →</a></td></tr>
-                        <tr data-f="forno telheiro"><td>Forno Telheiro</td><td style="text-align:right;">90 (42/38/10)</td><td style="text-align:right;">1247</td><td style="text-align:right;">2082</td><td><a class="pill" href="/?freguesia=Forno">Ver →</a></td></tr>
-                        <tr data-f="jejua"><td>Jejua</td><td style="text-align:right;">123 (57/55/11)</td><td style="text-align:right;">1124</td><td style="text-align:right;">1241</td><td><a class="pill" href="/?freguesia=Jejua">Ver →</a></td></tr>
-                        <tr data-f="cortiçô da serra"><td>Cortiçô da Serra</td><td style="text-align:right;">108 (51/46/11)</td><td style="text-align:right;">1101</td><td style="text-align:right;">1105</td><td><a class="pill" href="/?freguesia=Cortiçô">Ver →</a></td></tr>
-                        <tr data-f="maçal do chão"><td>Maçal do Chão</td><td style="text-align:right;">124 (57/53/14)</td><td style="text-align:right;">1037</td><td style="text-align:right;">1347</td><td><a class="pill" href="/?freguesia=Maçal">Ver →</a></td></tr>
-                        <tr data-f="baraçal"><td>Baraçal</td><td style="text-align:right;">100 (47/42/11)</td><td style="text-align:right;">1002</td><td style="text-align:right;">1095</td><td><a class="pill" href="/?freguesia=Baraçal">Ver →</a></td></tr>
-                        <tr data-f="minhocal"><td>Minhocal</td><td style="text-align:right;">120 (55/54/11)</td><td style="text-align:right;">998</td><td style="text-align:right;">1027</td><td><a class="pill" href="/?freguesia=Minhocal">Ver →</a></td></tr>
-                        <tr data-f="vide entre vinhas"><td>Vide Entre Vinhas</td><td style="text-align:right;">92 (43/41/8)</td><td style="text-align:right;">940</td><td style="text-align:right;">1223</td><td><a class="pill" href="/?freguesia=Vide">Ver →</a></td></tr>
-                        <tr data-f="ratoeira"><td>Ratoeira</td><td style="text-align:right;">121 (56/53/12)</td><td style="text-align:right;">921</td><td style="text-align:right;">1462</td><td><a class="pill" href="/?freguesia=Ratoeira">Ver →</a></td></tr>
-                        <tr data-f="salgueirais"><td>Salgueirais</td><td style="text-align:right;">103 (49/47/7)</td><td style="text-align:right;">810</td><td style="text-align:right;">663</td><td><a class="pill" href="/?freguesia=Salgueirais">Ver →</a></td></tr>
-                        <tr data-f="prados"><td>Prados</td><td style="text-align:right;">112 (53/49/10)</td><td style="text-align:right;">799</td><td style="text-align:right;">1444</td><td><a class="pill" href="/?freguesia=Prados">Ver →</a></td></tr>
-                        <tr data-f="carrapichana"><td>Carrapichana</td><td style="text-align:right;">90 (42/40/8)</td><td style="text-align:right;">790</td><td style="text-align:right;">938</td><td><a class="pill" href="/?freguesia=Carrapichana">Ver →</a></td></tr>
-                        <tr data-f="cadafaz"><td>Cadafaz</td><td style="text-align:right;">113 (53/52/8)</td><td style="text-align:right;">694</td><td style="text-align:right;">1017</td><td><a class="pill" href="/?freguesia=Cadafaz">Ver →</a></td></tr>
-                        <tr data-f="açores"><td>Açores</td><td style="text-align:right;">116 (53/54/9)</td><td style="text-align:right;">659</td><td style="text-align:right;">748</td><td><a class="pill" href="/?freguesia=Açores">Ver →</a></td></tr>
-                        <tr data-f="rapa"><td>Rapa</td><td style="text-align:right;">116 (54/54/8)</td><td style="text-align:right;">651</td><td style="text-align:right;">902</td><td><a class="pill" href="/?freguesia=Rapa">Ver →</a></td></tr>
-                        <tr data-f="velosa"><td>Velosa</td><td style="text-align:right;">75 (33/34/8)</td><td style="text-align:right;">634</td><td style="text-align:right;">869</td><td><a class="pill" href="/?freguesia=Velosa">Ver →</a></td></tr>
-                        <tr data-f="são martinho de celorico"><td>São Martinho de Celorico</td><td style="text-align:right;">12 (4/3/5)</td><td style="text-align:right;">333</td><td style="text-align:right;">73</td><td><a class="pill" href="/?freguesia=São">Ver →</a></td></tr>
-                        <tr data-f="casas do rio"><td>Casas do Rio</td><td style="text-align:right;">10 (2/3/5)</td><td style="text-align:right;">22</td><td style="text-align:right;">91</td><td><a class="pill" href="/?freguesia=Casas">Ver →</a></td></tr>
-                        <tr data-f="aldeia da serra"><td>Aldeia da Serra</td><td style="text-align:right;">6 (2/2/2)</td><td style="text-align:right;">21</td><td style="text-align:right;">76</td><td><a class="pill" href="/?freguesia=Aldeia">Ver →</a></td></tr>
-                        <tr data-f="galisteu"><td>Galisteu</td><td style="text-align:right;">3 (0/0/3)</td><td style="text-align:right;">0</td><td style="text-align:right;">0</td><td><a class="pill" href="/?freguesia=Galisteu">Ver →</a></td></tr>
+
+            <div class="filter-bar">
+                <div class="field grow">
+                    <label for="cob-q">Filtrar freguesia</label>
+                    <input id="cob-q" class="input" type="search" placeholder="Ex.: Rapa, Linhares, Mesquitela, Trancoso...">
+                </div>
+                <div class="field">
+                    <label for="cob-conc">Concelho</label>
+                    <select id="cob-conc" class="select">
+                        <option value="">Todos os concelhos</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="cob-tipo">Com registos de</label>
+                    <select id="cob-tipo" class="select">
+                        <option value="">Todos os tipos</option>
+                        <option value="BIRT">Batismos</option>
+                        <option value="MARR">Casamentos</option>
+                        <option value="DEAT">Óbitos</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="muted" style="font-size:0.84rem;margin-bottom:12px" id="cob-meta">A carregar cobertura...</p>
+            <div class="table-wrap">
+                <table class="data-table" id="cob-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="freguesia">Freguesia</th>
+                            <th class="sortable" data-sort="concelho">Concelho</th>
+                            <th class="num">Livros (T/D/M/B)</th>
+                            <th class="num sortable" data-sort="paginas">Páginas</th>
+                            <th class="num sortable" data-sort="deat">Óbitos</th>
+                            <th class="num sortable" data-sort="birt">Batismos</th>
+                            <th class="num sortable" data-sort="marr">Casamentos</th>
+                            <th class="num sortable" data-sort="total">Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cob-body">
+                        <tr><td colspan="9" style="text-align:center;padding:36px;color:var(--text2)">A carregar dados das freguesias...</td></tr>
                     </tbody>
                 </table>
-                <p style="color: var(--text2); font-size: 0.78rem; margin-top: 10px;">* Galisteu só tem nascimentos no inventário. * São Martinho com muitas páginas ilegíveis.</p>
             </div>
+            <p class="subtle" style="font-size:0.8rem;margin-top:12px">As colunas de livros e páginas mostram o inventário detalhado das 25 freguesias históricas de Celorico da Beira; os totais de registos refletem todos os concelhos indexados.</p>
         </div>
-    </div>
+    </main>
+
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
     <script>
-        function filtrar() { aplicarFiltros(); }
-        let sortDesc = true;
-        function ordenarPorNomes() {
-            const tbody = document.querySelector('#tabela tbody');
-            const rows = Array.from(tbody.querySelectorAll('tr'));
-            rows.sort((a,b) => {
-                const an = parseInt(a.cells[4].textContent.replace(/\D/g,'')) || 0;
-                const bn = parseInt(b.cells[4].textContent.replace(/\D/g,'')) || 0;
-                return sortDesc ? bn - an : an - bn;
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+
+        const CELORICO_INV = {
+            'mesquitela': { livros: '126 (59/56/11)', paginas: 4424 },
+            'celorico (santa maria)': { livros: '128 (58/55/15)', paginas: 2037 },
+            'vale de azares': { livros: '126 (58/55/13)', paginas: 1787 },
+            'celorico (são pedro)': { livros: '126 (57/55/14)', paginas: 1782 },
+            'lajeosa do mondego': { livros: '123 (57/55/11)', paginas: 1566 },
+            'linhares': { livros: '80 (35/34/11)', paginas: 1434 },
+            'forno telheiro': { livros: '90 (42/38/10)', paginas: 1247 },
+            'jejua': { livros: '123 (57/55/11)', paginas: 1124 },
+            'cortiçô da serra': { livros: '108 (51/46/11)', paginas: 1101 },
+            'maçal do chão': { livros: '124 (57/53/14)', paginas: 1037 },
+            'baraçal': { livros: '100 (47/42/11)', paginas: 1002 },
+            'minhocal': { livros: '120 (55/54/11)', paginas: 998 },
+            'vide entre vinhas': { livros: '92 (43/41/8)', paginas: 940 },
+            'ratoeira': { livros: '121 (56/53/12)', paginas: 921 },
+            'salgueirais': { livros: '103 (49/47/7)', paginas: 810 },
+            'prados': { livros: '112 (53/49/10)', paginas: 799 },
+            'carrapichana': { livros: '90 (42/40/8)', paginas: 790 },
+            'cadafaz': { livros: '113 (53/52/8)', paginas: 694 },
+            'açores': { livros: '116 (53/54/9)', paginas: 659 },
+            'rapa': { livros: '116 (54/54/8)', paginas: 651 },
+            'velosa': { livros: '75 (33/34/8)', paginas: 634 },
+            'são martinho de celorico': { livros: '12 (4/3/5)', paginas: 333 },
+            'casas do rio': { livros: '10 (2/3/5)', paginas: 22 },
+            'aldeia da serra': { livros: '6 (2/2/2)', paginas: 21 },
+            'galisteu': { livros: '3 (0/0/3)', paginas: 0 }
+        };
+
+        let rows = [];
+        let sortKey = 'total';
+        let sortDir = -1;
+
+        function getFiltered() {
+            const q = document.getElementById('cob-q').value.trim().toLowerCase();
+            const conc = document.getElementById('cob-conc').value;
+            const tipo = document.getElementById('cob-tipo').value;
+            return rows
+                .filter(r => {
+                    if (q && !r.freguesia.toLowerCase().includes(q) && !r.concelho.toLowerCase().includes(q)) return false;
+                    if (conc && r.concelho !== conc) return false;
+                    if (tipo === 'BIRT' && r.birt <= 0) return false;
+                    if (tipo === 'MARR' && r.marr <= 0) return false;
+                    if (tipo === 'DEAT' && r.deat <= 0) return false;
+                    return true;
+                })
+                .sort((a, b) => {
+                    const av = a[sortKey];
+                    const bv = b[sortKey];
+                    if (typeof av === 'string') return av.localeCompare(String(bv), 'pt') * sortDir;
+                    return ((av || 0) - (bv || 0)) * sortDir;
+                });
+        }
+
+        function render() {
+            const list = getFiltered();
+            document.getElementById('cob-meta').textContent = `A mostrar ${fmt(list.length)} de ${fmt(rows.length)} freguesias.`;
+            const tbody = document.getElementById('cob-body');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text2)">Nenhuma freguesia corresponde aos filtros.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(r => `
+                <tr>
+                    <td><a class="person-name" href="/pessoas?freguesia=${encodeURIComponent(r.freguesia)}">${esc(r.freguesia)}</a></td>
+                    <td class="muted">${esc(r.concelho)}</td>
+                    <td class="num mono muted">${esc(r.livros || '—')}</td>
+                    <td class="num mono muted">${r.paginas !== null ? fmt(r.paginas) : '—'}</td>
+                    <td class="num mono">${fmt(r.deat)}</td>
+                    <td class="num mono">${fmt(r.birt)}</td>
+                    <td class="num mono">${fmt(r.marr)}</td>
+                    <td class="num mono" style="font-weight:600">${fmt(r.total)}</td>
+                    <td style="text-align:right;white-space:nowrap">
+                        <a href="/pessoas?freguesia=${encodeURIComponent(r.freguesia)}" class="btn-text">Ver</a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function exportCSV() {
+            const list = getFiltered();
+            const header = ['Freguesia', 'Concelho', 'Livros', 'Paginas', 'Obitos', 'Batismos', 'Casamentos', 'Total'].map(GP.csvCell).join(',');
+            const lines = list.map(r => [
+                r.freguesia, r.concelho, r.livros || '', r.paginas !== null ? r.paginas : '',
+                r.deat, r.birt, r.marr, r.total
+            ].map(GP.csvCell).join(','));
+            GP.downloadText('cobertura_genealogia_portugal.csv', [header, ...lines].join('\n'), 'text/csv;charset=utf-8');
+            GP.toast('Ficheiro CSV exportado.', 'success');
+        }
+
+        document.querySelectorAll('#cob-table th.sortable').forEach(th => {
+            th.addEventListener('click', () => {
+                const key = th.dataset.sort;
+                if (sortKey === key) sortDir *= -1;
+                else { sortKey = key; sortDir = (key === 'freguesia' || key === 'concelho') ? 1 : -1; }
+                render();
             });
-            sortDesc = !sortDesc;
-            rows.forEach(r => tbody.appendChild(r));
-        }
-        let filtroTipoAtivo = 'todos', filtroConcAtivo = 'todos';
-        function aplicarFiltros(){
-            const q = document.getElementById('filtro').value.toLowerCase();
-            document.querySelectorAll('#tabela tbody tr').forEach(tr=>{
-                const b=parseInt(tr.dataset.birt||'0'); const d=parseInt(tr.dataset.deat||'0');
-                const c=tr.dataset.concelho||'Celorico da Beira';
-                let show=true;
-                if(filtroTipoAtivo==='BIRT') show=b>0;
-                else if(filtroTipoAtivo==='DEAT') show=d>0;
-                if(show && filtroConcAtivo!=='todos') show=(c===filtroConcAtivo);
-                if(show && q) show=(tr.getAttribute('data-f')||'').includes(q);
-                tr.style.display=show?'':'none';
-            });
-        }
-        function filtrarTipo(tipo){
-            filtroTipoAtivo=tipo;
-            document.querySelectorAll('[onclick^="filtrarTipo"]').forEach(b=>b.classList.remove('active'));
-            document.querySelector(`[onclick="filtrarTipo('${tipo}')"]`)?.classList.add('active');
-            aplicarFiltros();
-        }
-        function filtrarConcelho(c){
-            filtroConcAtivo=c;
-            document.querySelectorAll('[onclick^="filtrarConcelho"]').forEach(b=>b.classList.remove('active'));
-            document.querySelector(`[onclick="filtrarConcelho('${c}')"]`)?.classList.add('active');
-            aplicarFiltros();
-        }
-        // Live: atualiza contagens por tipo via /api/mapa (counts_tipo)
-        async function atualizarLive() {
+        });
+        document.getElementById('cob-q').addEventListener('input', render);
+        document.getElementById('cob-conc').addEventListener('change', render);
+        document.getElementById('cob-tipo').addEventListener('change', render);
+        document.getElementById('btn-csv').addEventListener('click', exportCSV);
+
+        async function load() {
+            GP.setProgress(30);
             try {
-                const r = await fetch('/api/mapa');
-                if (!r.ok) return;
-                const data = await r.json();
-                const map = {}; const mapTipo = {};
-                let total=0, totalObitos=0, totalBatismos=0, totalCasamentos=0;
-                data.forEach(d => {
-                    map[d.freguesia] = d.count;
-                    const ct=d.counts_tipo||{};
-                    mapTipo[d.freguesia]=ct;
-                    total+=d.count;
-                    totalObitos+=(ct.DEAT||0);
-                    totalBatismos+=(ct.BIRT||0);
-                    totalCasamentos+=(ct.MARR||0);
+                const res = await fetch('/api/mapa');
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                let tTotal = 0, tBirt = 0, tMarr = 0, tDeat = 0;
+                rows = (Array.isArray(data) ? data : []).map(d => {
+                    const ct = d.counts_tipo || {};
+                    const inv = CELORICO_INV[String(d.freguesia || '').toLowerCase()] || null;
+                    const deat = ct.DEAT || 0;
+                    const birt = ct.BIRT || 0;
+                    const marr = ct.MARR || 0;
+                    const total = d.count || (deat + birt + marr);
+                    tTotal += total; tBirt += birt; tMarr += marr; tDeat += deat;
+                    return {
+                        freguesia: d.freguesia,
+                        concelho: d.concelho || 'Celorico da Beira',
+                        livros: inv ? inv.livros : null,
+                        paginas: inv ? inv.paginas : null,
+                        deat, birt, marr, total
+                    };
                 });
-                document.getElementById('statNomes').textContent = total.toLocaleString('pt-PT');
-                document.getElementById('statObitos').textContent = totalObitos.toLocaleString('pt-PT');
-                document.getElementById('statBatismos').textContent = totalBatismos.toLocaleString('pt-PT');
-                const concelhos = new Set(data.map(d=>d.concelho||'Celorico da Beira'));
-                const nFregs = Object.keys(map).length;
-                const nBirtFregs = Object.values(mapTipo).filter(c=>c.BIRT>0).length;
-                document.getElementById('statFregs').textContent = nFregs;
-                document.getElementById('statConcelhos').textContent = concelhos.size;
-                document.getElementById('heroStats').innerHTML=`✝️ óbitos ${totalObitos.toLocaleString('pt-PT')} + 👶 batismos ${totalBatismos.toLocaleString('pt-PT')} (${nBirtFregs} freguesias) + 💍 casamentos ${totalCasamentos.toLocaleString('pt-PT')} · ${nFregs} freguesias em ${concelhos.size} concelhos`;
-                // lookup por concelho+freguesia (evita colisões de nomes entre concelhos)
-                const byKey = {}; const nameOwners = {};
-                data.forEach(d=>{
-                    const conc=d.concelho||'Celorico da Beira';
-                    byKey[conc+'||'+d.freguesia]={count:d.count, tipo:d.counts_tipo||{}};
-                    (nameOwners[d.freguesia]=nameOwners[d.freguesia]||new Set()).add(conc);
-                });
-                const tbody = document.querySelector('#tabela tbody');
-                // garante coluna Concelho (índice 1) nas linhas estáticas + 8 cols
-                tbody.querySelectorAll('tr').forEach(tr=>{
-                    if(!tr.dataset.concset){
-                        const td=document.createElement('td');
-                        td.style.fontSize='0.8rem'; td.style.color='var(--text2)';
-                        td.textContent=tr.dataset.concelho||'Celorico da Beira';
-                        tr.insertBefore(td, tr.cells[1]);
-                        tr.dataset.concset='1';
-                        if(!tr.dataset.concelho) tr.dataset.concelho='Celorico da Beira';
-                    }
-                    while(tr.cells.length<8){
-                        const td=document.createElement('td'); td.style.textAlign='right'; td.textContent='—';
-                        tr.insertBefore(td, tr.cells[tr.cells.length-1]);
-                    }
-                });
-                // linhas novas para freguesias da API ausentes na tabela (ex: Trancoso)
-                const naTabela=new Set(Array.from(tbody.querySelectorAll('tr')).map(tr=>(tr.dataset.concelho||'')+'||'+tr.cells[0].textContent.trim()));
-                data.forEach(d=>{
-                    const conc=d.concelho||'Celorico da Beira';
-                    if(naTabela.has(conc+'||'+d.freguesia)) return;
-                    const ct=d.counts_tipo||{};
-                    const tr=document.createElement('tr');
-                    tr.setAttribute('data-f', d.freguesia.toLowerCase());
-                    tr.dataset.deat=ct.DEAT||0; tr.dataset.birt=ct.BIRT||0;
-                    tr.dataset.concelho=conc; tr.dataset.concset='1';
-                    tr.innerHTML=`<td>${d.freguesia}</td><td style="font-size:0.8rem;color:var(--text2)">${conc}</td><td style="text-align:right;">—</td><td style="text-align:right;">—</td><td style="text-align:right;">${(ct.DEAT||0).toLocaleString('pt-PT')}</td><td style="text-align:right;">${ct.BIRT?ct.BIRT.toLocaleString('pt-PT'):'—'}</td><td style="text-align:right;">${ct.MARR?ct.MARR.toLocaleString('pt-PT'):'—'}</td><td><a class="pill" href="/?freguesia=${encodeURIComponent(d.freguesia)}&concelho=${encodeURIComponent(conc)}">Ver →</a></td>`;
-                    tbody.appendChild(tr);
-                });
-                document.querySelectorAll('#tabela tbody tr').forEach(tr => {
-                    const nome = tr.cells[0].textContent.trim();
-                    const conc = tr.dataset.concelho||'Celorico da Beira';
-                    let entry = byKey[conc+'||'+nome];
-                    if(!entry && nameOwners[nome] && nameOwners[nome].size===1)
-                        entry = byKey[[...nameOwners[nome]][0]+'||'+nome];
-                    const ct = entry ? entry.tipo : null;
-                    if (entry) {
-                        const old = tr.cells[4].textContent;
-                        tr.cells[4].textContent = (ct?.DEAT||0).toLocaleString('pt-PT');
-                        tr.cells[5].textContent = ct?.BIRT ? ct.BIRT.toLocaleString('pt-PT') : '—';
-                        tr.cells[6].textContent = ct?.MARR ? ct.MARR.toLocaleString('pt-PT') : '—';
-                        tr.dataset.deat=ct?.DEAT||0; tr.dataset.birt=ct?.BIRT||0;
-                        if (ct?.BIRT) { tr.cells[5].style.color='var(--accent2)'; tr.cells[5].style.fontWeight='600'; }
-                        if (old !== (ct?.DEAT||0).toLocaleString('pt-PT')) tr.cells[4].style.color='var(--green)';
-                        // links live
-                        if(ct?.BIRT && !tr.innerHTML.includes('/batismos')) tr.cells[7].innerHTML+=` <a class="pill" href="/batismos?freguesia=${encodeURIComponent(nome)}" style="font-size:0.7rem;background:rgba(108,99,255,0.12)">👶 ${ct.BIRT}</a>`;
-                    }
-                    if (nome.includes('Santa Maria') || nome.includes('São Pedro')) {
-                        if (!tr.querySelector('.live')) {
-                            const b = document.createElement('span');
-                            b.className = 'live'; b.textContent = ' ● Atualizado 31/08';
-                            b.style.color = 'var(--green)'; b.style.fontSize = '0.65rem';
-                            tr.cells[0].appendChild(b);
-                        }
-                    }
-                    // destaca 4 freguesias BIRT já feitas
-                    if (ct?.BIRT) tr.style.background='rgba(108,99,255,0.06)';
-                });
-                document.getElementById('liveBadge').textContent = `● live ${nBirtFregs}/${nFregs} batismos · ` + new Date().toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'});
-                aplicarFiltros();
-            } catch(e){ console.error(e); }
+                document.getElementById('stat-total').textContent = fmt(tTotal);
+                document.getElementById('stat-birt').textContent = fmt(tBirt);
+                document.getElementById('stat-marr').textContent = fmt(tMarr);
+                document.getElementById('stat-deat').textContent = fmt(tDeat);
+                document.getElementById('stat-fregs').textContent = fmt(rows.length);
+
+                const concs = [...new Set(rows.map(r => r.concelho).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+                document.getElementById('cob-conc').innerHTML = '<option value="">Todos os concelhos</option>' +
+                    concs.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+                render();
+            } catch (e) {
+                document.getElementById('cob-body').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#fca5a5">Erro ao carregar cobertura da base de dados.</td></tr>';
+                GP.toast('Erro ao carregar dados de cobertura.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
         }
-        function exportarCSV() {
-            const rows = Array.from(document.querySelectorAll('#tabela tbody tr[style="display: none;"], #tabela tbody tr[style="display: none"], #tabela tbody tr:not([style*="display: none"])'));
-            const data = [['Freguesia','Concelho','Livros','Páginas','Óbitos','Batismos','Casamentos']];
-            rows.forEach(tr => {
-                if (tr.style.display === 'none') return;
-                const cells = Array.from(tr.cells).slice(0, 7).map(td => td.textContent.trim());
-                data.push(cells);
-            });
-            const csv = data.map(r => r.map(c => '"' + c.replace(/"/g, '""') + '"').join(',')).join('\n');
-            const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `cobertura-${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-        atualizarLive();
-        setInterval(atualizarLive, 300000);
+        load();
     </script>
 </body>
 </html>

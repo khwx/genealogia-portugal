@@ -1,119 +1,188 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estatísticas - Genealogia Portugal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        :root{--bg:#0f1117;--bg2:#1a1d27;--border:#2e3347;--text:#e8eaf6;--text2:#8b93b8;--accent:#6c63ff}
-        body{padding-top:0;background:var(--bg);color:var(--text);font-family:Inter,sans-serif}
-        .nav-links{display:flex;gap:14px;font-size:.85rem;align-items:center}
-        .nav-links a{color:var(--text2);text-decoration:none}
-        .nav-links a:hover,.nav-links a.active{color:var(--text)}
-        .menu-toggle{display:none;background:none;border:1px solid var(--border);color:var(--text);font-size:1.2rem;border-radius:8px;padding:4px 12px;cursor:pointer}
-        @media(max-width:768px){.menu-toggle{display:block}.nav-links{display:none;position:absolute;top:44px;left:0;right:0;background:var(--bg2);flex-direction:column;align-items:stretch;padding:12px 20px 16px;gap:14px;border-bottom:1px solid var(--border);z-index:99}.nav-links.open{display:flex}}
-    </style>
+    <title>Estatísticas — Genealogia Portugal</title>
+    <meta name="description" content="Métricas em tempo real do arquivo paroquial de Celorico da Beira, Trancoso e Pinhel: distribuição por tipo, concelho, século, idade e apelidos.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
 </head>
 <body>
-    <div style="background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;height:44px;display:flex;align-items:center;justify-content:space-between">
-        <div style="display:flex;align-items:center;gap:12px">
-        <a href="/" style="font-family:'Source Serif 4',serif;font-weight:700;color:var(--text);text-decoration:none"><span style="color:var(--accent)">Genealogia</span> Portugal</a>
-        <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-        </div>
-        <div class="nav-links"><a href="/">Pesquisa</a><a href="/batismos">Batismos 👶</a><a href="/casamentos">Casamentos 💍</a><a href="/family-tree">Árvore 🌲</a><a href="/mapa">Mapa</a><a href="/cobertura.html">Cobertura</a><a href="/validar">Revisão</a></div>
-    </div>
+    <div id="gp-header"></div>
 
-    <div class="container" style="max-width:900px;margin:0 auto;padding:30px 20px">
-        <h2 style="font-size:1.5rem;margin-bottom:24px">Estatísticas dos Registos de Óbitos</h2>
-
-        <div class="row mb-4">
-            <div class="col-md-3">
-                <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center">
-                    <h3 style="color:var(--accent);font-size:2rem">{{ stats.total }}</h3>
-                    <p style="color:var(--text2);margin:0">Total de registos</p>
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Indicadores do arquivo</div>
+                    <h1 class="page-title">Estatísticas</h1>
+                    <p class="page-lead">Resumo quantitativo dos registos paroquiais indexados por concelho, tipologia, século, freguesia e apelido.</p>
+                </div>
+                <div class="page-actions">
+                    <a href="/cobertura.html" class="btn btn-secondary btn-sm">Ver cobertura por freguesia</a>
+                    <a href="/timeline" class="btn btn-secondary btn-sm">Linha do tempo</a>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center">
-                    <h3 style="color:#22c55e;font-size:2rem">{{ stats.por_ano|length }}</h3>
-                    <p style="color:var(--text2);margin:0">Anos abrangidos</p>
+
+            <div class="kpi-strip">
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="st-total">{{ stats.total or 0 }}</div>
+                    <div class="kpi-label">Total de registos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="st-birt">—</div>
+                    <div class="kpi-label">Batismos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="st-marr">—</div>
+                    <div class="kpi-label">Casamentos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="st-deat">—</div>
+                    <div class="kpi-label">Óbitos</div>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center">
-                    <h3 style="color:#06b6d4;font-size:2rem">{{ stats.por_freguesia|length }}</h3>
-                    <p style="color:var(--text2);margin:0">Freguesias</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center">
-                    <h3 style="color:#eab308;font-size:2rem">{{ stats.com_familysearch + stats.com_transkribus }}</h3>
-                    <p style="color:var(--text2);margin:0">Com fontes externas</p>
-                </div>
-            </div>
-        </div>
 
-        {% if stats.por_freguesia %}
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px">
-            <h3 style="font-size:1.1rem;margin-bottom:16px;color:var(--accent)">Registos por Freguesia</h3>
-            <div class="table-responsive">
-                <table class="table table-striped" style="color:var(--text)">
-                    <thead style="background:var(--bg);border-bottom:1px solid var(--border)">
-                        <tr><th>Freguesia</th><th>Registos</th><th>Ações</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for item in stats.por_freguesia %}
-                        <tr>
-                            <td>{{ item.freguesia }}</td>
-                            <td>{{ item.count }}</td>
-                            <td><a href="/freguesia/{{ item.freguesia }}" style="color:var(--accent);font-size:0.85rem;text-decoration:underline">Ver</a></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        {% endif %}
+            <div class="split-2">
+                <section class="panel">
+                    <h2 class="panel-title">Distribuição por concelho</h2>
+                    <p class="panel-subtitle">Clique num concelho para pesquisar os respetivos registos.</p>
+                    <div class="bar-list" id="chart-concelhos"><div class="muted">A carregar...</div></div>
+                </section>
 
-        {% if stats.por_ano %}
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px">
-            <h3 style="font-size:1.1rem;margin-bottom:16px;color:var(--accent)">Registos por Ano</h3>
-            <div class="table-responsive">
-                <table class="table table-striped" style="color:var(--text)">
-                    <thead style="background:var(--bg);border-bottom:1px solid var(--border)">
-                        <tr><th>Ano</th><th>Registos</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for item in stats.por_ano %}
-                        <tr><td>{{ item.ano }}</td><td>{{ item.count }}</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <section class="panel">
+                    <h2 class="panel-title">Registos por século</h2>
+                    <p class="panel-subtitle">Apenas registos com ano identificado.</p>
+                    <div class="bar-list" id="chart-seculos"><div class="muted">A carregar...</div></div>
+                </section>
             </div>
-        </div>
-        {% endif %}
 
-        {% if stats.por_fonte %}
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px">
-            <h3 style="font-size:1.1rem;margin-bottom:16px;color:var(--accent)">Registos por Fonte</h3>
-            <div class="table-responsive">
-                <table class="table table-striped" style="color:var(--text)">
-                    <thead style="background:var(--bg);border-bottom:1px solid var(--border)">
-                        <tr><th>Fonte</th><th>Registos</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for item in stats.por_fonte %}
-                        <tr><td><span style="background:rgba(108,99,255,0.15);color:#8b83ff;padding:4px 10px;border-radius:12px;font-size:0.8rem">{{ item.fonte }}</span></td><td>{{ item.count }}</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <div class="split-2">
+                <section class="panel">
+                    <h2 class="panel-title">Top 15 freguesias</h2>
+                    <p class="panel-subtitle" id="freg-subtitle">Cobertura total de freguesias.</p>
+                    <div class="bar-list" id="chart-freguesias"><div class="muted">A carregar...</div></div>
+                </section>
+
+                <section class="panel">
+                    <h2 class="panel-title">Top 15 apelidos</h2>
+                    <p class="panel-subtitle">Apelidos mais recorrentes no conjunto indexado.</p>
+                    <div class="bar-list" id="chart-apelidos"><div class="muted">A carregar...</div></div>
+                </section>
             </div>
-        </div>
-        {% endif %}
 
-        <a href="/" style="display:inline-block;margin-top:20px;color:var(--accent);text-decoration:none">← Voltar à pesquisa</a>
-    </div>
+            <section class="panel">
+                <h2 class="panel-title">Distribuição etária (óbitos com idade registada)</h2>
+                <div class="bar-list" id="chart-idades"><div class="muted">A carregar...</div></div>
+            </section>
+
+            <p class="subtle mono" style="font-size:0.78rem;text-align:right" id="st-updated"></p>
+        </div>
+    </main>
+
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+
+        function renderBars(containerId, items, opts) {
+            const el = document.getElementById(containerId);
+            if (!items || !items.length) {
+                el.innerHTML = '<div class="muted">Sem dados disponíveis.</div>';
+                return;
+            }
+            const max = Math.max(...items.map(i => i.value), 1);
+            el.innerHTML = items.map(i => {
+                const pct = Math.max(2, Math.round((i.value / max) * 100));
+                const tag = i.href ? 'a' : 'div';
+                const hrefAttr = i.href ? ` href="${esc(i.href)}"` : '';
+                const cls = (opts && opts.fillClass) ? ` ${opts.fillClass}` : '';
+                return `<${tag}${hrefAttr} class="bar-row">
+                    <span class="bar-name" title="${esc(i.label)}">${esc(i.label)}</span>
+                    <span class="bar-track"><span class="bar-fill${cls}" style="display:block;width:${pct}%"></span></span>
+                    <span class="bar-val">${fmt(i.value)}</span>
+                </${tag}>`;
+            }).join('');
+        }
+
+        async function loadStats() {
+            GP.setProgress(25);
+            try {
+                const [resumoRes, mapaRes, apRes, exRes] = await Promise.all([
+                    fetch('/api/resumo'),
+                    fetch('/api/mapa'),
+                    fetch('/api/apelidos'),
+                    fetch('/api/stats-extras')
+                ]);
+                const resumo = resumoRes.ok ? await resumoRes.json() : {};
+                const mapa = mapaRes.ok ? await mapaRes.json() : [];
+                const apelidos = apRes.ok ? await apRes.json() : {};
+                const extras = exRes.ok ? await exRes.json() : {};
+
+                const tipos = resumo.tipos || {};
+                document.getElementById('st-total').textContent = fmt(resumo.linhas || 0);
+                document.getElementById('st-birt').textContent = fmt(tipos.BIRT || 0);
+                document.getElementById('st-marr').textContent = fmt(tipos.MARR || 0);
+                document.getElementById('st-deat').textContent = fmt(tipos.DEAT || 0);
+
+                if (resumo.gerado_em) {
+                    document.getElementById('st-updated').textContent = `Agregados atualizados em ${GP.formatDate(resumo.gerado_em)}`;
+                }
+
+                const concelhos = Object.entries(resumo.concelhos || {})
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([label, value]) => ({
+                        label,
+                        value,
+                        href: `/pessoas?concelho=${encodeURIComponent(label)}`
+                    }));
+                renderBars('chart-concelhos', concelhos, { fillClass: 'birt' });
+
+                const seculos = Object.entries(resumo.seculos || {})
+                    .sort((a, b) => Number(a[0]) - Number(b[0]))
+                    .map(([sec, value]) => ({
+                        label: `Séc. ${sec}`,
+                        value,
+                        href: `/pessoas?de=${(Number(sec) - 1) * 100}&ate=${Number(sec) * 100 - 1}`
+                    }));
+                renderBars('chart-seculos', seculos);
+
+                const fregsArr = Array.isArray(mapa) ? mapa : [];
+                document.getElementById('freg-subtitle').textContent = `${fmt(fregsArr.length)} freguesias com registos indexados.`;
+                const topFregs = [...fregsArr]
+                    .sort((a, b) => (b.count || 0) - (a.count || 0))
+                    .slice(0, 15)
+                    .map(f => ({
+                        label: f.freguesia,
+                        value: f.count || 0,
+                        href: `/pessoas?freguesia=${encodeURIComponent(f.freguesia)}`
+                    }));
+                renderBars('chart-freguesias', topFregs, { fillClass: 'deat' });
+
+                const apList = (apelidos.apelidos || apelidos || []).slice(0, 15).map(a => ({
+                    label: a.nome || a.apelido || '',
+                    value: a.count || a.total || 0,
+                    href: `/apelidos/${encodeURIComponent(a.nome || a.apelido || '')}`
+                }));
+                renderBars('chart-apelidos', apList, { fillClass: 'marr' });
+
+                const idadesRaw = extras.idade_dist || [];
+                const idades = (Array.isArray(idadesRaw)
+                    ? idadesRaw.map(i => ({ label: i.faixa || i.label || i.bucket || String(i[0] || ''), value: Number(i.count || i.total || i[1] || 0) }))
+                    : Object.entries(idadesRaw).map(([label, value]) => ({ label, value: Number(value || 0) })))
+                    .sort((a, b) => (parseInt(a.label, 10) || 0) - (parseInt(b.label, 10) || 0));
+                renderBars('chart-idades', idades);
+            } catch (e) {
+                GP.toast('Não foi possível carregar todas as estatísticas.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
+        loadStats();
+    </script>
 </body>
 </html>

@@ -3,353 +3,200 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editor de Índices — Genealogia Portugal</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        :root {
-            --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a;
-            --border: #2e3347; --text: #e8eaf6; --text2: #8b93b8;
-            --accent: #6c63ff; --accent2: #8b83ff; --green: #22c55e;
-            --radius: 12px;
-        }
-        body { background-color: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
-        
-        .topbar {
-            background: var(--bg2); border-bottom: 1px solid var(--border);
-            padding: 0 24px; height: 60px; display: flex; align-items: center;
-            justify-content: space-between; position: sticky; top: 0; z-index: 100;
-        }
-        .logo { font-size: 1.1rem; font-weight: 700; color: var(--text); }
-        .logo span { color: var(--accent2); }
-        .nav-links { display: flex; gap: 4px; }
-        .nav-link {
-            color: var(--text2); font-size: .85rem; padding: 6px 12px;
-            border-radius: 8px; text-decoration: none; transition: .2s;
-        }
-        .nav-link:hover, .nav-link.active { background: var(--bg3); color: var(--text); }
-        .menu-toggle { display: none; background: none; border: 1px solid var(--border); color: var(--text); font-size: 1.2rem; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
-        @media (max-width: 768px) {
-            .menu-toggle { display: block; }
-            .nav-links { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--bg2); flex-direction: column; padding: 12px 24px 16px; gap: 10px; border-bottom: 1px solid var(--border); z-index: 99; }
-            .nav-links.open { display: flex; }
-        }
-
-        .book-item { background: var(--bg2); border: 1px solid var(--border); transition: all 0.2s; }
-        .book-item:hover { border-color: var(--accent); }
-        .text-gray-800 { color: var(--text) !important; }
-        .text-gray-600, .text-gray-500 { color: var(--text2) !important; }
-        .text-gray-400 { color: #5a638b !important; }
-        .bg-white { background-color: var(--bg2) !important; }
-        .border-gray-200, .border-gray-300 { border-color: var(--border) !important; }
-        .focus\:ring-blue-500:focus { --tw-ring-color: var(--accent) !important; }
-        
-        .badge-done { background: rgba(34,197,94,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.2); }
-        .badge-pending { background: var(--bg3); color: var(--text2); border: 1px solid var(--border); }
-        .badge-marked { background: rgba(108,99,255,0.1); color: var(--accent2); border: 1px solid rgba(139,131,255,0.2); }
-        
-        input, select { background: var(--bg3) !important; color: var(--text) !important; border-color: var(--border) !important; }
-        .text-blue-600 { color: var(--accent2) !important; }
-        
-        .btn-gemini {
-            background: linear-gradient(135deg, var(--accent), #a855f7);
-            color: white; border: none; border-radius: 6px;
-            padding: 4px 12px; font-size: 12px; font-weight: 600;
-            cursor: pointer; transition: opacity .2s; white-space: nowrap;
-        }
-        .btn-gemini:hover { opacity: .85; }
-        .btn-gemini:disabled { opacity: .4; cursor: not-allowed; }
-        .bg-green-600 { background-color: var(--green) !important; }
-        
-        .cmd-box {
-            background: #000; color: #a6e3a1; font-family: monospace; border: 1px solid var(--border);
-            font-size: 11px; padding: 10px 14px; border-radius: 8px;
-            margin-top: 8px; display: none; line-height: 1.6;
-        }
-    </style>
+    <title>Livros e Índices — Genealogia Portugal</title>
+    <meta name="description" content="Catálogo dos livros paroquiais inventariados com ligações para o Digitarq e estado de indexação.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
 </head>
-<body class="min-h-screen">
-    <nav class="topbar">
-        <div style="display:flex;align-items:center;gap:16px;">
-            <a href="/" style="text-decoration:none;" class="logo">🌳 Genealogia <span>Portugal</span></a>
-            <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-            <div class="nav-links">
-                <a href="/" class="nav-link">🔍 Pesquisar</a>
-                <a href="index_pages.html" class="nav-link active">📚 Livros</a>
-                <a href="review.html" class="nav-link">✅ Revisão</a>
-                <a href="gedcom.html" class="nav-link">📤 Exportar</a>
-            </div>
-        </div>
-    </nav>
+<body>
+    <div id="gp-header"></div>
 
-    <div class="max-w-5xl mx-auto p-4 mt-4">
-
-        <header class="mb-5">
-            <div class="mb-3">
-                <h1 class="text-2xl font-bold">📚 Editor de Índices</h1>
-                <p class="text-sm mt-1" style="color:var(--text2)">Celorico da Beira · Registos paroquiais de óbitos</p>
-            </div>
-
-            <!-- Instruções -->
-            <div class="border rounded-xl p-4 text-sm mb-4" style="background:var(--bg3); border-color:var(--border);">
-                <strong style="color:var(--text)">📋 Como usar o pipeline:</strong><br>
-                <span style="color:var(--text2)">
-                1. Escreve as páginas que contêm o índice e clica em 💾 Guardar.<br>
-                2. Clica em 🤖 Processar para obter o comando `pipeline.py` para correr no teu terminal.<br>
-                3. Vai ao separador <a href="review.html" style="color:var(--accent2);text-decoration:none;">✅ Revisão</a> para aprovares as pessoas identificadas pela IA!<br>
-                <em>O teu computador fará o trabalho e gravará nos teus ficheiros locais de origem. Deves fazer o push local se quiseres as coisas no servidor depois!</em>
-                </span>
-            </div>
-
-            <!-- Stats dinâmicas -->
-            <div class="grid grid-cols-3 gap-3 text-center">
-                <div class="rounded-lg p-3 border" style="background:var(--bg2); border-color:var(--border);">
-                    <div class="text-xl font-bold" id="stat-total" style="color:var(--text)">0</div>
-                    <div class="text-xs" style="color:var(--text2)">Total de livros</div>
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Catálogo documental</div>
+                    <h1 class="page-title">Livros e Índices</h1>
+                    <p class="page-lead">Consulta os livros paroquiais inventariados, respetivos intervalos cronológicos, ligações diretas ao Digitarq e estado de marcação dos índices.</p>
                 </div>
-                <div class="rounded-lg p-3 border" style="background:var(--bg2); border-color:var(--border);">
-                    <div class="text-xl font-bold" id="stat-marcados" style="color:var(--accent2)">0</div>
-                    <div class="text-xs" style="color:var(--text2)">Com índice marcado</div>
-                </div>
-                <div class="rounded-lg p-3 border" style="background:var(--bg2); border-color:var(--border);">
-                    <div class="text-xl font-bold" id="stat-processados" style="color:var(--green)">0</div>
-                    <div class="text-xs" style="color:var(--text2)">Processados</div>
+                <div class="page-actions">
+                    <a href="/cobertura.html" class="btn btn-secondary btn-sm">Cobertura por freguesia</a>
+                    <a href="/validar" class="btn btn-ghost btn-sm">Validação</a>
                 </div>
             </div>
-        </header>
 
-        <!-- Pesquisa + toolbar -->
-        <div class="flex gap-2 mb-4">
-            <input type="text" id="search" placeholder="🔍 Pesquisar freguesia ou livro..."
-                   class="flex-1 p-3 border rounded-lg shadow-sm focus:ring-2 focus:outline-none text-sm">
-            <select id="filter-status" onchange="applyFilters()" class="p-3 border rounded-lg text-sm">
-                <option value="todos">Todos</option>
-                <option value="marcados">Com índice</option>
-                <option value="sem_marcar">Sem índice</option>
-            </select>
+            <div class="notice-bar amber" id="ro-banner" style="display:none">
+                <span><strong>Modo só de leitura:</strong> a edição de páginas de índice está protegida neste servidor. Podes pesquisar e abrir qualquer livro no Digitarq normalmente.</span>
+            </div>
+
+            <div class="kpi-strip cols-3">
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="stat-total">—</div>
+                    <div class="kpi-label">Total de livros</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="stat-marcados">—</div>
+                    <div class="kpi-label">Com índice marcado</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="stat-proc">—</div>
+                    <div class="kpi-label">Processados</div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <div class="field grow">
+                    <label for="bk-q">Pesquisar freguesia, título ou código</label>
+                    <input id="bk-q" class="input" type="search" placeholder="Ex.: Santa Maria, PCLB01, Mesquitela...">
+                </div>
+                <div class="field">
+                    <label for="bk-status">Estado</label>
+                    <select id="bk-status" class="select">
+                        <option value="todos">Todos</option>
+                        <option value="marcados">Com índice</option>
+                        <option value="sem_marcar">Sem índice</option>
+                        <option value="processado">Processados</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="muted" style="font-size:0.84rem;margin-bottom:12px" id="bk-meta">A carregar livros...</p>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Freguesia / Título</th>
+                            <th>Datas</th>
+                            <th>Código</th>
+                            <th>Estado</th>
+                            <th>Páginas de índice</th>
+                            <th style="text-align:right">Fonte</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bk-body">
+                        <tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text2)">A carregar catálogo de livros...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
+    </main>
 
-        <div id="books-list" class="space-y-2">
-            <div class="text-center py-10 text-gray-400">A carregar dados da Supabase...</div>
-        </div>
-
-    </div>
-
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
     <script>
-    let BOOKS_DATA = [];
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+        let books = [];
 
-    async function fetchBooks() {
-        try {
-            const res = await fetch('/api/livros');
-            if (!res.ok) throw new Error('Falha a carregar');
-            BOOKS_DATA = await res.json();
-            
-            // Stats
-            document.getElementById('stat-total').textContent = BOOKS_DATA.length;
-            document.getElementById('stat-marcados').textContent = BOOKS_DATA.filter(b => b.paginas_indice).length;
-            document.getElementById('stat-processados').textContent = BOOKS_DATA.filter(b => b.status === 'processado').length;
-
-            renderBooks(BOOKS_DATA);
-        } catch (err) {
-            document.getElementById('books-list').innerHTML = '<div class="text-red-500 text-center p-4 bg-red-50 rounded">⚠️ Erro ao carregar dados da Supabase.</div>';
-        }
-    }
-
-    function renderBooks(books) {
-        const container = document.getElementById('books-list');
-        
-        if (!books.length) {
-            container.innerHTML = `<div class="text-center text-gray-400 py-10">Nenhum livro encontrado.</div>`;
-            return;
+        function updateStats() {
+            document.getElementById('stat-total').textContent = fmt(books.length);
+            document.getElementById('stat-marcados').textContent = fmt(books.filter(b => b.paginas_indice).length);
+            document.getElementById('stat-proc').textContent = fmt(books.filter(b => b.status === 'processado').length);
         }
 
-        container.innerHTML = books.map(book => {
-            const hasPaginas = !!book.paginas_indice;
-            const isProcessado = book.status === 'processado';
-            const badgeHtml = isProcessado
-                ? `<span class="badge badge-done">✅ processado</span>`
-                : hasPaginas
-                    ? `<span class="badge badge-marked">🔵 com índice</span>`
-                    : `<span class="badge badge-pending">sem índice</span>`;
-
-            return `
-            <div class="book-item bg-white p-4 rounded-lg shadow-sm border border-gray-200" id="book-${book.id}">
-                <div class="flex flex-col gap-2">
-                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                        <div class="flex-1 min-w-0">
-                            <h3 class="font-semibold text-gray-800">${esc(book.freguesia)}</h3>
-                            <p class="text-sm text-gray-500">${esc(book.titulo)}</p>
-                            <p class="text-xs text-gray-400">${book.datas || ''} ${book.data_inicio ? book.data_inicio + ' → ' + book.data_fim : ''} &nbsp;·&nbsp; <span class="font-mono">${esc(book.codigo || '')}</span></p>
-                        </div>
-                        <div class="flex items-center gap-2 flex-shrink-0">
-                            ${book.url_viewer
-                                ? `<a href="${esc(book.url_viewer)}" target="_blank" class="text-blue-600 hover:underline text-xs">🔗 Digitarq</a>`
-                                : `<span class="text-gray-300 text-xs">sem URL</span>`
-                            }
-                            ${badgeHtml}
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
-                        <label class="text-xs font-medium text-gray-500 whitespace-nowrap">📄 Págs. índice:</label>
-                        <input type="text"
-                               id="pages-${book.id}"
-                               value="${esc(book.paginas_indice)}"
-                               class="w-28 p-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                               placeholder="ex: 249-255"
-                               onkeydown="if(event.key==='Enter') savePages(${book.id})">
-                        <button onclick="savePages(${book.id})"
-                                id="save-btn-${book.id}"
-                                class="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1.5 rounded-lg transition">
-                            💾 Guardar
-                        </button>
-                        <button onclick="toggleCmd(${book.id}, '${escJs(book.codigo || '')}')"
-                                class="btn-gemini" id="proc-btn-${book.id}"
-                                ${!hasPaginas ? 'disabled title="Define as páginas primeiro"' : ''}>
-                            🤖 Processar
-                        </button>
-                        ${hasPaginas ? `
-                        <button onclick="markProcessed(${book.id})"
-                                class="text-xs text-gray-400 hover:text-green-600 transition"
-                                title="Marcar como processado manualmente">✓</button>
-                        ` : ''}
-                    </div>
-
-                    <div class="cmd-box" id="cmd-${book.id}"></div>
-                </div>
-            </div>`;
-        }).join('');
-    }
-
-    async function savePages(id) {
-        const input = document.getElementById(`pages-${id}`);
-        const pages = input.value.trim();
-        const btn = document.getElementById(`save-btn-${id}`);
-        const procBtn = document.getElementById(`proc-btn-${id}`);
-
-        btn.disabled = true;
-        btn.textContent = '⏳';
-
-        try {
-            const res = await fetch('/api/livros/' + id, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ paginas_indice: pages })
+        function renderBooks() {
+            const q = document.getElementById('bk-q').value.trim().toLowerCase();
+            const st = document.getElementById('bk-status').value;
+            const list = books.filter(b => {
+                if (q) {
+                    const hay = `${b.freguesia || ''} ${b.titulo || ''} ${b.codigo || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                if (st === 'marcados' && !b.paginas_indice) return false;
+                if (st === 'sem_marcar' && b.paginas_indice) return false;
+                if (st === 'processado' && b.status !== 'processado') return false;
+                return true;
             });
 
-            if (res.ok) {
-                btn.textContent = '✅ Guardado';
-                btn.classList.replace('bg-green-600', 'bg-green-700');
-                if (pages && procBtn) procBtn.removeAttribute('disabled');
-                
-                // Atualiza estado local
-                const book = BOOKS_DATA.find(b => b.id === id);
+            document.getElementById('bk-meta').textContent = `A mostrar ${fmt(list.length)} de ${fmt(books.length)} livros.`;
+            const tbody = document.getElementById('bk-body');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text2)">Nenhum livro encontrado com os filtros atuais.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.slice(0, 300).map(b => {
+                const datas = b.datas || (b.data_inicio ? `${b.data_inicio}–${b.data_fim || ''}` : '—');
+                const statusLabel = b.status === 'processado' ? 'Processado' : b.paginas_indice ? 'Com índice' : 'Sem índice';
+                const statusColor = b.status === 'processado' ? '#34d399' : b.paginas_indice ? '#8179ff' : '#6f7796';
+                const url = GP.safeUrl(b.url_viewer);
+                return `<tr>
+                    <td>
+                        <div class="serif" style="font-weight:600">${esc(b.freguesia || '—')}</div>
+                        <div class="subline">${esc(b.titulo || '')}</div>
+                    </td>
+                    <td class="mono muted" style="white-space:nowrap">${esc(datas)}</td>
+                    <td class="mono muted" style="font-size:0.8rem">${esc(b.codigo || '—')}</td>
+                    <td style="white-space:nowrap"><span class="type-mark"><span class="type-dot" style="background:${statusColor}"></span>${statusLabel}</span></td>
+                    <td>
+                        <div style="display:flex;gap:6px;align-items:center">
+                            <input type="text" class="input mono" style="width:110px;padding:6px 8px;font-size:0.82rem" value="${esc(b.paginas_indice || '')}" placeholder="ex: 249-255" data-input-id="${esc(b.id)}">
+                            <button type="button" class="btn btn-secondary btn-sm" data-save-id="${esc(b.id)}">Guardar</button>
+                        </div>
+                    </td>
+                    <td style="text-align:right;white-space:nowrap">
+                        ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="btn-text">Digitarq</a>` : '<span class="subtle">—</span>'}
+                    </td>
+                </tr>`;
+            }).join('');
+
+            tbody.querySelectorAll('[data-save-id]').forEach(btn => {
+                btn.addEventListener('click', () => savePages(btn.dataset.saveId, btn));
+            });
+        }
+
+        async function savePages(id, btn) {
+            const input = document.querySelector(`[data-input-id="${CSS.escape(String(id))}"]`);
+            const pages = input ? input.value.trim() : '';
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/livros/${encodeURIComponent(id)}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paginas_indice: pages })
+                });
+                if (res.status === 401 || res.status === 403) {
+                    document.getElementById('ro-banner').style.display = 'flex';
+                    GP.toast('Gravação protegida: modo só de leitura.', 'error');
+                    return;
+                }
+                if (!res.ok) throw new Error();
+                const book = books.find(b => String(b.id) === String(id));
                 if (book) book.paginas_indice = pages;
-                document.getElementById('stat-marcados').textContent = BOOKS_DATA.filter(b => b.paginas_indice).length;
-                
-            } else {
-                throw new Error('Falha');
+                updateStats();
+                GP.toast('Páginas de índice guardadas.', 'success');
+            } catch (e) {
+                GP.toast('Erro ao guardar páginas do livro.', 'error');
+            } finally {
+                btn.disabled = false;
             }
-        } catch {
-            btn.textContent = '❌ Erro';
         }
 
-        setTimeout(() => {
-            btn.textContent = '💾 Guardar';
-            btn.classList.replace('bg-green-700', 'bg-green-600');
-            btn.disabled = false;
-        }, 2000);
-    }
+        let tmr;
+        document.getElementById('bk-q').addEventListener('input', () => {
+            clearTimeout(tmr);
+            tmr = setTimeout(renderBooks, 180);
+        });
+        document.getElementById('bk-status').addEventListener('change', renderBooks);
 
-    async function markProcessed(id) {
-        try {
-            const res = await fetch('/api/livros/' + id, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'processado' })
-            });
-            if (res.ok) {
-                const book = BOOKS_DATA.find(b => b.id === id);
-                if (book) book.status = 'processado';
-                applyFilters(); // Re-renderiza
+        async function init() {
+            GP.setProgress(30);
+            try {
+                const res = await fetch('/api/livros');
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                books = Array.isArray(data) ? data : [];
+                updateStats();
+                renderBooks();
+            } catch (e) {
+                document.getElementById('bk-body').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:#fca5a5">Erro ao carregar catálogo de livros.</td></tr>';
+                GP.toast('Erro ao carregar livros.', 'error');
+            } finally {
+                GP.setProgress(100);
             }
-        } catch {}
-    }
-
-    // ─── Comando para o terminal ─────────────────────────────────────────────────
-
-    function toggleCmd(id, codigo) {
-        const box = document.getElementById(`cmd-${id}`);
-        const isOpen = box.style.display !== 'none' && box.style.display !== '';
-
-        // Fechar todos os outros
-        document.querySelectorAll('.cmd-box').forEach(b => b.style.display = 'none');
-
-        if (isOpen) return;
-
-        box.style.display = 'block';
-        box.innerHTML = `
-            <div style="color:#cdd6f4;font-size:10px;margin-bottom:6px;">▶ Copia e corre no terminal (na pasta do projeto):</div>
-            <div style="display:flex;align-items:flex-start;gap:8px;">
-                <pre style="flex:1;white-space:pre-wrap;word-break:break-all;"><code>cd caminho/para/genealogia-portugal
-python pipeline.py --livro ${esc(codigo) || 'ID_DO_LIVRO'}</code></pre>
-                <button onclick="copyToClipboard('python pipeline.py --livro ${escJs(codigo) || 'ID_DO_LIVRO'}')"
-                        style="background:#6c63ff;border:none;color:white;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:11px;white-space:nowrap;flex-shrink:0;">
-                    📋 Copiar
-                </button>
-            </div>
-            <div style="color:#a6e3a1;font-size:10px;margin-top:6px;">
-                ✅ Depois do pipeline: corre <code>python review_server.py</code> e abre <a href="review.html" style="color:#89b4fa;">review.html</a>
-            </div>
-        `;
-    }
-
-    function copyToClipboard(text) {
-        navigator.clipboard.writeText(text)
-            .then(() => { alert('✅ Comando copiado! Cola no terminal.'); })
-            .catch(() => { prompt('Copia o comando:', text); });
-    }
-
-    // ─── Pesquisa e Filtros ──────────────────────────────────────────────────────────
-
-    function applyFilters() {
-        const searchTerm = document.getElementById('search').value.toLowerCase();
-        const filterStatus = document.getElementById('filter-status').value;
-        
-        let filtered = [...BOOKS_DATA];
-        
-        // Pesquisa
-        if (searchTerm) {
-            filtered = filtered.filter(b =>
-                (b.freguesia || '').toLowerCase().includes(searchTerm) ||
-                (b.titulo || '').toLowerCase().includes(searchTerm) ||
-                (b.codigo || '').toLowerCase().includes(searchTerm)
-            );
         }
-
-        // Filtro status
-        if (filterStatus === 'marcados') filtered = filtered.filter(b => b.paginas_indice);
-        if (filterStatus === 'sem_marcar') filtered = filtered.filter(b => !b.paginas_indice);
-        
-        renderBooks(filtered);
-    }
-
-    let searchTimeout;
-    document.getElementById('search').addEventListener('input', () => {
-        clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(applyFilters, 200);
-    });
-
-    function esc(s) {
-        if (!s) return '';
-        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
-    function escJs(s) {
-        return (s || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"');
-    }
-
-    // ─── Init ──────────────────────────────────────────────────────────────────────
-    fetchBooks();
+        init();
     </script>
 </body>
 </html>

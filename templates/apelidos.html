@@ -1,93 +1,150 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Apelidos — Genealogia Portugal</title>
-<meta name="description" content="Apelidos mais frequentes nos registos paroquiais de Celorico da Beira, Trancoso e Pinhel (séc. XVII–XX).">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3347;--text:#e8eaf6;--text2:#8b93b8;--accent:#6c63ff;--accent2:#8b83ff;--radius:12px}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
-.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
-.logo{font-family:'Source Serif 4',serif;letter-spacing:-0.02em;font-weight:700;font-size:1.1rem;color:var(--text);text-decoration:none}
-.logo span{color:#6C63FF}
-.nav-links{display:flex;gap:16px;align-items:center}
-.nav-link{color:var(--text2);text-decoration:none;font-size:0.92rem;font-weight:500}
-.nav-link:hover,.nav-link.active{color:var(--text)}
-.menu-toggle{display:none;background:none;border:1px solid var(--border);color:var(--text);font-size:1.2rem;border-radius:8px;padding:4px 12px;cursor:pointer}
-@media(max-width:768px){.menu-toggle{display:block}.nav-links{display:none;position:absolute;top:60px;left:0;right:0;background:var(--bg2);flex-direction:column;align-items:stretch;padding:12px 24px 16px;gap:14px;border-bottom:1px solid var(--border);z-index:99}.nav-links.open{display:flex}}
-.hero{text-align:center;padding:36px 20px 18px}
-.hero h1{font-family:'Source Serif 4',serif;font-weight:700;letter-spacing:-0.02em;font-size:2rem}
-.hero p{color:var(--text2);max-width:700px;margin:8px auto 0;line-height:1.5}
-.wrap{max-width:1100px;margin:0 auto;padding:0 20px 40px;width:100%}
-.cloud-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:28px;min-height:320px}
-#cloud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:12px}
-.cloud-item{text-decoration:none;font-family:'Source Serif 4',serif;font-weight:700;letter-spacing:-0.01em;transition:transform .15s, color .15s;padding:4px 8px;border-radius:8px;line-height:1}
-.cloud-item:hover{transform:scale(1.08);background:var(--bg3)}
-.font-mono-caps{font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;font-weight:500;font-size:0.7rem}
-.skeleton{height:42px;background:linear-gradient(90deg,var(--bg3) 25%,var(--bg2) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:8px}
-@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apelidos — Genealogia Portugal</title>
+    <meta name="description" content="Explora os 100 apelidos mais frequentes nos registos paroquiais de Celorico da Beira, Trancoso e Pinhel.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+    <style>
+        .surname-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            gap: 10px;
+        }
+        .surname-item {
+            background: var(--bg2); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm); padding: 14px 16px;
+            display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+            text-decoration: none; transition: border-color 0.16s, background 0.16s;
+        }
+        .surname-item:hover { border-color: var(--accent-hover); background: var(--bg3); }
+        .surname-name {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 1.05rem; font-weight: 600; color: var(--text);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .surname-count {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 0.78rem; color: var(--text2); font-variant-numeric: tabular-nums; flex-shrink: 0;
+        }
+    </style>
 </head>
 <body>
-<div class="topbar">
-  <a href="/" class="logo"><span style="color:#6C63FF">Genealogia</span> Portugal</a>
-  <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-  <div class="nav-links">
-    <a href="/" class="nav-link">Pesquisa</a>
-    <a href="/pessoas" class="nav-link">Pessoas</a>
-    <a href="/apelidos" class="nav-link active">Apelidos</a>
-    <a href="/timeline" class="nav-link">Timeline</a>
-    <a href="/mapa" class="nav-link">Mapa</a>
-    <a href="/family-tree" class="nav-link">Árvore</a>
-  </div>
-</div>
-<div class="hero">
-  <h1>Nuvem de Apelidos</h1>
-  <p>Os 100 apelidos mais frequentes nos registos paroquiais de Celorico da Beira, Trancoso e Pinhel. Tamanho proporcional à frequência — clique para explorar freguesias, décadas e pessoas.</p>
-  <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-    <span class="font-mono-caps" style="color:var(--text2)">Top 100 via /api/apelidos</span>
-    <a href="/timeline" style="color:var(--accent2);font-size:0.85rem;text-decoration:none">Ver timeline 1700–1911 →</a>
-  </div>
-</div>
-<div class="wrap">
-  <div class="cloud-card">
-    <div id="cloud"><div class="skeleton" style="width:100%;height:220px"></div></div>
-    <div id="meta" style="text-align:center;margin-top:16px;color:var(--text2);font-size:0.82rem"></div>
-  </div>
-  <div style="margin-top:16px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
-    <a href="/pessoas" style="color:var(--text2);font-size:0.85rem;text-decoration:none;border:1px solid var(--border);padding:8px 14px;border-radius:20px;background:var(--bg2)">🔍 Índice de pessoas</a>
-    <a href="/mapa" style="color:var(--text2);font-size:0.85rem;text-decoration:none;border:1px solid var(--border);padding:8px 14px;border-radius:20px;background:var(--bg2)">🗺️ Mapa por freguesia</a>
-  </div>
-</div>
-<script>
-async function load(){
-  try{
-    const r=await fetch('/api/apelidos');
-    if(!r.ok) throw new Error('Erro '+r.status);
-    const j=await r.json();
-    const list=j.apelidos||[];
-    if(!list.length){ document.getElementById('cloud').innerHTML='<div style="color:var(--text2);text-align:center;padding:40px">Sem apelidos disponíveis.</div>'; return; }
-    const max=Math.max(...list.map(x=>x.count));
-    const min=Math.min(...list.map(x=>x.count));
-    const cloud=document.getElementById('cloud');
-    cloud.innerHTML=list.map(item=>{
-      const t=(item.count-min)/Math.max(1,max-min);
-      const size= 0.85 + t*1.6; // 0.85rem .. 2.45rem
-      const opacity= 0.6 + t*0.4;
-      const hue = 240 + t*20; // subtle purple shift
-      const color = t>0.7 ? '#8b83ff' : t>0.4 ? '#a8a6ff' : '#c7c4ff';
-      return `<a class="cloud-item" href="/apelidos/${encodeURIComponent(item.nome)}" style="font-size:${size}rem;opacity:${opacity};color:${color}" title="${item.nome} — ${item.count} registos">${item.nome} <span style="font-family:'JetBrains Mono',monospace;font-size:0.55em;opacity:0.7;font-weight:500">×${item.count}</span></a>`;
-    }).join('');
-    document.getElementById('meta').textContent=`${list.length} apelidos • ${j.total||list.length} apelidos distintos na BD`;
-  }catch(e){
-    document.getElementById('cloud').innerHTML=`<div style="color:#ef4444;text-align:center;padding:20px">${e.message}</div>`;
-  }
-}
-load();
-</script>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Índice onomástico</div>
+                    <h1 class="page-title">Apelidos mais frequentes</h1>
+                    <p class="page-lead">Os 100 apelidos com maior presença nos livros paroquiais transcritos. Seleciona um apelido para ver distribuição por freguesia e evolução temporal.</p>
+                </div>
+                <div class="page-actions">
+                    <div class="segmented" role="group" aria-label="Modo de visualização">
+                        <button type="button" id="view-grid" class="active">Grelha</button>
+                        <button type="button" id="view-table">Tabela</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <div class="field grow">
+                    <label for="q-apelido">Filtrar apelido</label>
+                    <input id="q-apelido" class="input" type="search" placeholder="Ex.: Silva, Almeida, Fonseca, Rodrigues...">
+                </div>
+                <div class="field">
+                    <label for="sort-apelido">Ordenar</label>
+                    <select id="sort-apelido" class="select">
+                        <option value="count">Mais frequentes</option>
+                        <option value="alpha">Ordem alfabética</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="muted" style="font-size:0.86rem;margin-bottom:14px" id="ap-meta">A carregar apelidos...</p>
+            <div id="ap-container">
+                <div class="state-box"><div class="spinner"></div>A carregar índice de apelidos...</div>
+            </div>
+        </div>
+    </main>
+
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+        let allItems = [];
+        let viewMode = 'grid';
+
+        function render() {
+            const q = document.getElementById('q-apelido').value.trim().toLowerCase();
+            const sort = document.getElementById('sort-apelido').value;
+            let list = allItems.filter(i => !q || String(i.nome || '').toLowerCase().includes(q));
+            if (sort === 'alpha') {
+                list = [...list].sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt'));
+            } else {
+                list = [...list].sort((a, b) => (b.count || 0) - (a.count || 0));
+            }
+            document.getElementById('ap-meta').textContent = `${fmt(list.length)} apelido(s) encontrado(s).`;
+            const el = document.getElementById('ap-container');
+            if (!list.length) {
+                el.innerHTML = '<div class="state-box"><h3>Sem resultados</h3><p>Nenhum apelido corresponde ao filtro atual.</p></div>';
+                return;
+            }
+            if (viewMode === 'table') {
+                const max = Math.max(...list.map(i => i.count || 0), 1);
+                el.innerHTML = `<div class="table-wrap"><table class="data-table">
+                    <thead><tr><th>#</th><th>Apelido</th><th class="num">Ocorrências</th><th style="width:35%">Proporção</th></tr></thead>
+                    <tbody>${list.map((i, idx) => {
+                        const name = i.nome || '';
+                        const pct = Math.max(2, Math.round(((i.count || 0) / max) * 100));
+                        return `<tr>
+                            <td class="mono muted">${idx + 1}</td>
+                            <td><a class="person-name" href="/apelidos/${encodeURIComponent(name)}">${esc(name)}</a></td>
+                            <td class="num mono">${fmt(i.count || 0)}</td>
+                            <td><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></td>
+                        </tr>`;
+                    }).join('')}</tbody>
+                </table></div>`;
+                return;
+            }
+            el.innerHTML = `<div class="surname-grid">${list.map(i => {
+                const name = i.nome || '';
+                return `<a class="surname-item" href="/apelidos/${encodeURIComponent(name)}">
+                    <span class="surname-name">${esc(name)}</span>
+                    <span class="surname-count">${fmt(i.count || 0)}</span>
+                </a>`;
+            }).join('')}</div>`;
+        }
+
+        document.getElementById('q-apelido').addEventListener('input', render);
+        document.getElementById('sort-apelido').addEventListener('change', render);
+        document.getElementById('view-grid').addEventListener('click', () => {
+            viewMode = 'grid';
+            document.getElementById('view-grid').classList.add('active');
+            document.getElementById('view-table').classList.remove('active');
+            render();
+        });
+        document.getElementById('view-table').addEventListener('click', () => {
+            viewMode = 'table';
+            document.getElementById('view-table').classList.add('active');
+            document.getElementById('view-grid').classList.remove('active');
+            render();
+        });
+
+        fetch('/api/apelidos')
+            .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+            .then(d => {
+                allItems = Array.isArray(d.apelidos) ? d.apelidos : (Array.isArray(d) ? d : []);
+                render();
+            })
+            .catch(() => {
+                document.getElementById('ap-container').innerHTML = '<div class="state-box"><h3>Erro ao carregar apelidos</h3><p>Tenta novamente dentro de instantes.</p></div>';
+            });
+    </script>
 </body>
 </html>

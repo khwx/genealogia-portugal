@@ -218,12 +218,65 @@ app.get('/apelidos', (req, res) => res.render('apelidos.html'));
 app.get('/apelidos/:apelido', (req, res) => res.render('apelido_detail.html', { apelido: req.params.apelido }));
 app.get('/timeline', (req, res) => res.render('timeline.html'));
 app.get('/about', (req, res) => res.render('about.html'));
+function summarizeAggregates() {
+  if (!AGGREGATES) {
+    return {
+      linhas: 0,
+      freguesias: 0,
+      concelhos: {},
+      tipos: {},
+      seculos: {},
+      por_freguesia: {},
+      gerado_em: null,
+    };
+  }
+  const fStats = AGGREGATES.freguesia_stats || {};
+  const concelhos = {};
+  const tipos = {};
+  const porFreg = {};
+  for (const [freg, info] of Object.entries(fStats)) {
+    const cnt = Number(info.count || 0);
+    porFreg[freg] = cnt;
+    const conc = info.concelho || 'Celorico da Beira';
+    concelhos[conc] = (concelhos[conc] || 0) + cnt;
+    const infoTipos = info.tipos || {};
+    for (const [t, tv] of Object.entries(infoTipos)) {
+      tipos[t] = (tipos[t] || 0) + Number(tv || 0);
+    }
+  }
+  return {
+    linhas: AGGREGATES.linhas || 0,
+    freguesias: Object.keys(fStats).length,
+    concelhos,
+    tipos,
+    seculos: AGGREGATES.seculos || {},
+    por_freguesia: porFreg,
+    gerado_em: AGGREGATES.gerado_em || null,
+  };
+}
+
+app.get('/api/resumo', (req, res) => {
+  const s = summarizeAggregates();
+  return res.json({
+    linhas: s.linhas,
+    freguesias: s.freguesias,
+    concelhos: s.concelhos,
+    tipos: s.tipos,
+    seculos: s.seculos,
+    gerado_em: s.gerado_em,
+  });
+});
+
 app.get('/stats', (req, res) => {
+  const s = summarizeAggregates();
   res.render('stats.html', {
     stats: {
-      total: 0,
-      por_ano: {},
-      por_freguesia: {},
+      total: s.linhas,
+      por_ano: s.seculos,
+      por_freguesia: s.por_freguesia,
+      concelhos: s.concelhos,
+      tipos: s.tipos,
+      gerado_em: s.gerado_em,
       com_familysearch: 0,
       com_transkribus: 0,
     },
@@ -617,9 +670,10 @@ app.get('/api/pessoas', async (req, res) => {
   try {
     const query = sanitizePostgrestTerm(req.query.q || '');
     const freguesia = sanitizePostgrestTerm(req.query.freguesia || '');
+    const concelho = sanitizePostgrestTerm(req.query.concelho || '');
     let sobrenome = String(req.query.sobrenome || '').trim();
-    const fromYear = String(req.query.from_year || '').trim();
-    const toYear = String(req.query.to_year || '').trim();
+    const fromYear = String(req.query.from_year || req.query.de || '').trim();
+    const toYear = String(req.query.to_year || req.query.ate || '').trim();
     const tipo = String(req.query.tipo || req.query.tipo_registo || '').trim().toUpperCase();
 
     if (sobrenome.startsWith('ilike.')) {
@@ -632,12 +686,15 @@ app.get('/api/pessoas', async (req, res) => {
     limit = Math.max(1, Math.min(limit, 100));
 
     let offset = parseInt(req.query.offset, 10);
-    if (Number.isNaN(offset)) offset = 0;
+    if (Number.isNaN(offset)) {
+      const pageNum = parseInt(req.query.page, 10);
+      offset = !Number.isNaN(pageNum) && pageNum > 1 ? (pageNum - 1) * limit : 0;
+    }
     offset = Math.max(0, offset);
 
     const LIST_COLS =
-      'id,nome,sobrenome,freguesia,concelho,data_nascimento,' +
-      'data_obito,tipo_registo,pai,mae,numero_registo,' +
+      'id,nome,sobrenome,freguesia,concelho,data_nascimento,data_casamento,' +
+      'data_obito,tipo_registo,pai,mae,conjuge,numero_registo,' +
       'numero_assento,imagem_url,fonte,idade,legitimidade,' +
       'godfather,godmother,assinatura,criado_em';
 
@@ -653,6 +710,7 @@ app.get('/api/pessoas', async (req, res) => {
     } else {
       conds.push('or=(qualidade.gt.0,qualidade.is.null)');
     }
+    if (concelho) conds.push(`concelho=eq.${encodeURIComponent(concelho)}`);
     if (freguesia) conds.push(`freguesia=ilike.*${encodeURIComponent(freguesia)}*`);
     if (sobrenome) conds.push(`sobrenome=ilike.*${encodeURIComponent(sobrenome)}*`);
     if (validYear(fromYear)) conds.push(`data_obito=gte.${fromYear}-01-01`);
@@ -833,6 +891,10 @@ app.get('/:filename', (req, res) => {
 });
 
 const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Genealogia Portugal server listening on http://0.0.0.0:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Genealogia Portugal server listening on http://0.0.0.0:${PORT}`);
+  });
+}
+
+module.exports = app;
