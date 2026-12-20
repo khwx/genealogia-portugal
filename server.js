@@ -77,6 +77,17 @@ try {
   console.warn('[server] Failed to load aggregates_data.json:', err.message);
 }
 
+// Cache parish coordinates once at startup
+let PARISH_COORDS = {};
+try {
+  const coordsPath = path.join(ROOT, 'parish_coords.json');
+  if (fs.existsSync(coordsPath)) {
+    PARISH_COORDS = JSON.parse(fs.readFileSync(coordsPath, 'utf-8'));
+  }
+} catch (err) {
+  console.warn('[server] Failed to load parish_coords.json:', err.message);
+}
+
 // Simple in-memory cache (TTL 10 min)
 const CACHE = new Map();
 const CACHE_TTL_MS = 600 * 1000;
@@ -135,8 +146,7 @@ async function sbFetch(urlStr, options = {}) {
 }
 
 function montarMapa(freguesiaStats) {
-  const coordsPath = path.join(ROOT, 'parish_coords.json');
-  const coords = JSON.parse(fs.readFileSync(coordsPath, 'utf-8'));
+  const coords = PARISH_COORDS;
   const mapData = [];
   for (const [f, coord] of Object.entries(coords)) {
     const st = freguesiaStats[f] || {};
@@ -210,6 +220,11 @@ app.get('/', (req, res) => {
 app.get('/family-tree', (req, res) => res.render('family_tree.html'));
 app.get('/casamentos', (req, res) => res.render('casamentos.html'));
 app.get('/batismos', (req, res) => res.render('batismos.html'));
+app.get('/obitos', (req, res) => res.render('obitos.html'));
+app.get('/padrinhos', (req, res) => res.render('padrinhos.html'));
+app.get('/ligacoes', (req, res) => res.render('ligacoes.html'));
+app.get('/guia', (req, res) => res.render('guia.html'));
+app.get('/freguesia/:nome', (req, res) => res.render('freguesia_detail.html', { freguesia: req.params.nome }));
 app.get('/mapa', (req, res) => res.render('map.html'));
 app.get('/pessoas', (req, res) => res.render('pessoas.html'));
 app.get('/pessoa/:pid', (req, res) => res.render('pessoa_detail.html'));
@@ -218,6 +233,99 @@ app.get('/apelidos', (req, res) => res.render('apelidos.html'));
 app.get('/apelidos/:apelido', (req, res) => res.render('apelido_detail.html', { apelido: req.params.apelido }));
 app.get('/timeline', (req, res) => res.render('timeline.html'));
 app.get('/about', (req, res) => res.render('about.html'));
+
+function escapeXml(val) {
+  return String(val || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+app.get('/api/freguesias/:nome', (req, res) => {
+  const requested = String(req.params.nome || '').trim();
+  if (!requested || !AGGREGATES) {
+    return res.status(404).json({ error: 'Freguesia não encontrada' });
+  }
+  const fStats = AGGREGATES.freguesia_stats || {};
+  const matchKey = Object.keys(fStats).find(
+    (k) => k.toLowerCase() === requested.toLowerCase()
+  );
+  if (!matchKey) {
+    return res.status(404).json({ error: 'Freguesia não encontrada' });
+  }
+  const info = fStats[matchKey];
+  const coords = Array.isArray(PARISH_COORDS[matchKey]) ? PARISH_COORDS[matchKey] : null;
+
+  const topApelidos = [];
+  const details = AGGREGATES.apelido_detalhes || {};
+  for (const det of Object.values(details)) {
+    const fList = Array.isArray(det.freguesias) ? det.freguesias : [];
+    const hit = fList.find((f) => String(f.freguesia || '').toLowerCase() === matchKey.toLowerCase());
+    if (hit && hit.count > 0) {
+      topApelidos.push({ nome: det.nome, count: Number(hit.count || 0) });
+    }
+  }
+  topApelidos.sort((a, b) => b.count - a.count);
+
+  return res.json({
+    freguesia: matchKey,
+    concelho: info.concelho || 'Celorico da Beira',
+    count: Number(info.count || 0),
+    counts_tipo: info.tipos || {},
+    periodos: info.periodos || {},
+    coords,
+    top_apelidos: topApelidos.slice(0, 15),
+  });
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const baseUrl = String(process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+  const staticPaths = [
+    '/',
+    '/batismos',
+    '/casamentos',
+    '/obitos',
+    '/pessoas',
+    '/family-tree',
+    '/apelidos',
+    '/mapa',
+    '/cobertura.html',
+    '/timeline',
+    '/stats',
+    '/padrinhos',
+    '/ligacoes',
+    '/guia',
+    '/gedcom.html',
+    '/index_pages.html',
+    '/about',
+  ];
+  const urls = staticPaths.map((p) => `${baseUrl}${p}`);
+  if (AGGREGATES) {
+    for (const freg of Object.keys(AGGREGATES.freguesia_stats || {})) {
+      urls.push(`${baseUrl}/freguesia/${encodeURIComponent(freg)}`);
+    }
+    const aps = (AGGREGATES.apelidos && Array.isArray(AGGREGATES.apelidos.apelidos))
+      ? AGGREGATES.apelidos.apelidos
+      : [];
+    for (const ap of aps.slice(0, 100)) {
+      if (ap && ap.nome) urls.push(`${baseUrl}/apelidos/${encodeURIComponent(ap.nome)}`);
+    }
+  }
+  const lastmod = (AGGREGATES && AGGREGATES.gerado_em ? String(AGGREGATES.gerado_em).slice(0, 10) : new Date().toISOString().slice(0, 10));
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map((u) => `  <url><loc>${escapeXml(u)}</loc><lastmod>${escapeXml(lastmod)}</lastmod></url>`)
+    .join('\n')}\n</urlset>`;
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  return res.send(xml);
+});
+
+app.get('/robots.txt', (req, res) => {
+  const baseUrl = String(process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  return res.send(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`);
+});
 function summarizeAggregates() {
   if (!AGGREGATES) {
     return {
@@ -698,23 +806,48 @@ app.get('/api/pessoas', async (req, res) => {
       'numero_assento,imagem_url,fonte,idade,legitimidade,' +
       'godfather,godmother,assinatura,criado_em';
 
-    // Build URL with valid PostgREST syntax
     const conds = [];
     const qualityOr = 'or(qualidade.gt.0,qualidade.is.null)';
+    const andParts = [qualityOr];
+
     if (query) {
       const phoneticCond = namePhonetics.buildPostgrestQueryCondition(query);
       const searchOr =
         phoneticCond ||
         `or(nome.ilike.*${query}*,sobrenome.ilike.*${query}*,freguesia.ilike.*${query}*)`;
-      conds.push('and=' + encodeURIComponent(`(${qualityOr},${searchOr})`));
+      andParts.push(searchOr);
+    }
+
+    const hasFrom = validYear(fromYear);
+    const hasTo = validYear(toYear);
+    if (hasFrom || hasTo) {
+      const buildDateClause = (col) => {
+        const parts = [];
+        if (hasFrom) parts.push(`${col}.gte.${fromYear}-01-01`);
+        if (hasTo) parts.push(`${col}.lte.${toYear}-12-31`);
+        return parts.length === 1 ? parts[0] : `and(${parts.join(',')})`;
+      };
+      if (tipo === 'BIRT') {
+        andParts.push(buildDateClause('data_nascimento'));
+      } else if (tipo === 'MARR') {
+        andParts.push(buildDateClause('data_casamento'));
+      } else if (tipo === 'DEAT') {
+        andParts.push(buildDateClause('data_obito'));
+      } else {
+        andParts.push(
+          `or(${buildDateClause('data_nascimento')},${buildDateClause('data_casamento')},${buildDateClause('data_obito')})`
+        );
+      }
+    }
+
+    if (andParts.length > 1) {
+      conds.push('and=' + encodeURIComponent(`(${andParts.join(',')})`));
     } else {
       conds.push('or=(qualidade.gt.0,qualidade.is.null)');
     }
     if (concelho) conds.push(`concelho=eq.${encodeURIComponent(concelho)}`);
     if (freguesia) conds.push(`freguesia=ilike.*${encodeURIComponent(freguesia)}*`);
     if (sobrenome) conds.push(`sobrenome=ilike.*${encodeURIComponent(sobrenome)}*`);
-    if (validYear(fromYear)) conds.push(`data_obito=gte.${fromYear}-01-01`);
-    if (validYear(toYear)) conds.push(`data_obito=lte.${toYear}-12-31`);
     if (['DEAT', 'MARR', 'BIRT'].includes(tipo)) conds.push(`tipo_registo=eq.${tipo}`);
 
     const url = `${SUPABASE_URL}/rest/v1/pessoas?select=${LIST_COLS}&${conds.join('&')}&order=id.desc&limit=${limit}&offset=${offset}`;
@@ -841,6 +974,7 @@ app.get('/api/pessoa/:pid/familia', async (req, res) => {
     pais,
     filhos: filhos.slice(0, 30),
     conjuge: p.conjuge ? { nome: p.conjuge } : null,
+    conjuges: p.conjuge ? [{ nome: p.conjuge }] : [],
     avos: {
       avo_paterno: p.avo_paterno || null,
       avo_paterna: p.avo_paterna || null,
@@ -874,7 +1008,6 @@ const ALLOWED_ROOT_FILES = new Set([
   'index_pages.html',
   'review.html',
   'manifest.json',
-  'sitemap.xml',
   'arquivo_refs.json',
   'parish_coords.json',
 ]);
@@ -887,7 +1020,14 @@ app.get('/:filename', (req, res) => {
       return res.sendFile(fullPath);
     }
   }
-  return res.status(404).send('Error loading page or not found');
+  return res.status(404).render('404.html', { path: req.originalUrl });
+});
+
+app.use((req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'Rota não encontrada' });
+  }
+  return res.status(404).render('404.html', { path: req.originalUrl });
 });
 
 const PORT = Number(process.env.PORT) || 3000;

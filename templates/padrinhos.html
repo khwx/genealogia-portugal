@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padrinhos e Testemunhas — Genealogia Portugal</title>
+    <meta name="description" content="Pesquisa redes de compadrio e testemunhas nos registos paroquiais de Celorico da Beira, Trancoso e Pinhel.">
+    <meta property="og:title" content="Padrinhos e Testemunhas — Genealogia Portugal">
+    <meta property="og:description" content="Descobre tios, avós e alianças familiares através de padrinhos, madrinhas e testemunhas.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+</head>
+<body>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Redes de compadrio</div>
+                    <h1 class="page-title">Padrinhos e Testemunhas</h1>
+                    <p class="page-lead">Nos registos paroquiais portugueses, os padrinhos e testemunhas eram frequentemente tios, avós ou primos diretos. Pesquisa por nome para revelar ligações familiares escondidas.</p>
+                </div>
+            </div>
+
+            <form class="filter-bar" id="pd-form">
+                <div class="field grow">
+                    <label for="pd-q">Nome do padrinho, madrinha ou testemunha</label>
+                    <input id="pd-q" class="input" type="search" placeholder="Ex.: Manuel Almeida, Rosa Maria, Fonseca...">
+                </div>
+                <div class="field">
+                    <label for="pd-freg">Freguesia (opcional)</label>
+                    <select id="pd-freg" class="select"><option value="">Todas as freguesias</option></select>
+                </div>
+                <button type="submit" class="btn btn-primary">Pesquisar</button>
+                <button type="button" id="pd-reset" class="btn btn-ghost">Limpar</button>
+            </form>
+
+            <p class="muted" style="font-size:0.86rem;margin-bottom:14px" id="pd-meta">Introduz um nome ou consulta registos recentes com padrinhos registados.</p>
+            <div id="pd-results">
+                <div class="state-box"><div class="spinner"></div>A carregar registos com padrinhos...</div>
+            </div>
+            <div class="pagination" id="pd-pager"></div>
+        </div>
+    </main>
+
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+        const PER_PAGE = 20;
+        let currentPage = 1;
+        let lastRows = [];
+
+        async function loadFregs() {
+            try {
+                const res = await fetch('/api/mapa');
+                if (!res.ok) return;
+                const data = await res.json();
+                document.getElementById('pd-freg').innerHTML = '<option value="">Todas as freguesias</option>' +
+                    (Array.isArray(data) ? data : [])
+                        .sort((a, b) => a.freguesia.localeCompare(b.freguesia, 'pt'))
+                        .map(m => `<option value="${esc(m.freguesia)}">${esc(m.freguesia)}</option>`).join('');
+            } catch (e) {}
+        }
+
+        function renderRows(rows) {
+            const el = document.getElementById('pd-results');
+            if (!rows.length) {
+                el.innerHTML = '<div class="state-box"><h3>Sem resultados</h3><p>Não foram encontrados padrinhos ou testemunhas com esse termo.</p></div>';
+                return;
+            }
+            el.innerHTML = `<div class="table-wrap"><table class="data-table">
+                <thead><tr><th>Padrinho / Testemunhas</th><th>Afilhado / Pessoa</th><th>Tipo</th><th>Data</th><th>Freguesia</th></tr></thead>
+                <tbody>${rows.map(r => {
+                    const nm = [r.nome, r.sobrenome].filter(Boolean).join(' ') || 'Nome desconhecido';
+                    const dt = r.data_nascimento || r.data_casamento || r.data_obito || '';
+                    const padr = [r.godfather, r.godmother, r.testemunhas].filter(Boolean).join(' · ') || '—';
+                    return `<tr>
+                        <td><strong>${esc(padr)}</strong></td>
+                        <td><a class="person-name" href="/pessoa/${encodeURIComponent(r.id)}">${esc(nm)}</a>${(r.pai || r.mae) ? `<div class="subline">${esc([r.pai, r.mae].filter(Boolean).join(' · '))}</div>` : ''}</td>
+                        <td>${GP.tipoMark(r.tipo_registo)}</td>
+                        <td class="mono muted" style="white-space:nowrap">${esc(GP.formatDate(dt))}</td>
+                        <td class="muted">${r.freguesia ? `<a class="btn-text" href="/freguesia/${encodeURIComponent(r.freguesia)}">${esc(r.freguesia)}</a>` : '—'}</td>
+                    </tr>`;
+                }).join('')}</tbody>
+            </table></div>`;
+        }
+
+        function renderPager() {
+            const pager = document.getElementById('pd-pager');
+            const hasMore = lastRows.length >= PER_PAGE;
+            if (currentPage <= 1 && !hasMore) { pager.innerHTML = ''; return; }
+            pager.innerHTML = `
+                <button type="button" class="btn btn-secondary btn-sm" id="pg-prev" ${currentPage <= 1 ? 'disabled' : ''}>Anterior</button>
+                <span class="page-info">Página ${currentPage}</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="pg-next" ${!hasMore ? 'disabled' : ''}>Seguinte</button>`;
+            document.getElementById('pg-prev').addEventListener('click', () => load(currentPage - 1));
+            document.getElementById('pg-next').addEventListener('click', () => load(currentPage + 1));
+        }
+
+        async function load(page) {
+            currentPage = Math.max(1, page);
+            const q = GP.sanitizeFilterTerm(document.getElementById('pd-q').value);
+            const freg = document.getElementById('pd-freg').value;
+            const offset = (currentPage - 1) * PER_PAGE;
+
+            let url = `${GP.SUPABASE_URL}/rest/v1/pessoas?select=*&order=id.desc&limit=${PER_PAGE}&offset=${offset}`;
+            if (freg) url += `&freguesia=eq.${encodeURIComponent(freg)}`;
+            if (q) {
+                const orExpr = `godfather.ilike.*${q}*,godmother.ilike.*${q}*,testemunhas.ilike.*${q}*`;
+                url += `&or=(${encodeURIComponent(orExpr)})`;
+            } else {
+                url += `&or=(${encodeURIComponent('godfather.not.is.null,godmother.not.is.null')})`;
+            }
+
+            GP.setProgress(30);
+            document.getElementById('pd-results').innerHTML = '<div class="state-box"><div class="spinner"></div>A pesquisar compadrio...</div>';
+            try {
+                const res = await fetch(url, { headers: GP.sbHeaders() });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                lastRows = Array.isArray(data) ? data : [];
+                document.getElementById('pd-meta').textContent = q
+                    ? `Página ${currentPage} — ${fmt(lastRows.length)} registo(s) com "${q}".`
+                    : `Página ${currentPage} — registos recentes com padrinhos ou madrinhas identificados.`;
+                renderRows(lastRows);
+                renderPager();
+            } catch (e) {
+                const reason = e && e.message ? esc(e.message) : 'Falha de ligação';
+                document.getElementById('pd-results').innerHTML = `<div class="state-box"><h3>Erro ao pesquisar padrinhos</h3><p>Não foi possível consultar a base de dados (${reason}).</p></div>`;
+                GP.toast('Erro ao carregar padrinhos e testemunhas.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
+
+        const initQ = new URLSearchParams(window.location.search).get('q') || '';
+        if (initQ) document.getElementById('pd-q').value = initQ;
+        document.getElementById('pd-form').addEventListener('submit', e => { e.preventDefault(); load(1); });
+        document.getElementById('pd-freg').addEventListener('change', () => load(1));
+        document.getElementById('pd-reset').addEventListener('click', () => {
+            document.getElementById('pd-q').value = '';
+            document.getElementById('pd-freg').value = '';
+            load(1);
+        });
+
+        loadFregs();
+        load(1);
+    </script>
+</body>
+</html>

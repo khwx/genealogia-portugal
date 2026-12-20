@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Óbitos — Genealogia Portugal</title>
+    <meta name="description" content="Pesquisa nos registos paroquiais de óbito de Celorico da Beira, Trancoso e Pinhel com idade, estado civil, causa de óbito e imagem original.">
+    <meta property="og:title" content="Registos de Óbito — Genealogia Portugal">
+    <meta property="og:description" content="Explora óbitos transcritos dos livros paroquiais de Celorico da Beira, Trancoso e Pinhel.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+</head>
+<body>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Livros de óbitos</div>
+                    <h1 class="page-title">Registos de Óbito</h1>
+                    <p class="page-lead">Pesquisa assentos de óbito por nome, cônjuge, filiação, freguesia ou faixa etária nos concelhos de Celorico da Beira, Trancoso e Pinhel.</p>
+                </div>
+                <div class="page-actions">
+                    <div class="segmented" role="group" aria-label="Modo de visualização">
+                        <button type="button" id="v-table" class="active">Tabela</button>
+                        <button type="button" id="v-cards">Cartões</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-strip cols-3">
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="o-total">—</div>
+                    <div class="kpi-label">Óbitos indexados</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="o-fregs">—</div>
+                    <div class="kpi-label">Freguesias com óbitos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="o-shown">—</div>
+                    <div class="kpi-label">Total neste filtro</div>
+                </div>
+            </div>
+
+            <form class="filter-bar" id="o-form">
+                <div class="field grow">
+                    <label for="o-q">Nome, pais ou cônjuge</label>
+                    <input id="o-q" class="input" type="search" placeholder="Ex.: Manuel, Maria, Almeida...">
+                </div>
+                <div class="field">
+                    <label for="o-conc">Concelho</label>
+                    <select id="o-conc" class="select">
+                        <option value="">Todos os concelhos</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="o-freg">Freguesia</label>
+                    <select id="o-freg" class="select">
+                        <option value="">Todas as freguesias</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Pesquisar</button>
+                <button type="button" id="o-reset" class="btn btn-ghost">Limpar</button>
+            </form>
+
+            <div id="o-results">
+                <div class="state-box"><div class="spinner"></div>A carregar óbitos...</div>
+            </div>
+            <div class="pagination" id="o-pager"></div>
+        </div>
+    </main>
+
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+        const PER_PAGE = 20;
+        let currentPage = 1;
+        let viewMode = 'table';
+        let lastRows = [];
+        let allFregs = [];
+
+        function populateFregs() {
+            const conc = document.getElementById('o-conc').value;
+            const sel = document.getElementById('o-freg');
+            const prev = sel.value;
+            const filtered = allFregs.filter(f => !conc || f.concelho === conc);
+            sel.innerHTML = '<option value="">Todas as freguesias</option>' +
+                filtered.map(f => `<option value="${esc(f.freguesia)}">${esc(f.freguesia)} (${fmt(f.deat)})</option>`).join('');
+            if (prev && filtered.some(f => f.freguesia === prev)) sel.value = prev;
+        }
+
+        function updateShownCount(q, conc, freg, rowCount) {
+            const el = document.getElementById('o-shown');
+            if (q) {
+                el.textContent = rowCount >= PER_PAGE ? `${fmt(rowCount)}+` : fmt(rowCount);
+                return;
+            }
+            if (freg) {
+                const match = allFregs.find(f => f.freguesia === freg && (!conc || f.concelho === conc));
+                if (match) { el.textContent = fmt(match.deat); return; }
+            }
+            if (conc) {
+                const sum = allFregs.filter(f => f.concelho === conc).reduce((acc, f) => acc + f.deat, 0);
+                if (sum > 0) { el.textContent = fmt(sum); return; }
+            }
+            const total = allFregs.reduce((acc, f) => acc + f.deat, 0);
+            el.textContent = total > 0 ? fmt(total) : fmt(rowCount);
+        }
+
+        async function loadMeta() {
+            try {
+                const [rRes, mRes] = await Promise.all([fetch('/api/resumo'), fetch('/api/mapa')]);
+                if (rRes.ok) {
+                    const r = await rRes.json();
+                    document.getElementById('o-total').textContent = fmt((r.tipos && r.tipos.DEAT) || 0);
+                }
+                if (mRes.ok) {
+                    const mapa = await mRes.json();
+                    allFregs = (Array.isArray(mapa) ? mapa : [])
+                        .map(m => ({
+                            freguesia: m.freguesia,
+                            concelho: m.concelho || '',
+                            deat: (m.counts_tipo && m.counts_tipo.DEAT) || 0
+                        }))
+                        .filter(m => m.deat > 0)
+                        .sort((a, b) => a.freguesia.localeCompare(b.freguesia, 'pt'));
+                    document.getElementById('o-fregs').textContent = fmt(allFregs.length);
+                    const concs = [...new Set(allFregs.map(f => f.concelho).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+                    document.getElementById('o-conc').innerHTML = '<option value="">Todos os concelhos</option>' +
+                        concs.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+                    populateFregs();
+                }
+            } catch (e) {}
+        }
+
+        function renderRows(rows) {
+            const wrap = document.getElementById('o-results');
+            if (!rows.length) {
+                wrap.innerHTML = '<div class="state-box"><h3>Sem óbitos encontrados</h3><p>Altera os termos de pesquisa ou escolhe outra freguesia.</p></div>';
+                return;
+            }
+            if (viewMode === 'cards') {
+                wrap.innerHTML = `<div class="cards-grid">${rows.map(r => {
+                    const name = [r.nome, r.sobrenome].filter(Boolean).join(' ') || 'Nome desconhecido';
+                    const dt = GP.formatDate(r.data_obito);
+                    const meta = [r.idade ? `${r.idade} anos` : '', r.estado_civil || ''].filter(Boolean).join(' · ');
+                    const img = GP.safeUrl(r.imagem_url);
+                    return `<article class="record-card">
+                        <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
+                            <a href="/pessoa/${encodeURIComponent(r.id)}" class="record-card-title">${esc(name)}</a>
+                            <span class="mono muted" style="font-size:0.78rem;white-space:nowrap">${esc(dt)}</span>
+                        </div>
+                        <div class="record-card-meta">
+                            <div><a class="btn-text" href="/freguesia/${encodeURIComponent(r.freguesia || '')}">${esc(r.freguesia || 'Freguesia desconhecida')}</a>${r.concelho ? ' · ' + esc(r.concelho) : ''}</div>
+                            ${meta ? `<div style="margin-top:4px">${esc(meta)}</div>` : ''}
+                            ${r.causa_obito ? `<div style="margin-top:2px"><strong>Causa:</strong> ${esc(r.causa_obito)}</div>` : ''}
+                        </div>
+                        <div class="record-card-foot">
+                            <a href="/pessoa/${encodeURIComponent(r.id)}" class="btn-text">Ver ficha</a>
+                            ${img ? `<a href="${esc(img)}" target="_blank" rel="noopener" class="btn-text">Imagem original</a>` : ''}
+                        </div>
+                    </article>`;
+                }).join('')}</div>`;
+                return;
+            }
+            wrap.innerHTML = `<div class="table-wrap"><table class="data-table">
+                <thead><tr><th>Nome</th><th>Data</th><th>Idade</th><th>Freguesia</th><th>Estado / Causa</th><th></th></tr></thead>
+                <tbody>${rows.map(r => {
+                    const name = [r.nome, r.sobrenome].filter(Boolean).join(' ') || 'Nome desconhecido';
+                    const dt = GP.formatDate(r.data_obito);
+                    const info = [r.estado_civil, r.causa_obito].filter(Boolean).join(' · ') || '—';
+                    const img = GP.safeUrl(r.imagem_url);
+                    return `<tr>
+                        <td><a class="person-name" href="/pessoa/${encodeURIComponent(r.id)}">${esc(name)}</a></td>
+                        <td class="mono muted" style="white-space:nowrap">${esc(dt)}</td>
+                        <td class="mono muted">${esc(r.idade || '—')}</td>
+                        <td class="muted">${r.freguesia ? `<a href="/freguesia/${encodeURIComponent(r.freguesia)}" class="btn-text">${esc(r.freguesia)}</a>` : '—'}${r.concelho ? `<div class="subline">${esc(r.concelho)}</div>` : ''}</td>
+                        <td class="muted">${esc(info)}</td>
+                        <td style="white-space:nowrap;text-align:right">
+                            <a href="/pessoa/${encodeURIComponent(r.id)}" class="btn-text">Ficha</a>
+                            ${img ? ` · <a href="${esc(img)}" target="_blank" rel="noopener" class="btn-text">Imagem</a>` : ''}
+                        </td>
+                    </tr>`;
+                }).join('')}</tbody>
+            </table></div>`;
+        }
+
+        function renderPager() {
+            const pager = document.getElementById('o-pager');
+            const hasMore = lastRows.length >= PER_PAGE;
+            if (currentPage <= 1 && !hasMore) { pager.innerHTML = ''; return; }
+            pager.innerHTML = `
+                <button type="button" class="btn btn-secondary btn-sm" id="pg-prev" ${currentPage <= 1 ? 'disabled' : ''}>Anterior</button>
+                <span class="page-info">Página ${currentPage}</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="pg-next" ${!hasMore ? 'disabled' : ''}>Seguinte</button>
+            `;
+            document.getElementById('pg-prev').addEventListener('click', () => loadPage(currentPage - 1));
+            document.getElementById('pg-next').addEventListener('click', () => loadPage(currentPage + 1));
+        }
+
+        async function fetchDirect(q, conc, freg, offset) {
+            let url = `${GP.SUPABASE_URL}/rest/v1/pessoas?select=*&tipo_registo=eq.DEAT&order=id.desc&limit=${PER_PAGE}&offset=${offset}`;
+            if (conc) url += `&concelho=eq.${encodeURIComponent(conc)}`;
+            if (freg) url += `&freguesia=eq.${encodeURIComponent(freg)}`;
+            if (q) {
+                const orExpr = `nome.ilike.*${q}*,sobrenome.ilike.*${q}*,pai.ilike.*${q}*,mae.ilike.*${q}*,conjuge.ilike.*${q}*`;
+                url += `&or=(${encodeURIComponent(orExpr)})`;
+            }
+            const res = await fetch(url, { headers: GP.sbHeaders() });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            return Array.isArray(data) ? data : [];
+        }
+
+        async function fetchProxy(q, conc, freg, offset) {
+            const params = new URLSearchParams({ tipo: 'DEAT', limit: String(PER_PAGE), offset: String(offset) });
+            if (q) params.set('q', q);
+            if (conc) params.set('concelho', conc);
+            if (freg) params.set('freguesia', freg);
+            const res = await fetch(`/api/pessoas?${params.toString()}`);
+            if (!res.ok) throw new Error(`API HTTP ${res.status}`);
+            const data = await res.json();
+            return Array.isArray(data) ? data : [];
+        }
+
+        async function loadPage(page) {
+            currentPage = Math.max(1, page);
+            const q = GP.sanitizeFilterTerm(document.getElementById('o-q').value);
+            const conc = document.getElementById('o-conc').value;
+            const freg = document.getElementById('o-freg').value;
+            const offset = (currentPage - 1) * PER_PAGE;
+
+            GP.setProgress(30);
+            document.getElementById('o-results').innerHTML = '<div class="state-box"><div class="spinner"></div>A pesquisar óbitos...</div>';
+            try {
+                try { lastRows = await fetchDirect(q, conc, freg, offset); }
+                catch (err) { lastRows = await fetchProxy(q, conc, freg, offset); }
+                updateShownCount(q, conc, freg, lastRows.length);
+                renderRows(lastRows);
+                renderPager();
+            } catch (e) {
+                const reason = e && e.message ? esc(e.message) : 'Falha de ligação';
+                document.getElementById('o-results').innerHTML = `<div class="state-box"><h3>Erro ao carregar óbitos</h3><p>Não foi possível obter resultados da base de dados (${reason}).</p><p style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" id="o-retry">Tentar novamente</button></p></div>`;
+                document.getElementById('o-retry')?.addEventListener('click', () => loadPage(currentPage));
+                GP.toast('Erro ao pesquisar óbitos.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
+
+        document.getElementById('o-form').addEventListener('submit', e => { e.preventDefault(); loadPage(1); });
+        document.getElementById('o-conc').addEventListener('change', () => { populateFregs(); loadPage(1); });
+        document.getElementById('o-freg').addEventListener('change', () => loadPage(1));
+        document.getElementById('o-reset').addEventListener('click', () => {
+            document.getElementById('o-q').value = '';
+            document.getElementById('o-conc').value = '';
+            populateFregs();
+            document.getElementById('o-freg').value = '';
+            loadPage(1);
+        });
+        document.getElementById('v-table').addEventListener('click', () => {
+            viewMode = 'table';
+            document.getElementById('v-table').classList.add('active');
+            document.getElementById('v-cards').classList.remove('active');
+            renderRows(lastRows);
+        });
+        document.getElementById('v-cards').addEventListener('click', () => {
+            viewMode = 'cards';
+            document.getElementById('v-cards').classList.add('active');
+            document.getElementById('v-table').classList.remove('active');
+            renderRows(lastRows);
+        });
+
+        loadMeta().then(() => updateShownCount('', '', '', lastRows.length));
+        loadPage(1);
+    </script>
+</body>
+</html>

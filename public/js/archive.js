@@ -130,13 +130,15 @@
             path === '/' ? 'home' :
             path.startsWith('/batismos') ? 'batismos' :
             path.startsWith('/casamentos') ? 'casamentos' :
+            path.startsWith('/obitos') ? 'obitos' :
             path.startsWith('/mapa') ? 'mapa' :
-            path.startsWith('/cobertura') ? 'cobertura' : ''
+            path.startsWith('/cobertura') || path.startsWith('/freguesia') ? 'cobertura' : ''
         );
         const links = [
             { key: 'home', href: '/', label: 'Pesquisa' },
             { key: 'batismos', href: '/batismos', label: 'Batismos' },
             { key: 'casamentos', href: '/casamentos', label: 'Casamentos' },
+            { key: 'obitos', href: '/obitos', label: 'Óbitos' },
             { key: 'mapa', href: '/mapa', label: 'Mapa' },
             { key: 'cobertura', href: '/cobertura.html', label: 'Cobertura' }
         ];
@@ -147,7 +149,13 @@
         <nav class="nav-links" id="gp-nav" aria-label="Navegação principal">
             ${links.map(l => `<a href="${l.href}" class="nav-link${key === l.key ? ' active' : ''}">${l.label}</a>`).join('')}
         </nav>
-        <a href="/#pesquisa" class="nav-cta">Pesquisar registos</a>
+        <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+            <button type="button" class="qk-trigger" id="gp-qk-btn" aria-label="Pesquisa rápida">
+                <span>Procurar...</span>
+                <span class="qk-kbd">Ctrl K</span>
+            </button>
+            <a href="/#pesquisa" class="nav-cta">Pesquisar</a>
+        </div>
         <button class="menu-toggle" type="button" id="gp-menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="gp-nav">&#9776;</button>
     </div>
 </header>`;
@@ -159,6 +167,8 @@
                 btn.setAttribute('aria-expanded', String(open));
             });
         }
+        const qkBtn = document.getElementById('gp-qk-btn');
+        if (qkBtn) qkBtn.addEventListener('click', openQuickSearch);
     }
 
     function renderFooter() {
@@ -174,13 +184,16 @@
         <div class="footer-cols">
             <div class="footer-col">
                 <h4>Explorar</h4>
-                <a href="/pessoas">Pessoas</a>
+                <a href="/obitos">Óbitos</a>
+                <a href="/padrinhos">Padrinhos e testemunhas</a>
+                <a href="/ligacoes">Possíveis ligações</a>
                 <a href="/family-tree">Árvore genealógica</a>
                 <a href="/apelidos">Apelidos</a>
                 <a href="/timeline">Linha do tempo</a>
             </div>
             <div class="footer-col">
                 <h4>Dados</h4>
+                <a href="/pessoas">Índice de pessoas</a>
                 <a href="/mapa">Mapa das freguesias</a>
                 <a href="/cobertura.html">Cobertura</a>
                 <a href="/stats">Estatísticas</a>
@@ -188,6 +201,7 @@
             </div>
             <div class="footer-col">
                 <h4>Projeto</h4>
+                <a href="/guia">Guia e glossário</a>
                 <a href="/index_pages.html">Livros e índices</a>
                 <a href="/validar">Validação</a>
                 <a href="/review.html">Revisão</a>
@@ -197,10 +211,174 @@
     </div>
     <div class="footer-bottom">
         <span>Fontes públicas: Digitarq / Arquivo Distrital da Guarda e Tombo.pt</span>
-        <span>Transcrições automáticas sujeitas a revisão — confirme sempre no livro original.</span>
+        <span>Atalho: <span class="mono">Ctrl+K</span> para pesquisa rápida · Confirme sempre no livro original.</span>
     </div>
 </footer>`;
     }
+
+    const QK_PAGES = [
+        { label: 'Pesquisa principal', sub: 'Página inicial', href: '/#pesquisa' },
+        { label: 'Batismos', sub: 'Registos de nascimento e batismo', href: '/batismos' },
+        { label: 'Casamentos', sub: 'Registos de matrimónio', href: '/casamentos' },
+        { label: 'Óbitos', sub: 'Registos de óbito e idades', href: '/obitos' },
+        { label: 'Padrinhos e testemunhas', sub: 'Redes de compadrio', href: '/padrinhos' },
+        { label: 'Possíveis ligações', sub: 'Cruzar batismo, casamento e óbito', href: '/ligacoes' },
+        { label: 'Guia e glossário antigo', sub: 'Grafias históricas e termos', href: '/guia' },
+        { label: 'Árvore genealógica', sub: 'Diagrama hierárquico', href: '/family-tree' },
+        { label: 'Apelidos', sub: 'Top 100 apelidos', href: '/apelidos' },
+        { label: 'Mapa das freguesias', sub: 'Celorico, Trancoso e Pinhel', href: '/mapa' },
+        { label: 'Cobertura por freguesia', sub: 'Totais e inventário de livros', href: '/cobertura.html' },
+        { label: 'Linha do tempo', sub: 'Séculos e décadas', href: '/timeline' },
+        { label: 'Estatísticas', sub: 'Indicadores do arquivo', href: '/stats' },
+        { label: 'Exportar GEDCOM / CSV', sub: 'Gramps, MyHeritage e Excel', href: '/gedcom.html' },
+        { label: 'Livros e índices', sub: 'Catálogo Digitarq', href: '/index_pages.html' },
+        { label: 'Sobre o projeto', sub: 'Fontes e metodologia', href: '/about' }
+    ];
+    let qkCache = null;
+
+    async function ensureQkData() {
+        if (qkCache) return qkCache;
+        try {
+            const [mRes, aRes] = await Promise.all([fetch('/api/mapa'), fetch('/api/apelidos')]);
+            const fregs = mRes.ok ? await mRes.json() : [];
+            const apsJson = aRes.ok ? await aRes.json() : {};
+            const aps = Array.isArray(apsJson.apelidos) ? apsJson.apelidos : [];
+            qkCache = {
+                fregs: (Array.isArray(fregs) ? fregs : []).map(f => ({
+                    label: f.freguesia,
+                    sub: `${f.concelho || ''} · ${formatNumber(f.count || 0)} registos`,
+                    href: `/freguesia/${encodeURIComponent(f.freguesia)}`
+                })),
+                apelidos: aps.slice(0, 100).map(a => ({
+                    label: a.nome,
+                    sub: `${formatNumber(a.count || 0)} ocorrências`,
+                    href: `/apelidos/${encodeURIComponent(a.nome)}`
+                }))
+            };
+        } catch (e) {
+            qkCache = { fregs: [], apelidos: [] };
+        }
+        return qkCache;
+    }
+
+    function ensureQkOverlay() {
+        let ov = document.getElementById('gp-qk-overlay');
+        if (ov) return ov;
+        ov = document.createElement('div');
+        ov.id = 'gp-qk-overlay';
+        ov.className = 'qk-overlay';
+        ov.setAttribute('role', 'dialog');
+        ov.setAttribute('aria-modal', 'true');
+        ov.setAttribute('aria-label', 'Pesquisa rápida');
+        ov.innerHTML = `
+<div class="qk-dialog">
+    <div class="qk-input-row">
+        <input type="search" id="gp-qk-input" class="qk-input" placeholder="Pesquisar pessoa, freguesia, apelido ou página..." autocomplete="off">
+        <button type="button" class="btn btn-ghost btn-sm" id="gp-qk-close">Esc</button>
+    </div>
+    <div class="qk-results" id="gp-qk-results"></div>
+    <div class="qk-foot">
+        <span>Enter para pesquisar ou abrir</span>
+        <span>↑ ↓ para navegar · Esc para fechar</span>
+    </div>
+</div>`;
+        document.body.appendChild(ov);
+        ov.addEventListener('click', e => { if (e.target === ov) closeQuickSearch(); });
+        document.getElementById('gp-qk-close').addEventListener('click', closeQuickSearch);
+        const inp = document.getElementById('gp-qk-input');
+        inp.addEventListener('input', () => renderQuickResults(inp.value));
+        inp.addEventListener('keydown', e => {
+            const items = [...document.querySelectorAll('#gp-qk-results .qk-item')];
+            const idx = items.findIndex(x => x.classList.contains('focused'));
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!items.length) return;
+                const next = (idx + 1) % items.length;
+                items.forEach(x => x.classList.remove('focused'));
+                items[next].classList.add('focused');
+                items[next].scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!items.length) return;
+                const prev = idx <= 0 ? items.length - 1 : idx - 1;
+                items.forEach(x => x.classList.remove('focused'));
+                items[prev].classList.add('focused');
+                items[prev].scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                const active = items[idx >= 0 ? idx : 0];
+                if (active && active.href) window.location.href = active.href;
+            }
+        });
+        return ov;
+    }
+
+    async function renderQuickResults(raw) {
+        const box = document.getElementById('gp-qk-results');
+        if (!box) return;
+        const q = String(raw || '').trim();
+        const ql = q.toLowerCase();
+        const data = await ensureQkData();
+
+        const groups = [];
+        if (q) {
+            groups.push({
+                title: 'Pesquisar nos registos',
+                items: [
+                    { label: `Pesquisar "${q}" em todas as pessoas`, sub: 'Abrir pesquisa geral', href: `/?q=${encodeURIComponent(q)}#pesquisa` },
+                    { label: `Pesquisar "${q}" em padrinhos/testemunhas`, sub: 'Redes de compadrio', href: `/padrinhos?q=${encodeURIComponent(q)}` }
+                ]
+            });
+        }
+        const fMatches = data.fregs.filter(x => !ql || x.label.toLowerCase().includes(ql) || x.sub.toLowerCase().includes(ql)).slice(0, q ? 6 : 4);
+        if (fMatches.length) groups.push({ title: 'Freguesias', items: fMatches });
+
+        const aMatches = data.apelidos.filter(x => !ql || x.label.toLowerCase().includes(ql)).slice(0, q ? 6 : 0);
+        if (aMatches.length) groups.push({ title: 'Apelidos', items: aMatches });
+
+        const pMatches = QK_PAGES.filter(x => !ql || x.label.toLowerCase().includes(ql) || x.sub.toLowerCase().includes(ql)).slice(0, q ? 5 : 6);
+        if (pMatches.length) groups.push({ title: 'Páginas', items: pMatches });
+
+        let first = true;
+        box.innerHTML = groups.map(g => `
+            <div class="qk-group-label">${escapeHtml(g.title)}</div>
+            ${g.items.map(it => {
+                const cls = first ? 'qk-item focused' : 'qk-item';
+                first = false;
+                return `<a class="${cls}" href="${escapeHtml(it.href)}">
+                    <span>${escapeHtml(it.label)}</span>
+                    <span class="qk-item-sub">${escapeHtml(it.sub)}</span>
+                </a>`;
+            }).join('')}
+        `).join('');
+    }
+
+    function openQuickSearch() {
+        const ov = ensureQkOverlay();
+        ov.classList.add('open');
+        const inp = document.getElementById('gp-qk-input');
+        if (inp) {
+            inp.value = '';
+            renderQuickResults('');
+            setTimeout(() => inp.focus(), 20);
+        }
+    }
+
+    function closeQuickSearch() {
+        const ov = document.getElementById('gp-qk-overlay');
+        if (ov) ov.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            const ov = document.getElementById('gp-qk-overlay');
+            if (ov && ov.classList.contains('open')) closeQuickSearch();
+            else openQuickSearch();
+        } else if (e.key === 'Escape') {
+            closeQuickSearch();
+        }
+    });
 
     function mountShell(activeKey) {
         renderHeader(activeKey);
@@ -224,6 +402,7 @@
         downloadText,
         renderHeader,
         renderFooter,
+        openQuickSearch,
         mountShell
     };
 

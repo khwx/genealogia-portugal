@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ficha de Pessoa — Genealogia Portugal</title>
+    <meta name="description" content="Consulta a ficha completa do registo paroquial: filiação, avós, padrinhos, fonte original, árvore familiar, citação e exportação GEDCOM.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
@@ -140,8 +141,162 @@
 
                 const actions = document.getElementById('pd-actions');
                 actions.innerHTML = `<a href="/arvore/${encodeURIComponent(p.id)}" class="btn btn-primary btn-sm">Explorar árvore</a>` +
-                    (imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Abrir imagem original</a>` : '') +
+                    `<button type="button" class="btn btn-secondary btn-sm" id="btn-copy-cit">Copiar citação</button>` +
+                    `<button type="button" class="btn btn-secondary btn-sm" id="btn-gedcom">Exportar GEDCOM</button>` +
+                    `<button type="button" class="btn btn-secondary btn-sm" id="btn-print">Imprimir</button>` +
+                    (imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Imagem original</a>` : '') +
                     `<a href="/pessoas" class="btn btn-ghost btn-sm">Voltar à lista</a>`;
+
+                document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+                document.getElementById('btn-copy-cit').addEventListener('click', async () => {
+                    const sourceParts = [
+                        p.fonte ? `Fonte: ${p.fonte}` : '',
+                        (p.livro_id || p.livro) ? `Livro ${p.livro_id || p.livro}` : '',
+                        p.pagina ? `Pág. ${p.pagina}` : ''
+                    ].filter(Boolean).join(', ');
+                    const citation = [
+                        `Registo de ${GP.tipoLabel(tipo)} de ${fullName}`,
+                        dt ? GP.formatDate(dt) : '',
+                        p.freguesia || '',
+                        p.concelho || '',
+                        sourceParts,
+                        `Arquivo Distrital da Guarda / Digitarq (${window.location.href}).`
+                    ].filter(Boolean).join(', ');
+                    try {
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            await navigator.clipboard.writeText(citation);
+                        } else {
+                            const ta = document.createElement('textarea');
+                            ta.value = citation;
+                            ta.style.position = 'fixed';
+                            ta.style.opacity = '0';
+                            document.body.appendChild(ta);
+                            ta.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(ta);
+                        }
+                        GP.toast('Citação copiada para a área de transferência.', 'success');
+                    } catch (err) {
+                        GP.toast('Não foi possível copiar automaticamente.', 'error');
+                    }
+                });
+
+                document.getElementById('btn-gedcom').addEventListener('click', () => {
+                    const gedStr = v => String(v || '').replace(/\r?\n/g, ' ').trim();
+                    const gedDate = raw => {
+                        const s = String(raw || '').trim();
+                        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+                        if (m) return `${Number(m[3])} ${months[Number(m[2]) - 1] || ''} ${m[1]}`.replace(/\s+/g, ' ');
+                        const my = s.match(/\b(1[4-9]\d{2}|20\d{2})\b/);
+                        return my ? my[1] : s;
+                    };
+                    const splitName = full => {
+                        const parts = gedStr(full).split(/\s+/).filter(Boolean);
+                        if (parts.length <= 1) return gedStr(full);
+                        const last = parts.pop();
+                        return `${parts.join(' ')} /${last}/`;
+                    };
+                    const lines = [
+                        '0 HEAD',
+                        '1 SOUR GenealogiaPortugal',
+                        '1 CHAR UTF-8',
+                        '1 GEDC',
+                        '2 VERS 5.5.1',
+                        '2 FORM LINEAGE-LINKED'
+                    ];
+                    let seq = 1;
+                    const nextId = pfx => `@${pfx}${seq++}@`;
+                    const mainId = nextId('I');
+                    const parentsFamId = (p.pai || p.mae || (fam && Array.isArray(fam.pais) && fam.pais.length)) ? nextId('F') : null;
+                    const spouseFamId = (p.conjuge || (fam && ((fam.conjuges && fam.conjuges.length) || (fam.filhos && fam.filhos.length)))) ? nextId('F') : null;
+
+                    const place = [p.freguesia, p.concelho, 'Portugal'].filter(Boolean).join(', ');
+                    lines.push(`0 ${mainId} INDI`);
+                    lines.push(`1 NAME ${splitName(fullName)}`);
+                    if (p.data_nascimento) {
+                        lines.push('1 BIRT');
+                        lines.push(`2 DATE ${gedDate(p.data_nascimento)}`);
+                        if (place) lines.push(`2 PLAC ${place}`);
+                    }
+                    if (p.data_obito) {
+                        lines.push('1 DEAT');
+                        lines.push(`2 DATE ${gedDate(p.data_obito)}`);
+                        if (place) lines.push(`2 PLAC ${place}`);
+                    }
+                    if (p.profissao) lines.push(`1 OCCU ${gedStr(p.profissao)}`);
+                    if (parentsFamId) lines.push(`1 FAMC ${parentsFamId}`);
+                    if (spouseFamId) lines.push(`1 FAMS ${spouseFamId}`);
+                    const noteBits = [
+                        p.fonte ? `Fonte: ${gedStr(p.fonte)}` : '',
+                        (p.livro_id || p.livro) ? `Livro: ${gedStr(p.livro_id || p.livro)}` : '',
+                        p.pagina ? `Página: ${gedStr(p.pagina)}` : '',
+                        p.godfather ? `Padrinho: ${gedStr(p.godfather)}` : '',
+                        p.godmother ? `Madrinha: ${gedStr(p.godmother)}` : '',
+                        `URL: ${window.location.href}`
+                    ].filter(Boolean);
+                    if (noteBits.length) lines.push(`1 NOTE ${noteBits.join(' | ')}`);
+
+                    const addIndi = (name, sex, extra) => {
+                        const id = nextId('I');
+                        lines.push(`0 ${id} INDI`);
+                        lines.push(`1 NAME ${splitName(name)}`);
+                        if (sex) lines.push(`1 SEX ${sex}`);
+                        if (extra && extra.famc) lines.push(`1 FAMC ${extra.famc}`);
+                        if (extra && extra.fams) lines.push(`1 FAMS ${extra.fams}`);
+                        if (extra && extra.date && extra.tag) {
+                            lines.push(`1 ${extra.tag}`);
+                            lines.push(`2 DATE ${gedDate(extra.date)}`);
+                        }
+                        if (extra && extra.place) lines.push(`2 PLAC ${gedStr(extra.place)}`);
+                        return id;
+                    };
+
+                    if (parentsFamId) {
+                        const famPai = (fam && Array.isArray(fam.pais) && fam.pais[0]) || null;
+                        const famMae = (fam && Array.isArray(fam.pais) && fam.pais[1]) || null;
+                        const husbName = p.pai || (famPai ? [famPai.nome, famPai.sobrenome].filter(Boolean).join(' ') : '');
+                        const wifeName = p.mae || (famMae ? [famMae.nome, famMae.sobrenome].filter(Boolean).join(' ') : '');
+                        const hId = husbName ? addIndi(husbName, 'M', { fams: parentsFamId, place: p.naturalidade_pai || '' }) : null;
+                        const wId = wifeName ? addIndi(wifeName, 'F', { fams: parentsFamId, place: p.naturalidade_mae || '' }) : null;
+                        lines.push(`0 ${parentsFamId} FAM`);
+                        if (hId) lines.push(`1 HUSB ${hId}`);
+                        if (wId) lines.push(`1 WIFE ${wId}`);
+                        lines.push(`1 CHIL ${mainId}`);
+                    }
+
+                    if (spouseFamId) {
+                        const conjName = p.conjuge || (fam && Array.isArray(fam.conjuges) && fam.conjuges[0]
+                            ? [fam.conjuges[0].nome, fam.conjuges[0].sobrenome].filter(Boolean).join(' ')
+                            : '');
+                        const spId = conjName ? addIndi(conjName, '', { fams: spouseFamId }) : null;
+                        const chilIds = [];
+                        if (fam && Array.isArray(fam.filhos)) {
+                            fam.filhos.slice(0, 20).forEach(f => {
+                                const fn = [f.nome, f.sobrenome].filter(Boolean).join(' ');
+                                if (!fn) return;
+                                const fdt = f.data_nascimento || f.data_obito || '';
+                                const ftag = f.data_nascimento ? 'BIRT' : (f.data_obito ? 'DEAT' : '');
+                                chilIds.push(addIndi(fn, '', { famc: spouseFamId, date: fdt, tag: ftag }));
+                            });
+                        }
+                        lines.push(`0 ${spouseFamId} FAM`);
+                        lines.push(`1 HUSB ${mainId}`);
+                        if (spId) lines.push(`1 WIFE ${spId}`);
+                        if (p.data_casamento) {
+                            lines.push('1 MARR');
+                            lines.push(`2 DATE ${gedDate(p.data_casamento)}`);
+                            if (place) lines.push(`2 PLAC ${place}`);
+                        }
+                        chilIds.forEach(cid => lines.push(`1 CHIL ${cid}`));
+                    }
+
+                    lines.push('0 TRLR');
+                    const slug = fullName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || String(p.id);
+                    GP.downloadText(`ficha_${slug}.ged`, lines.join('\r\n'), 'text/plain;charset=utf-8');
+                    GP.toast('Ficheiro GEDCOM exportado.', 'success');
+                });
 
                 const relGroups = [];
                 if (fam) {
@@ -167,7 +322,7 @@
                                 ${ledgerRow('Data de casamento', p.data_casamento ? GP.formatDate(p.data_casamento) : '')}
                                 ${ledgerRow('Data de óbito', p.data_obito ? GP.formatDate(p.data_obito) : '')}
                                 ${ledgerRow('Idade', p.idade)}
-                                ${ledgerRow('Freguesia', p.freguesia)}
+                                ${p.freguesia ? `<div class="ledger-item"><dt>Freguesia</dt><dd><a class="btn-text" href="/freguesia/${encodeURIComponent(p.freguesia)}">${esc(p.freguesia)}</a></dd></div>` : ''}
                                 ${ledgerRow('Concelho', p.concelho)}
                                 ${ledgerRow('Estado civil', p.estado_civil)}
                                 ${ledgerRow('Legitimidade', p.legitimidade)}
@@ -244,6 +399,12 @@
                             ${g.items.slice(0, 8).map(it => {
                                 const nm = [it.nome, it.sobrenome].filter(Boolean).join(' ') || 'Sem nome';
                                 const d = it.data_obito || it.data_nascimento || it.data_casamento || '';
+                                if (!it.id) {
+                                    return `<a class="rel-item" href="/pessoas?q=${encodeURIComponent(nm)}">
+                                        <span class="rel-name">${esc(nm)}</span>
+                                        <span class="mono muted" style="font-size:0.78rem">Pesquisar</span>
+                                    </a>`;
+                                }
                                 return `<a class="rel-item" href="/pessoa/${encodeURIComponent(it.id)}">
                                     <span class="rel-name">${esc(nm)}</span>
                                     <span class="mono muted" style="font-size:0.78rem">${esc(GP.formatDate(d))}</span>

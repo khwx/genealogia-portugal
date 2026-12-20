@@ -166,7 +166,7 @@
             }
             tbody.innerHTML = list.map(r => `
                 <tr>
-                    <td><a class="person-name" href="/pessoas?freguesia=${encodeURIComponent(r.freguesia)}">${esc(r.freguesia)}</a></td>
+                    <td><a class="person-name" href="/freguesia/${encodeURIComponent(r.freguesia)}">${esc(r.freguesia)}</a></td>
                     <td class="muted">${esc(r.concelho)}</td>
                     <td class="num mono muted">${esc(r.livros || '—')}</td>
                     <td class="num mono muted">${r.paginas !== null ? fmt(r.paginas) : '—'}</td>
@@ -175,7 +175,7 @@
                     <td class="num mono">${fmt(r.marr)}</td>
                     <td class="num mono" style="font-weight:600">${fmt(r.total)}</td>
                     <td style="text-align:right;white-space:nowrap">
-                        <a href="/pessoas?freguesia=${encodeURIComponent(r.freguesia)}" class="btn-text">Ver</a>
+                        <a href="/freguesia/${encodeURIComponent(r.freguesia)}" class="btn-text">Perfil</a>
                     </td>
                 </tr>
             `).join('');

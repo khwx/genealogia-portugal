@@ -3,7 +3,7 @@
   "framework": null,
   "functions": {
     "api/index.js": {
-      "includeFiles": "{data/**,templates/**,utils/**,public/**,*.html,*.json,sitemap.xml}"
+      "includeFiles": "{data/**,templates/**,utils/**,public/**,*.html,*.json}"
     }
   },
   "rewrites": [

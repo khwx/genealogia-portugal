@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ freguesia }} — Freguesia — Genealogia Portugal</title>
+    <meta name="description" content="Perfil genealógico completo da freguesia de {{ freguesia }}: batismos, casamentos, óbitos, evolução por século, apelidos frequentes e mapa.">
+    <meta property="og:title" content="Freguesia de {{ freguesia }} — Genealogia Portugal">
+    <meta property="og:description" content="Consulta os registos paroquiais, apelidos e distribuição histórica da freguesia de {{ freguesia }}.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        #freg-map {
+            height: 300px; width: 100%; border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle); background: var(--bg);
+        }
+        .leaflet-popup-content-wrapper { background: var(--bg2); color: var(--text); border: 1px solid var(--border); }
+        .leaflet-popup-tip { background: var(--bg2); }
+    </style>
+</head>
+<body>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Navegação">
+                <a href="/">Início</a><span>/</span>
+                <a href="/cobertura.html">Cobertura</a><span>/</span>
+                <span id="bc-freg">{{ freguesia }}</span>
+            </nav>
+
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow" id="fr-conc">Freguesia paroquial</div>
+                    <h1 class="page-title" id="fr-title">{{ freguesia }}</h1>
+                    <p class="page-lead" id="fr-lead">A carregar perfil genealógico da freguesia...</p>
+                </div>
+                <div class="page-actions">
+                    <a href="/pessoas?freguesia={{ freguesia | urlencode }}" id="fr-search-btn" class="btn btn-primary btn-sm">Pesquisar registos</a>
+                    <a href="/index_pages.html" class="btn btn-secondary btn-sm">Ver livros</a>
+                    <a href="/cobertura.html" class="btn btn-ghost btn-sm">Todas as freguesias</a>
+                </div>
+            </div>
+
+            <div class="kpi-strip">
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="fr-total">—</div>
+                    <div class="kpi-label">Total de registos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="fr-birt">—</div>
+                    <div class="kpi-label">Batismos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="fr-marr">—</div>
+                    <div class="kpi-label">Casamentos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="fr-deat">—</div>
+                    <div class="kpi-label">Óbitos</div>
+                </div>
+            </div>
+
+            <div class="split-2">
+                <section class="panel">
+                    <h2 class="panel-title">Distribuição por século</h2>
+                    <div class="bar-list" id="fr-seculos"><div class="muted">A carregar...</div></div>
+                </section>
+                <section class="panel">
+                    <h2 class="panel-title">Localização</h2>
+                    <div id="freg-map"></div>
+                </section>
+            </div>
+
+            <section class="panel">
+                <h2 class="panel-title">Apelidos mais comuns nesta freguesia</h2>
+                <div class="bar-list" id="fr-apelidos"><div class="muted">A carregar...</div></div>
+            </section>
+
+            <section class="panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+                    <h2 class="panel-title" style="margin:0">Registos recentes desta freguesia</h2>
+                    <a id="fr-ligacoes-link" href="/ligacoes" class="btn-text">Explorar possíveis ligações familiares</a>
+                </div>
+                <div id="fr-recentes"><div class="muted">A carregar amostra de registos...</div></div>
+            </section>
+        </div>
+    </main>
+
+    <div id="gp-footer"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/js/archive.js"></script>
+    <script>
+        const FREG = {{ freguesia | tojson }};
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+
+        function renderBars(id, items, fillClass) {
+            const el = document.getElementById(id);
+            if (!items.length) {
+                el.innerHTML = '<div class="muted">Sem dados suficientes.</div>';
+                return;
+            }
+            const max = Math.max(...items.map(x => x.value), 1);
+            el.innerHTML = items.map(x => {
+                const pct = Math.max(2, Math.round((x.value / max) * 100));
+                const tag = x.href ? 'a' : 'div';
+                const attr = x.href ? ` href="${esc(x.href)}"` : '';
+                return `<${tag}${attr} class="bar-row">
+                    <span class="bar-name">${esc(x.label)}</span>
+                    <span class="bar-track"><span class="bar-fill ${fillClass || ''}" style="display:block;width:${pct}%"></span></span>
+                    <span class="bar-val">${fmt(x.value)}</span>
+                </${tag}>`;
+            }).join('');
+        }
+
+        async function load() {
+            GP.setProgress(25);
+            try {
+                const res = await fetch(`/api/freguesias/${encodeURIComponent(FREG)}`);
+                if (!res.ok) throw new Error('Freguesia não encontrada');
+                const d = await res.json();
+                const ct = d.counts_tipo || {};
+                document.getElementById('fr-title').textContent = d.freguesia;
+                document.getElementById('bc-freg').textContent = d.freguesia;
+                document.getElementById('fr-conc').textContent = `Concelho de ${d.concelho}`;
+                document.getElementById('fr-lead').textContent = `${fmt(d.count)} registos paroquiais indexados no concelho de ${d.concelho}.`;
+                document.getElementById('fr-total').textContent = fmt(d.count);
+                document.getElementById('fr-birt').textContent = fmt(ct.BIRT || 0);
+                document.getElementById('fr-marr').textContent = fmt(ct.MARR || 0);
+                document.getElementById('fr-deat').textContent = fmt(ct.DEAT || 0);
+                document.getElementById('fr-search-btn').href = `/pessoas?freguesia=${encodeURIComponent(d.freguesia)}`;
+                document.getElementById('fr-ligacoes-link').href = `/ligacoes?freguesia=${encodeURIComponent(d.freguesia)}`;
+
+                const secs = Object.entries(d.periodos || {})
+                    .sort((a, b) => Number(a[0]) - Number(b[0]))
+                    .map(([s, v]) => ({
+                        label: `Séc. ${s}`,
+                        value: Number(v || 0),
+                        href: `/pessoas?freguesia=${encodeURIComponent(d.freguesia)}&de=${(Number(s) - 1) * 100}&ate=${Number(s) * 100 - 1}`
+                    }));
+                renderBars('fr-seculos', secs, 'birt');
+
+                const aps = (Array.isArray(d.top_apelidos) ? d.top_apelidos : []).map(a => ({
+                    label: a.nome,
+                    value: a.count,
+                    href: `/apelidos/${encodeURIComponent(a.nome)}`
+                }));
+                renderBars('fr-apelidos', aps, 'marr');
+
+                const mapEl = document.getElementById('freg-map');
+                if (Array.isArray(d.coords) && d.coords.length === 2) {
+                    const map = L.map('freg-map', { scrollWheelZoom: false }).setView(d.coords, 12);
+                    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                        attribution: '&copy; OpenStreetMap &copy; CARTO',
+                        maxZoom: 18
+                    }).addTo(map);
+                    L.circleMarker(d.coords, {
+                        radius: 10, color: '#8179ff', fillColor: '#6c63ff', fillOpacity: 0.7, weight: 2
+                    }).addTo(map).bindPopup(`<strong>${esc(d.freguesia)}</strong><br>${esc(d.concelho)}`);
+                } else {
+                    mapEl.innerHTML = '<div class="muted" style="padding:28px;text-align:center">Coordenadas ainda não registadas para esta freguesia.</div>';
+                }
+
+                // Sample recent records (fast select=* + order=id.desc with /api/pessoas fallback)
+                const recEl = document.getElementById('fr-recentes');
+                try {
+                    let rows = null;
+                    try {
+                        const rUrl = `${GP.SUPABASE_URL}/rest/v1/pessoas?select=*&freguesia=eq.${encodeURIComponent(d.freguesia)}&order=id.desc&limit=15`;
+                        const pr = await fetch(rUrl, { headers: GP.sbHeaders() });
+                        if (pr.ok) rows = await pr.json();
+                    } catch (_) {}
+                    if (!Array.isArray(rows)) {
+                        const fb = await fetch(`/api/pessoas?freguesia=${encodeURIComponent(d.freguesia)}&limit=15`);
+                        if (fb.ok) rows = await fb.json();
+                    }
+                    if (!Array.isArray(rows)) throw new Error('Sem dados');
+                    if (!rows.length) {
+                        recEl.innerHTML = '<div class="muted">Sem amostra disponível neste momento.</div>';
+                    } else {
+                        recEl.innerHTML = `<div class="table-wrap"><table class="data-table">
+                            <thead><tr><th>Nome</th><th>Tipo</th><th>Data</th><th>Filiação</th></tr></thead>
+                            <tbody>${rows.map(r => {
+                                const nm = [r.nome, r.sobrenome].filter(Boolean).join(' ') || 'Nome desconhecido';
+                                const dt = r.data_obito || r.data_nascimento || r.data_casamento || '';
+                                const rel = [r.pai, r.mae].filter(Boolean).join(' · ') || '—';
+                                return `<tr>
+                                    <td><a class="person-name" href="/pessoa/${encodeURIComponent(r.id)}">${esc(nm)}</a></td>
+                                    <td>${GP.tipoMark(r.tipo_registo)}</td>
+                                    <td class="mono muted" style="white-space:nowrap">${esc(GP.formatDate(dt))}</td>
+                                    <td class="muted">${esc(rel)}</td>
+                                </tr>`;
+                            }).join('')}</tbody>
+                        </table></div>`;
+                    }
+                } catch (err) {
+                    recEl.innerHTML = `<div class="muted">Usa o botão <a href="/pessoas?freguesia=${encodeURIComponent(d.freguesia)}" class="btn-text">Pesquisar registos</a> para consultar as fichas desta freguesia.</div>`;
+                }
+            } catch (e) {
+                document.getElementById('fr-lead').textContent = 'Não foi possível encontrar dados para esta freguesia.';
+                GP.toast('Freguesia não encontrada.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
+        load();
+    </script>
+</body>
+</html>

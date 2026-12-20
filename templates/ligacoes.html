@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Possíveis Ligações — Genealogia Portugal</title>
+    <meta name="description" content="Descobre possíveis correspondências entre batismos, casamentos e óbitos da mesma pessoa ou família.">
+    <meta property="og:title" content="Possíveis Ligações e Duplicados — Genealogia Portugal">
+    <meta property="og:description" content="Cruza registos com o mesmo nome e freguesia para reconstruir a linha de vida de uma família.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+    <style>
+        .cluster-card {
+            background: var(--bg2); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px;
+        }
+        .cluster-head {
+            display: flex; justify-content: space-between; align-items: baseline;
+            gap: 12px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .cluster-row {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; flex-wrap: wrap; padding: 7px 0; font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Reconciliação familiar</div>
+                    <h1 class="page-title">Possíveis Ligações</h1>
+                    <p class="page-lead">Agrupa registos com o mesmo nome normalizado na mesma freguesia para ajudar a ligar batismo, casamento e óbito — ou identificar transcrições duplicadas.</p>
+                </div>
+            </div>
+
+            <form class="filter-bar" id="lg-form">
+                <div class="field grow">
+                    <label for="lg-q">Nome ou apelido</label>
+                    <input id="lg-q" class="input" type="search" placeholder="Ex.: Maria Fonseca, João Silva, António...">
+                </div>
+                <div class="field">
+                    <label for="lg-freg">Freguesia</label>
+                    <select id="lg-freg" class="select"><option value="">Todas as freguesias</option></select>
+                </div>
+                <button type="submit" class="btn btn-primary">Analisar ligações</button>
+            </form>
+
+            <div class="notice-bar">
+                <span><strong>Nota metodológica:</strong> os grupos abaixo são sugestões automáticas com base em nome e freguesia. Confirma sempre a filiação e as datas nos livros originais antes de unir registos como sendo a mesma pessoa.</span>
+            </div>
+
+            <p class="muted" style="font-size:0.86rem;margin-bottom:14px" id="lg-meta">Escolhe uma freguesia ou nome para agrupar possíveis correspondências.</p>
+            <div id="lg-results">
+                <div class="state-box"><h3>Pronto para analisar</h3><p>Seleciona uma freguesia ou escreve um apelido acima e clica em <strong>Analisar ligações</strong>.</p></div>
+            </div>
+        </div>
+    </main>
+
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const fmt = GP.formatNumber;
+
+        function norm(str) {
+            return String(str || '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+        }
+
+        async function loadFregs() {
+            try {
+                const res = await fetch('/api/mapa');
+                if (!res.ok) return;
+                const data = await res.json();
+                const sel = document.getElementById('lg-freg');
+                sel.innerHTML = '<option value="">Todas as freguesias</option>' +
+                    (Array.isArray(data) ? data : [])
+                        .sort((a, b) => a.freguesia.localeCompare(b.freguesia, 'pt'))
+                        .map(m => `<option value="${esc(m.freguesia)}">${esc(m.freguesia)}</option>`).join('');
+                const initFreg = new URLSearchParams(window.location.search).get('freguesia');
+                if (initFreg) {
+                    sel.value = initFreg;
+                    analyze();
+                }
+            } catch (e) {}
+        }
+
+        async function analyze() {
+            const q = GP.sanitizeFilterTerm(document.getElementById('lg-q').value);
+            const freg = document.getElementById('lg-freg').value;
+            if (!q && !freg) {
+                GP.toast('Indica um nome ou escolhe uma freguesia.', 'error');
+                return;
+            }
+            GP.setProgress(30);
+            const box = document.getElementById('lg-results');
+            box.innerHTML = '<div class="state-box"><div class="spinner"></div>A analisar possíveis correspondências...</div>';
+            try {
+                let url = `${GP.SUPABASE_URL}/rest/v1/pessoas?select=*&order=id.desc&limit=400`;
+                if (freg) url += `&freguesia=eq.${encodeURIComponent(freg)}`;
+                if (q) {
+                    const orExpr = `nome.ilike.*${q}*,sobrenome.ilike.*${q}*`;
+                    url += `&or=(${encodeURIComponent(orExpr)})`;
+                }
+                const res = await fetch(url, { headers: GP.sbHeaders() });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const rows = await res.json();
+                const list = Array.isArray(rows) ? rows : [];
+
+                const groups = new Map();
+                for (const r of list) {
+                    const full = [r.nome, r.sobrenome].filter(Boolean).join(' ').trim();
+                    if (!full || full.length < 4) continue;
+                    const key = `${norm(full)}||${norm(r.freguesia)}`;
+                    if (!groups.has(key)) groups.set(key, { label: full, freguesia: r.freguesia || '', items: [] });
+                    groups.get(key).items.push(r);
+                }
+
+                const clusters = [...groups.values()]
+                    .filter(g => g.items.length >= 2)
+                    .sort((a, b) => {
+                        const aTypes = new Set(a.items.map(x => x.tipo_registo || 'DEAT')).size;
+                        const bTypes = new Set(b.items.map(x => x.tipo_registo || 'DEAT')).size;
+                        if (bTypes !== aTypes) return bTypes - aTypes;
+                        return b.items.length - a.items.length;
+                    })
+                    .slice(0, 40);
+
+                document.getElementById('lg-meta').textContent = `${fmt(list.length)} registos analisados — ${fmt(clusters.length)} grupo(s) com 2 ou mais ocorrências semelhantes.`;
+                if (!clusters.length) {
+                    box.innerHTML = '<div class="state-box"><h3>Sem grupos encontrados nesta amostra</h3><p>Tenta pesquisar um apelido comum ou escolher outra freguesia.</p></div>';
+                    return;
+                }
+                box.innerHTML = clusters.map(c => {
+                    const typesCount = new Set(c.items.map(x => x.tipo_registo || 'DEAT')).size;
+                    return `<section class="cluster-card">
+                        <div class="cluster-head">
+                            <div>
+                                <span class="serif" style="font-size:1.12rem;font-weight:700">${esc(c.label)}</span>
+                                ${c.freguesia ? `<span class="muted" style="font-size:0.86rem;margin-left:8px">${esc(c.freguesia)}</span>` : ''}
+                            </div>
+                            <span class="mono muted" style="font-size:0.78rem">${c.items.length} registos · ${typesCount > 1 ? 'múltiplos tipos' : 'possível homónimo/duplicado'}</span>
+                        </div>
+                        ${c.items.map(r => {
+                            const dt = r.data_nascimento || r.data_casamento || r.data_obito || '';
+                            const pais = [r.pai, r.mae].filter(Boolean).join(' · ');
+                            return `<div class="cluster-row">
+                                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                                    ${GP.tipoMark(r.tipo_registo)}
+                                    <span class="mono muted">${esc(GP.formatDate(dt))}</span>
+                                    ${pais ? `<span class="muted">Pais: ${esc(pais)}</span>` : ''}
+                                </div>
+                                <a href="/pessoa/${encodeURIComponent(r.id)}" class="btn-text">Abrir ficha</a>
+                            </div>`;
+                        }).join('')}
+                    </section>`;
+                }).join('');
+            } catch (e) {
+                const reason = e && e.message ? esc(e.message) : 'Falha de ligação';
+                box.innerHTML = `<div class="state-box"><h3>Erro na análise</h3><p>Não foi possível obter os registos (${reason}).</p></div>`;
+                GP.toast('Erro ao analisar possíveis ligações.', 'error');
+            } finally {
+                GP.setProgress(100);
+            }
+        }
+
+        document.getElementById('lg-form').addEventListener('submit', e => { e.preventDefault(); analyze(); });
+        loadFregs();
+    </script>
+</body>
+</html>

@@ -159,7 +159,7 @@
                     .map(f => ({
                         label: f.freguesia,
                         value: f.count || 0,
-                        href: `/pessoas?freguesia=${encodeURIComponent(f.freguesia)}`
+                        href: `/freguesia/${encodeURIComponent(f.freguesia)}`
                     }));
                 renderBars('chart-freguesias', topFregs, { fillClass: 'deat' });
 

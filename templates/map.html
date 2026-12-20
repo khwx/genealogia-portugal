@@ -128,8 +128,9 @@
                             <div>Casamentos: ${fmt(ct.MARR || 0)}</div>
                             <div>Óbitos: ${fmt(ct.DEAT || 0)}</div>
                         </div>
-                        <div style="margin-top:8px">
-                            <a href="/pessoas?freguesia=${encodeURIComponent(item.freguesia)}">Pesquisar registos</a>
+                        <div style="margin-top:8px;display:flex;gap:12px">
+                            <a href="/freguesia/${encodeURIComponent(item.freguesia)}">Ver perfil</a>
+                            <a href="/pessoas?freguesia=${encodeURIComponent(item.freguesia)}">Registos</a>
                         </div>
                     </div>`;
                 L.circleMarker(item.coords, {
@@ -143,7 +144,7 @@
             const max = Math.max(...top12.map(d => d.count || 0), 1);
             topEl.innerHTML = top12.map(d => {
                 const pct = Math.max(2, Math.round(((d.count || 0) / max) * 100));
-                return `<a class="bar-row" href="/pessoas?freguesia=${encodeURIComponent(d.freguesia)}">
+                return `<a class="bar-row" href="/freguesia/${encodeURIComponent(d.freguesia)}">
                     <span class="bar-name" title="${esc(d.freguesia)}">${esc(d.freguesia)}</span>
                     <span class="bar-track"><span class="bar-fill" style="display:block;width:${pct}%"></span></span>
                     <span class="bar-val">${fmt(d.count || 0)}</span>
@@ -154,7 +155,7 @@
             const unList = document.getElementById('unmapped-list');
             if (unmapped.length) {
                 unPanel.style.display = 'block';
-                unList.innerHTML = unmapped.map(d => `<a class="unmapped-link" href="/pessoas?freguesia=${encodeURIComponent(d.freguesia)}">${esc(d.freguesia)} (${fmt(d.count || 0)})</a>`).join('');
+                unList.innerHTML = unmapped.map(d => `<a class="unmapped-link" href="/freguesia/${encodeURIComponent(d.freguesia)}">${esc(d.freguesia)} (${fmt(d.count || 0)})</a>`).join('');
             } else {
                 unPanel.style.display = 'none';
             }

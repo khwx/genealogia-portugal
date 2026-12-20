@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Genealogia Portugal">
+  <rect width="64" height="64" rx="14" fill="#0f1117"/>
+  <rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#8179ff" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M32 14v18M32 32l-14 14M32 32l14 14" stroke="#8179ff" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <circle cx="32" cy="14" r="5" fill="#e2b857"/>
+  <circle cx="18" cy="46" r="5" fill="#eef0f8"/>
+  <circle cx="46" cy="46" r="5" fill="#eef0f8"/>
+  <circle cx="32" cy="32" r="4" fill="#8179ff"/>
+</svg>
