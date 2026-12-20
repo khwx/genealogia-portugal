@@ -175,15 +175,68 @@
 
         function renderPager() {
             const pager = document.getElementById('m-pager');
-            const totalPages = Math.max(1, Math.ceil(totalResults / PER_PAGE));
-            if (totalPages <= 1) { pager.innerHTML = ''; return; }
+            const hasMore = lastRows.length >= PER_PAGE;
+            if (currentPage <= 1 && !hasMore) { pager.innerHTML = ''; return; }
             pager.innerHTML = `
                 <button type="button" class="btn btn-secondary btn-sm" id="pg-prev" ${currentPage <= 1 ? 'disabled' : ''}>Anterior</button>
-                <span class="page-info">Página ${currentPage} de ${fmt(totalPages)}</span>
-                <button type="button" class="btn btn-secondary btn-sm" id="pg-next" ${currentPage >= totalPages ? 'disabled' : ''}>Seguinte</button>
+                <span class="page-info">Página ${currentPage}</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="pg-next" ${!hasMore ? 'disabled' : ''}>Seguinte</button>
             `;
             document.getElementById('pg-prev').addEventListener('click', () => loadPage(currentPage - 1));
             document.getElementById('pg-next').addEventListener('click', () => loadPage(currentPage + 1));
+        }
+
+        function updateShownCount(q, conc, freg, rowCount) {
+            const el = document.getElementById('m-shown');
+            if (q) {
+                el.textContent = rowCount >= PER_PAGE ? `${fmt(rowCount)}+` : fmt(rowCount);
+                return;
+            }
+            if (freg) {
+                const match = allFregs.find(f => f.freguesia === freg && (!conc || f.concelho === conc));
+                if (match) { el.textContent = fmt(match.marr); return; }
+            }
+            if (conc) {
+                const sum = allFregs.filter(f => f.concelho === conc).reduce((acc, f) => acc + f.marr, 0);
+                if (sum > 0) { el.textContent = fmt(sum); return; }
+            }
+            const total = allFregs.reduce((acc, f) => acc + f.marr, 0);
+            el.textContent = total > 0 ? fmt(total) : fmt(rowCount);
+        }
+
+        async function fetchCasamentosDirect(q, conc, freg, offset) {
+            let url = `${GP.SUPABASE_URL}/rest/v1/pessoas?select=*&tipo_registo=eq.MARR&order=id.desc&limit=${PER_PAGE}&offset=${offset}`;
+            if (conc) url += `&concelho=eq.${encodeURIComponent(conc)}`;
+            if (freg) url += `&freguesia=eq.${encodeURIComponent(freg)}`;
+            if (q) {
+                const orExpr = `nome.ilike.*${q}*,sobrenome.ilike.*${q}*,conjuge.ilike.*${q}*,pai.ilike.*${q}*,mae.ilike.*${q}*`;
+                url += `&or=(${encodeURIComponent(orExpr)})`;
+            }
+            const res = await fetch(url, { headers: GP.sbHeaders() });
+            if (!res.ok) {
+                let detail = `HTTP ${res.status}`;
+                try {
+                    const txt = await res.text();
+                    if (txt) detail += ` — ${txt.slice(0, 120)}`;
+                } catch (e) {}
+                throw new Error(detail);
+            }
+            const data = await res.json();
+            return Array.isArray(data) ? data : [];
+        }
+
+        async function fetchCasamentosProxy(q, conc, freg, offset) {
+            const params = new URLSearchParams();
+            params.set('tipo', 'MARR');
+            params.set('limit', String(PER_PAGE));
+            params.set('offset', String(offset));
+            if (q) params.set('q', q);
+            if (conc) params.set('concelho', conc);
+            if (freg) params.set('freguesia', freg);
+            const res = await fetch(`/api/pessoas?${params.toString()}`);
+            if (!res.ok) throw new Error(`API HTTP ${res.status}`);
+            const data = await res.json();
+            return Array.isArray(data) ? data : [];
         }
 
         async function loadPage(page) {
@@ -193,34 +246,22 @@
             const freg = document.getElementById('m-freg').value;
             const offset = (currentPage - 1) * PER_PAGE;
 
-            const params = new URLSearchParams();
-            params.set('select', 'id,nome,sobrenome,conjuge,data_casamento,data_obito,freguesia,concelho,pai,mae,godfather,godmother,imagem_url');
-            params.set('tipo_registo', 'eq.MARR');
-            params.set('order', 'data_casamento.desc.nullslast,id.desc');
-            params.set('limit', String(PER_PAGE));
-            params.set('offset', String(offset));
-            if (conc) params.set('concelho', `eq.${conc}`);
-            if (freg) params.set('freguesia', `eq.${freg}`);
-            if (q) {
-                params.set('or', `(nome.ilike.*${q}*,sobrenome.ilike.*${q}*,conjuge.ilike.*${q}*,pai.ilike.*${q}*,mae.ilike.*${q}*)`);
-            }
-
             GP.setProgress(30);
             document.getElementById('m-results').innerHTML = '<div class="state-box"><div class="spinner"></div>A pesquisar casamentos...</div>';
             try {
-                const res = await fetch(`${GP.SUPABASE_URL}/rest/v1/pessoas?${params.toString()}`, {
-                    headers: GP.sbHeaders({ Prefer: 'count=exact' })
-                });
-                if (!res.ok) throw new Error('Falha na pesquisa');
-                const cr = res.headers.get('content-range') || '';
-                const totalStr = cr.split('/')[1];
-                lastRows = await res.json();
-                totalResults = totalStr && totalStr !== '*' ? parseInt(totalStr, 10) : lastRows.length;
-                document.getElementById('m-shown').textContent = fmt(totalResults);
+                try {
+                    lastRows = await fetchCasamentosDirect(q, conc, freg, offset);
+                } catch (directErr) {
+                    lastRows = await fetchCasamentosProxy(q, conc, freg, offset);
+                }
+                updateShownCount(q, conc, freg, lastRows.length);
                 renderRows(lastRows);
                 renderPager();
             } catch (e) {
-                document.getElementById('m-results').innerHTML = '<div class="state-box"><h3>Erro ao carregar casamentos</h3><p>Não foi possível obter resultados da base de dados.</p></div>';
+                const reason = e && e.message ? esc(e.message) : 'Falha de ligação';
+                document.getElementById('m-results').innerHTML = `<div class="state-box"><h3>Erro ao carregar casamentos</h3><p>Não foi possível obter resultados da base de dados (${reason}).</p><p style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" id="m-retry">Tentar novamente</button></p></div>`;
+                const retry = document.getElementById('m-retry');
+                if (retry) retry.addEventListener('click', () => loadPage(currentPage));
                 GP.toast('Erro ao pesquisar casamentos.', 'error');
             } finally {
                 GP.setProgress(100);
@@ -250,7 +291,7 @@
             renderRows(lastRows);
         });
 
-        loadMeta();
+        loadMeta().then(() => updateShownCount('', '', '', lastRows.length));
         loadPage(1);
     </script>
 </body>

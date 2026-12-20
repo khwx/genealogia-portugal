@@ -188,10 +188,9 @@
             GP.setProgress(25);
             document.getElementById('ft-notice').textContent = 'A carregar registos...';
             try {
-                const COLS = 'id,nome,sobrenome,data_obito,data_nascimento,data_casamento,freguesia,concelho,tipo_registo,pai,mae,conjuge,avo_paterno,avo_paterna,avo_materno,avo_materna,legitimidade,godfather,godmother,assinatura,imagem_url,fonte';
                 const [rRes, pRes] = await Promise.all([
                     fetch('/api/resumo'),
-                    fetch(`${GP.SUPABASE_URL}/rest/v1/pessoas?select=${COLS}&order=id.desc&limit=1000`, { headers: GP.sbHeaders() })
+                    fetch(`${GP.SUPABASE_URL}/rest/v1/pessoas?select=*&order=id.desc&limit=500`, { headers: GP.sbHeaders() })
                 ]);
                 if (rRes.ok) {
                     const r = await rRes.json();

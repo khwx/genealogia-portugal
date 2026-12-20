@@ -193,7 +193,7 @@
             for (let offset = 0; offset < limit; offset += batchSize) {
                 const take = Math.min(batchSize, limit - offset);
                 const params = new URLSearchParams();
-                params.set('select', 'id,nome,sobrenome,tipo_registo,data_nascimento,data_casamento,data_obito,freguesia,concelho,pai,mae,conjuge,fonte,imagem_url');
+                params.set('select', '*');
                 params.set('order', 'id.asc');
                 params.set('limit', String(take));
                 params.set('offset', String(offset));
