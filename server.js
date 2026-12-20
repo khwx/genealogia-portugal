@@ -5,7 +5,7 @@ const nunjucks = require('nunjucks');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const namePhonetics = require('./lib/namePhonetics');
+const namePhonetics = require('./utils/namePhonetics');
 
 const ROOT = __dirname;
 

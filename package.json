@@ -6,12 +6,9 @@
   "main": "server.js",
   "scripts": {
     "dev": "node server.js",
-    "build": "node --check server.js && node --check lib/namePhonetics.js",
-    "lint": "node --check server.js && node --check lib/namePhonetics.js",
+    "build": "node --check server.js && node --check utils/namePhonetics.js",
+    "lint": "node --check server.js && node --check utils/namePhonetics.js",
     "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=20"
   },
   "dependencies": {
     "express": "^4.21.2",
