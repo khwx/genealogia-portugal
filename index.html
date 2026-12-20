@@ -3,204 +3,724 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Genealogia Portugal — Pesquisa de Registos Paroquiais (Celorico, Trancoso e Pinhel)</title>
-    <meta name="description" content="Pesquisa em 225.139 registos paroquiais (óbitos, batismos e casamentos) de Celorico da Beira, Trancoso e Pinhel, transcritos por IA a partir de livros do Arquivo Distrital.">
-    <meta property="og:title" content="Genealogia Portugal — 225.139 Registos Paroquiais">
-    <meta property="og:description" content="Descobre a tua história em 11.343 livros paroquiais digitalizados por IA — Celorico da Beira, Trancoso e Pinhel.">
+    <title>Genealogia Portugal — Arquivo de Registos Paroquiais (Celorico, Trancoso e Pinhel)</title>
+    <meta name="description" content="Arquivo digital de registos paroquiais de óbitos, batismos e casamentos de Celorico da Beira, Trancoso e Pinhel, transcritos a partir do Arquivo Distrital.">
+    <meta property="og:title" content="Genealogia Portugal — Registos Paroquiais">
+    <meta property="og:description" content="Descobre a tua história nos livros paroquiais digitalizados de Celorico da Beira, Trancoso e Pinhel.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://genealogia-portugal.vercel.app/">
-    <meta property="og:image" content="https://genealogia-portugal.vercel.app/og-image.png">
+    <meta property="og:image" content="/images/parish_archive_hero.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
     <style>
-        :root { --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a; --border: #2e3347; --text: #e8eaf6; --text2: #8b93b8; --accent: #6c63ff; --accent2: #8b83ff; --green: #22c55e; --radius: 12px; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-        .topbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-        .logo { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 8px; }
-        .logo span { color: var(--accent2); }
-        .nav-links { display: flex; gap: 16px; }
-        .nav-link { color: var(--text2); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color .2s; }
-        .nav-link:hover, .nav-link.active { color: var(--text); }
-        .menu-toggle { display: none; background: none; border: 1px solid var(--border); color: var(--text); font-size: 1.2rem; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
-        @media (max-width: 768px) {
-            .menu-toggle { display: block; }
-            .nav-links { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--bg2); flex-direction: column; padding: 12px 24px 16px; gap: 14px; border-bottom: 1px solid var(--border); z-index: 99; }
-            .nav-links.open { display: flex; }
+        :root {
+            --bg: #0f1117;
+            --bg2: #161923;
+            --bg3: #1e2230;
+            --border: #2a2f42;
+            --border-subtle: rgba(232, 234, 246, 0.08);
+            --text: #eef0f8;
+            --text2: #9aa2c2;
+            --text3: #6f7796;
+            --accent: #6c63ff;
+            --accent-hover: #8179ff;
+            --accent-soft: rgba(108, 99, 255, 0.14);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --container: 1180px;
         }
-        .hero { text-align: center; padding: 50px 20px 30px; }
-        .hero h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.5px; }
-        .hero p { color: var(--text2); font-size: 1.1rem; max-width: 650px; margin: 0 auto; line-height: 1.5; }
-        .search-container { max-width: 750px; margin: 0 auto 30px; padding: 0 20px; }
-        .search-box { display: flex; background: var(--bg2); border: 2px solid var(--border); border-radius: 100px; padding: 6px; transition: .3s; }
-        .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(108,99,255,0.15); }
-        .search-input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 1.1rem; padding: 12px 24px; outline: none; font-family: inherit; }
-        .search-btn { background: var(--accent); color: white; border: none; border-radius: 100px; padding: 0 32px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: .2s; font-family: inherit; }
-        .search-btn:hover { background: var(--accent2); }
-        .stats-bar { display: flex; justify-content: center; gap: 16px; padding: 16px 24px; background: var(--bg2); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-        .stat-chip { padding: 6px 16px; border-radius: 100px; font-size: 0.9rem; font-weight: 500; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); display: flex; gap: 6px; }
-        .stat-chip span { color: var(--text); font-weight: 600; }
-        .results-container { max-width: 1000px; margin: 0 auto 60px; padding: 0 20px; width: 100%; }
-        .result-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 16px; transition: .2s; position: relative; }
-        .result-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
-        .result-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
-        .result-name { font-size: 1.25rem; font-weight: 600; color: var(--text); }
-        .result-badge { background: rgba(108,99,255,0.15); color: var(--accent2); font-size: 0.8rem; padding: 4px 10px; border-radius: 20px; font-weight: 500; border: 1px solid rgba(108,99,255,0.3); }
-        .result-meta { display: flex; gap: 20px; color: var(--text2); font-size: 0.92rem; flex-wrap: wrap; margin-bottom: 12px; }
-        .result-meta span { display: flex; align-items: center; gap: 6px; }
-        .result-relations { background: var(--bg3); border-radius: 8px; padding: 10px 14px; font-size: 0.88px; color: var(--text2); display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; border: 1px solid var(--border); }
-        .result-relations div { display: flex; gap: 6px; }
-        .result-relations span { color: var(--text); font-weight: 500; }
-        .result-footer { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
-        .doc-link { background: var(--bg3); color: var(--text); text-decoration: none; font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); transition: .2s; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
-        .doc-link:hover { background: var(--accent); border-color: var(--accent); color: white; }
-        .loading { text-align: center; padding: 60px; color: var(--text2); font-size: 1.05rem; }
-        @media (max-width: 640px) {
-            .topbar { padding: 0 14px; height: 56px; }
-            .hero { padding: 28px 16px 20px; }
-            .hero h1 { font-size: 1.7rem; }
-            .hero p { font-size: 0.95rem; }
-            .search-container { padding: 0 14px; }
-            .search-box { padding: 4px; }
-            .search-input { font-size: 1rem; padding: 10px 14px; }
-            .search-btn { padding: 0 18px; font-size: 0.9rem; }
-            .result-card { padding: 16px; }
-            .result-name { font-size: 1.05rem; }
-            .stats-bar { padding: 10px 14px; gap: 8px; }
-            .stat-chip { font-size: 0.8rem; padding: 5px 10px; }
-            #detailModal > div { padding: 18px !important; margin: 10px; max-height: 92vh; }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            letter-spacing: 0.008em;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; }
+        button, input, select { font-family: inherit; }
+        :focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+
+        .serif { font-family: 'Source Serif 4', Georgia, serif; }
+        .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+        .tabular { font-variant-numeric: tabular-nums; }
+
+        .container { max-width: var(--container); margin: 0 auto; padding: 0 28px; width: 100%; }
+
+        /* Progress Bar */
+        #topProgress {
+            position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+            background: var(--accent-hover); z-index: 1000;
+            transition: width 0.25s ease, opacity 0.25s ease; opacity: 0;
+        }
+
+        /* Top Navigation (3-zone contract) */
+        .topbar {
+            background: rgba(15, 17, 23, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .topbar-inner {
+            max-width: var(--container); margin: 0 auto; padding: 0 28px;
+            height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 32px;
+        }
+        .brand {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 1.2rem; font-weight: 700; text-decoration: none;
+            white-space: nowrap; flex-shrink: 0; letter-spacing: -0.01em;
+        }
+        .brand span { color: var(--accent-hover); }
+        .nav-links { display: flex; align-items: center; gap: 28px; }
+        .nav-link {
+            color: var(--text2); text-decoration: none; font-size: 0.92rem; font-weight: 500;
+            white-space: nowrap; flex-shrink: 0; padding: 4px 0;
+            border-bottom: 1px solid transparent; transition: color 0.16s, border-color 0.16s;
+        }
+        .nav-link:hover, .nav-link.active { color: var(--text); border-bottom-color: var(--accent-hover); }
+        .nav-cta {
+            background: var(--accent); color: #fff; text-decoration: none;
+            font-size: 0.88rem; font-weight: 600; padding: 9px 18px; border-radius: var(--radius-sm);
+            white-space: nowrap; flex-shrink: 0; transition: background 0.16s;
+        }
+        .nav-cta:hover { background: var(--accent-hover); }
+        .menu-toggle {
+            display: none; background: transparent; border: 1px solid var(--border);
+            color: var(--text); width: 40px; height: 40px; border-radius: var(--radius-sm);
+            font-size: 1.2rem; cursor: pointer; align-items: center; justify-content: center;
+        }
+
+        /* Hero Section */
+        .hero { padding: 56px 0 40px; border-bottom: 1px solid var(--border-subtle); }
+        .hero-grid {
+            display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: stretch;
+        }
+        .hero-copy { display: flex; flex-direction: column; justify-content: center; }
+        .eyebrow {
+            font-size: 0.82rem; color: var(--text2); letter-spacing: 0.02em; margin-bottom: 16px;
+        }
+        .hero h1 {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: clamp(2.25rem, 3.8vw, 3.35rem);
+            font-weight: 700; line-height: 1.1; letter-spacing: -0.02em;
+            text-wrap: balance; margin-bottom: 20px; max-width: 15ch;
+        }
+        .hero-lead {
+            color: var(--text2); font-size: 1.05rem; line-height: 1.7;
+            max-width: 54ch; margin-bottom: 28px;
+        }
+        .hero-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            background: var(--accent); color: #fff; border: none; text-decoration: none;
+            font-size: 0.95rem; font-weight: 600; padding: 12px 24px; border-radius: var(--radius-sm);
+            cursor: pointer; white-space: nowrap; transition: background 0.16s, transform 0.16s;
+        }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn-text {
+            color: var(--text2); text-decoration: none; font-size: 0.93rem; font-weight: 500;
+            border-bottom: 1px solid var(--border); padding-bottom: 2px; white-space: nowrap;
+            transition: color 0.16s, border-color 0.16s;
+        }
+        .btn-text:hover { color: var(--text); border-bottom-color: var(--text2); }
+
+        .hero-media { display: flex; flex-direction: column; justify-content: center; }
+        .hero-figure {
+            position: relative; border-radius: var(--radius); overflow: hidden;
+            border: 1px solid var(--border); background: var(--bg2); height: 100%; min-height: 280px;
+        }
+        .hero-figure img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hero-figure:hover img { transform: scale(1.02); }
+        .hero-figure-scrim {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(15, 17, 23, 0.72) 0%, rgba(15, 17, 23, 0.08) 45%, transparent 100%);
+            pointer-events: none;
+        }
+        .hero-caption {
+            margin-top: 10px; font-family: 'Source Serif 4', Georgia, serif;
+            font-style: italic; font-size: 0.84rem; color: var(--text3);
+        }
+
+        /* 4-column KPI Strip */
+        .kpi-strip {
+            margin-top: 44px; padding-top: 28px;
+            border-top: 1px solid var(--border-subtle);
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px;
+        }
+        .kpi-item { display: flex; flex-direction: column; gap: 4px; }
+        .kpi-value {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: clamp(1.5rem, 2.2vw, 1.95rem); font-weight: 500;
+            color: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+        }
+        .kpi-label { font-size: 0.86rem; color: var(--text2); }
+
+        /* Section Generic */
+        .section { padding: 64px 0; border-bottom: 1px solid var(--border-subtle); }
+        .section-head {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            gap: 24px; margin-bottom: 36px; flex-wrap: wrap;
+        }
+        .section-title {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: clamp(1.6rem, 2.4vw, 2.15rem); font-weight: 700;
+            letter-spacing: -0.015em; line-height: 1.2; text-wrap: balance;
+        }
+        .section-sub { color: var(--text2); font-size: 0.96rem; max-width: 58ch; margin-top: 8px; }
+
+        /* 3-Column Editorial Pillars */
+        .pillars-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px;
+        }
+        .pillar {
+            padding-top: 20px; border-top: 1px solid var(--border);
+        }
+        .pillar-num {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--accent-hover);
+            margin-bottom: 10px; display: block;
+        }
+        .pillar h3 {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 1.2rem; font-weight: 600; margin-bottom: 10px; line-height: 1.3;
+        }
+        .pillar p { color: var(--text2); font-size: 0.93rem; line-height: 1.65; }
+
+        /* Archive Overview Grid */
+        .overview-grid {
+            display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: start;
+        }
+        .panel-box {
+            background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 28px;
+        }
+        .panel-title {
+            font-family: 'Source Serif 4', Georgia, serif; font-size: 1.18rem; font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .panel-desc { font-size: 0.88rem; color: var(--text2); margin-bottom: 22px; }
+
+        .type-list { display: flex; flex-direction: column; gap: 16px; }
+        .type-row {
+            display: grid; grid-template-columns: 110px 1fr 84px; gap: 14px; align-items: center;
+            background: transparent; border: none; color: inherit; width: 100%;
+            text-align: left; cursor: pointer; padding: 8px 6px; border-radius: var(--radius-sm);
+            transition: background 0.16s;
+        }
+        .type-row:hover { background: var(--bg3); }
+        .type-name { font-size: 0.92rem; font-weight: 600; color: var(--text); }
+        .bar-track { height: 6px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.5s ease; }
+        .type-count {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: var(--text2);
+            text-align: right; font-variant-numeric: tabular-nums;
+        }
+
+        .concelhos-row {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+            margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--border-subtle);
+        }
+        .concelho-btn {
+            background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm);
+            padding: 14px; text-align: left; color: inherit; cursor: pointer;
+            transition: border-color 0.16s, background 0.16s;
+        }
+        .concelho-btn:hover { border-color: var(--accent-hover); background: var(--bg3); }
+        .concelho-btn strong { display: block; font-size: 0.9rem; margin-bottom: 4px; color: var(--text); }
+        .concelho-btn span {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text2);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .surnames-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 24px;
+        }
+        .surname-link {
+            display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+            padding: 11px 0; border-bottom: 1px solid var(--border-subtle);
+            text-decoration: none; font-size: 0.92rem; transition: color 0.16s;
+        }
+        .surname-link:hover { color: var(--accent-hover); }
+        .surname-link span:last-child {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text3);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Search Section */
+        .search-section { padding: 64px 0 72px; }
+        .search-panel {
+            background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 24px; margin-bottom: 24px;
+        }
+        .search-row { display: flex; gap: 12px; align-items: stretch; }
+        .search-input {
+            flex: 1; background: var(--bg); border: 1px solid var(--border);
+            color: var(--text); border-radius: var(--radius-sm); padding: 13px 16px;
+            font-size: 0.98rem; min-width: 0; transition: border-color 0.16s;
+        }
+        .search-input::placeholder { color: var(--text3); }
+        .search-input:focus { outline: none; border-color: var(--accent-hover); }
+
+        .btn-secondary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            background: var(--bg3); color: var(--text); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); padding: 0 18px; min-height: 44px;
+            font-size: 0.88rem; font-weight: 500; cursor: pointer; white-space: nowrap;
+            transition: border-color 0.16s, background 0.16s;
+        }
+        .btn-secondary:hover { border-color: var(--text3); background: #262b3d; }
+
+        .filters-drawer {
+            display: none; margin-top: 20px; padding-top: 20px;
+            border-top: 1px solid var(--border-subtle);
+            grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+        }
+        .filters-drawer.open { display: grid; }
+        .filter-group { display: flex; flex-direction: column; gap: 6px; }
+        .filter-label { font-size: 0.8rem; color: var(--text2); font-weight: 500; }
+        .filter-select, .year-input {
+            background: var(--bg); border: 1px solid var(--border); color: var(--text);
+            border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.88rem; width: 100%;
+        }
+        .filter-select:focus, .year-input:focus { outline: none; border-color: var(--accent-hover); }
+        .year-pair { display: flex; align-items: center; gap: 8px; }
+        .year-pair span { color: var(--text3); font-size: 0.85rem; }
+
+        /* Quick segmented tipo bar */
+        .quick-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
+        }
+        .segmented {
+            display: inline-flex; background: var(--bg2); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); padding: 3px; gap: 2px;
+        }
+        .seg-btn {
+            background: transparent; border: none; color: var(--text2);
+            font-size: 0.84rem; font-weight: 500; padding: 7px 14px; border-radius: 5px;
+            cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s;
+        }
+        .seg-btn:hover { color: var(--text); }
+        .seg-btn.active { background: var(--bg3); color: var(--text); }
+
+        .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .results-meta { font-size: 0.88rem; color: var(--text2); margin-bottom: 12px; }
+
+        /* Compact Table View */
+        .table-wrap {
+            background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+            overflow-x: auto;
+        }
+        table.records-table { width: 100%; border-collapse: collapse; min-width: 720px; }
+        .records-table thead th {
+            text-align: left; font-size: 0.78rem; font-weight: 600; color: var(--text3);
+            padding: 13px 16px; border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        .records-table tbody tr {
+            border-bottom: 1px solid var(--border-subtle); cursor: pointer;
+            transition: background 0.14s;
+        }
+        .records-table tbody tr:last-child { border-bottom: none; }
+        .records-table tbody tr:hover { background: var(--bg3); }
+        .records-table td {
+            padding: 13px 16px; font-size: 0.9rem; vertical-align: top; color: var(--text2);
+        }
+        .rec-name {
+            font-family: 'Source Serif 4', Georgia, serif; font-weight: 600;
+            font-size: 0.98rem; color: var(--text); display: block; line-height: 1.3;
+        }
+        .rec-sub { font-size: 0.8rem; color: var(--text3); margin-top: 2px; display: block; }
+        .rec-link {
+            color: var(--accent-hover); text-decoration: none; font-size: 0.82rem; font-weight: 500;
+            white-space: nowrap;
+        }
+        .rec-link:hover { text-decoration: underline; }
+
+        /* Cards View */
+        .cards-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+        }
+        .result-card {
+            background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 20px; cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+            transition: border-color 0.16s, background 0.16s;
+        }
+        .result-card:hover { border-color: var(--accent-hover); background: var(--bg3); }
+        .card-kicker { font-size: 0.78rem; color: var(--text3); }
+        .card-title {
+            font-family: 'Source Serif 4', Georgia, serif; font-size: 1.15rem; font-weight: 600;
+            color: var(--text); line-height: 1.3;
+        }
+        .card-meta { font-size: 0.86rem; color: var(--text2); line-height: 1.5; }
+        .card-footer {
+            margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle);
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            font-size: 0.82rem; color: var(--accent-hover);
+        }
+
+        .state-box {
+            background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 40px 24px; text-align: center; color: var(--text2); font-size: 0.95rem;
+        }
+        .load-more-wrap { text-align: center; margin-top: 24px; display: none; }
+
+        .skeleton-row {
+            height: 16px; border-radius: 4px;
+            background: linear-gradient(90deg, var(--bg3) 25%, #24293a 50%, var(--bg3) 75%);
+            background-size: 200% 100%; animation: shimmer 1.2s infinite;
+        }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        /* Modal */
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(7, 8, 12, 0.78);
+            z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+            max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto;
+            padding: 32px; position: relative;
+        }
+        .modal-close {
+            position: absolute; top: 20px; right: 20px; width: 38px; height: 38px;
+            border-radius: var(--radius-sm); background: var(--bg3); border: 1px solid var(--border);
+            color: var(--text); font-size: 1rem; cursor: pointer;
+        }
+        .modal-close:hover { border-color: var(--text3); }
+        .modal-dl {
+            display: grid; grid-template-columns: 160px 1fr; gap: 10px 18px;
+            border-top: 1px solid var(--border-subtle); padding-top: 18px; margin-top: 18px;
+            font-size: 0.9rem;
+        }
+        .modal-dl dt { color: var(--text3); }
+        .modal-dl dd { color: var(--text); }
+        .transcript-box {
+            background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+            padding: 16px; margin-top: 10px; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem; line-height: 1.6; color: var(--text2);
+            max-height: 220px; overflow-y: auto; white-space: pre-wrap;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed; bottom: 24px; right: 24px; z-index: 1100;
+            background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+            padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.88rem;
+            opacity: 0; transform: translateY(8px); pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
+
+        /* Footer */
+        footer {
+            margin-top: auto; border-top: 1px solid var(--border-subtle);
+            padding: 36px 0; color: var(--text3); font-size: 0.86rem;
+        }
+        .footer-inner {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 20px; flex-wrap: wrap;
+        }
+        .footer-links { display: flex; gap: 22px; flex-wrap: wrap; }
+        .footer-links a { color: var(--text2); text-decoration: none; }
+        .footer-links a:hover { color: var(--text); }
+
+        @media (max-width: 960px) {
+            .hero-grid, .overview-grid { grid-template-columns: 1fr; gap: 32px; }
+            .pillars-grid { grid-template-columns: 1fr; gap: 24px; }
+            .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+            .filters-drawer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cards-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 760px) {
+            .container, .topbar-inner { padding: 0 18px; }
+            .nav-links {
+                display: none; position: absolute; top: 64px; left: 0; right: 0;
+                background: var(--bg2); border-bottom: 1px solid var(--border);
+                flex-direction: column; align-items: stretch; padding: 16px 18px; gap: 14px;
+            }
+            .nav-links.open { display: flex; }
+            .nav-cta { display: none; }
+            .menu-toggle { display: inline-flex; }
+            .hero { padding: 36px 0 32px; }
+            .section, .search-section { padding: 44px 0; }
+            .search-row { flex-direction: column; }
+            .filters-drawer { grid-template-columns: 1fr; }
+            .concelhos-row { grid-template-columns: 1fr; }
+            .surnames-grid { grid-template-columns: 1fr; }
+            .modal-card { padding: 22px; }
+            .modal-dl { grid-template-columns: 1fr; gap: 4px; }
+            .modal-dl dd { margin-bottom: 8px; }
         }
     </style>
 </head>
 <body>
-    <div id="topProgress" style="position:fixed; top:0; left:0; height:3px; width:0%; background: linear-gradient(90deg, #6c63ff, #8b83ff); z-index:9999; transition: width 0.3s ease, opacity 0.3s; opacity:1;"></div>
-    <div class="topbar">
-        <a href="/" class="logo">Genealogia <span>Portugal</span></a>
-        <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
-        <div class="nav-links">
-            <a href="/" class="nav-link active">Pesquisa</a>
-            <a href="/batismos" class="nav-link">Batismos 👶</a>
-            <a href="/casamentos" class="nav-link">Casamentos 💍</a>
-            <a href="/family-tree" class="nav-link">Árvore 🌲</a>
-            <a href="/mapa" class="nav-link">Mapa</a>
-            <a href="/cobertura.html" class="nav-link">Cobertura</a>
-            <a href="/validar" class="nav-link">Revisão</a>
-        </div>
-    </div>
+    <div id="topProgress"></div>
 
-    <div class="stats-bar">
-        <div class="stat-chip">Total Registos: <span id="totalCount">—</span></div>
-        <div class="stat-chip">Com Data: <span id="dateCount">—</span></div>
-        <div class="stat-chip">Concelhos: <span>Celorico · Trancoso · Pinhel</span></div>
-    </div>
-
-    <div class="hero">
-        <h1>Descobre a tua história</h1>
-        <p>Pesquisa inteligente em milhares de registos paroquiais e de óbitos digitalizados de Portugal.</p>
-    </div>
-
-    <div class="search-container">
-        <div class="search-box">
-            <input type="text" id="searchInput" class="search-input" placeholder="Pesquisar por nome (ex: Maria Silva), freguesia ou data..." list="sugestoes" autocomplete="off">
-            <datalist id="sugestoes">
-                <option value="Mesquitela"><option value="Celorico (Santa Maria)"><option value="Vale de Azares"><option value="Linhares"><option value="Forno Telheiro"><option value="Lajeosa do Mondego"><option value="Ratoeira"><option value="Prados"><option value="Silva"><option value="Santos"><option value="Ferreira"><option value="Almeida"><option value="Maria"><option value="Antonio">
-            </datalist>
-            <button id="searchBtn" class="search-btn">Pesquisar</button>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="/" class="brand">Genealogia <span>Portugal</span></a>
+            <nav class="nav-links" aria-label="Navegação principal">
+                <a href="#pesquisa" class="nav-link active">Pesquisa</a>
+                <a href="/batismos" class="nav-link">Batismos</a>
+                <a href="/casamentos" class="nav-link">Casamentos</a>
+                <a href="/mapa" class="nav-link">Mapa</a>
+                <a href="/cobertura.html" class="nav-link">Cobertura</a>
+            </nav>
+            <a href="#pesquisa" class="nav-cta">Pesquisar registos</a>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
         </div>
-        <div style="display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap;" id="parishFilters">
-            <span style="color: var(--text2); font-size: 0.85rem; align-self: center;">Freguesias:</span>
-            <button class="parish-tag active" data-freg="" onclick="filterByParish('')">Todas</button>
-            <span id="parishFiltersLoader" style="color:var(--text2);font-size:0.8rem;align-self:center">a carregar 25 freguesias...</span>
-        </div>
-        <div style="display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap;">
-            <span style="color: var(--text2); font-size: 0.85rem; align-self: center;">Tipo:</span>
-            <button class="parish-tag active" onclick="filterByType('')">Todos</button>
-            <button class="parish-tag" onclick="filterByType('DEAT')">Óbitos ✝️</button>
-            <button class="parish-tag" onclick="filterByType('MARR')">Casamentos 💍</button>
-            <button class="parish-tag" onclick="filterByType('BIRT')">Nascimentos 👶</button>
-        </div>
-        <div style="display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap;">
-            <span style="color: var(--text2); font-size: 0.85rem; align-self: center;">Concelho:</span>
-            <button class="parish-tag active" onclick="filterByConcelho('')">Todos</button>
-            <button class="parish-tag" onclick="filterByConcelho('Celorico da Beira')">Celorico da Beira</button>
-            <button class="parish-tag" onclick="filterByConcelho('Trancoso')">Trancoso</button>
-            <button class="parish-tag" onclick="filterByConcelho('Pinhel')">Pinhel</button>
-        </div>
-        <div style="display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap;">
-            <span style="color: var(--text2); font-size: 0.85rem; align-self: center;">Ano:</span>
-            <input type="number" id="fromYear" class="year-input" placeholder="De (ex: 1700)" min="1600" max="2000">
-            <span style="color: var(--text2); align-self: center;">→</span>
-            <input type="number" id="toYear" class="year-input" placeholder="Até (ex: 1900)" min="1600" max="2000">
-            <button class="parish-tag" onclick="resetYear()">Todos os anos</button>
-        </div>
-    </div>
+    </header>
 
-    <div style="max-width: 1000px; margin: 0 auto 10px; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <span id="resultsCount" style="color: var(--text2); font-size: 0.9rem;">A carregar...</span>
-        <div style="display: flex; gap: 8px;">
-            <button onclick="shareView()" class="parish-tag" style="background: var(--bg2); color: var(--text);">🔗 Partilhar</button>
-            <button onclick="exportCSV()" class="parish-tag" style="background: var(--bg2); color: var(--text);">📥 CSV</button>
-            <button onclick="exportGEDCOM()" class="parish-tag" style="background: var(--bg2); color: var(--text);">🌲 GEDCOM</button>
+    <main>
+        <!-- 1. Apresentação do Projeto -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-grid">
+                    <div class="hero-copy">
+                        <p class="eyebrow">Distrito da Guarda · Arquivo Distrital / Digitarq</p>
+                        <h1>A memória paroquial da Beira Alta ao alcance de todos</h1>
+                        <p class="hero-lead">
+                            O Genealogia Portugal é um arquivo digital independente dedicado à transcrição e pesquisa de livros históricos de batismos, casamentos e óbitos de Celorico da Beira, Trancoso e Pinhel — preservando ligações familiares dos séculos XVII ao XX.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="#pesquisa" class="btn-primary" id="heroSearchCta">Explorar a pesquisa</a>
+                            <a href="/cobertura.html" class="btn-text">Ver cobertura por freguesia</a>
+                        </div>
+                    </div>
+
+                    <div class="hero-media">
+                        <div class="hero-figure">
+                            <img src="/images/parish_archive_hero.jpg" alt="Livro paroquial manuscrito do século XVIII aberto sobre mesa de arquivo com lupa de latão" referrerpolicy="no-referrer">
+                            <div class="hero-figure-scrim"></div>
+                        </div>
+                        <p class="hero-caption">Fig. 1 — Representação editorial de um livro paroquial manuscrito com assentos de batismo, casamento e óbito.</p>
+                    </div>
+                </div>
+
+                <div class="kpi-strip" aria-label="Resumo quantitativo do arquivo">
+                    <div class="kpi-item">
+                        <span class="kpi-value" id="kpiTotal">—</span>
+                        <span class="kpi-label">Registos paroquiais indexados</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span class="kpi-value" id="kpiParishes">—</span>
+                        <span class="kpi-label">Freguesias com registos</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span class="kpi-value">3</span>
+                        <span class="kpi-label">Concelhos (Celorico · Trancoso · Pinhel)</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span class="kpi-value" id="kpiPeriod">Séc. XVII–XX</span>
+                        <span class="kpi-label">Janela cronológica principal</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Como funciona o projeto + Resumo estruturado dos dados -->
+        <section class="section">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">Como o arquivo está organizado</h2>
+                        <p class="section-sub">Antes de pesquisar, conhece como os registos originais são tratados e distribuídos por concelho, tipo de assento e apelidos mais frequentes.</p>
+                    </div>
+                    <a href="/about" class="btn-text">Ler sobre o projeto</a>
+                </div>
+
+                <div class="pillars-grid" style="margin-bottom: 48px;">
+                    <div class="pillar">
+                        <span class="pillar-num">01.</span>
+                        <h3>Transcrição ligada à fonte</h3>
+                        <p>Os assentos são extraídos dos microfilmes paroquiais e mantêm, sempre que disponível, ligação direta ao documento original no Digitarq para confirmação paleográfica.</p>
+                    </div>
+                    <div class="pillar">
+                        <span class="pillar-num">02.</span>
+                        <h3>Pesquisa tolerante a grafias antigas</h3>
+                        <p>Os livros históricos usam variantes como <em>Joam</em>, <em>Manoel</em> ou <em>Theresa</em>. O motor de pesquisa expande automaticamente estas formas ao consultar nomes e apelidos.</p>
+                    </div>
+                    <div class="pillar">
+                        <span class="pillar-num">03.</span>
+                        <h3>Exploração cruzada e exportação</h3>
+                        <p>Consulta a lista em tabela compacta, alterna entre batismos, casamentos e óbitos, explora a <a href="/family-tree" style="color:var(--accent-hover);text-decoration:none;">árvore genealógica</a> e exporta resultados em CSV ou GEDCOM.</p>
+                    </div>
+                </div>
+
+                <div class="overview-grid">
+                    <div class="panel-box">
+                        <h3 class="panel-title">Distribuição por tipo de registo</h3>
+                        <p class="panel-desc">Clica numa categoria ou concelho para abrir a pesquisa já filtrada.</p>
+                        <div class="type-list" id="typeBreakdown">
+                            <div class="skeleton-row" style="height:28px;"></div>
+                            <div class="skeleton-row" style="height:28px;"></div>
+                            <div class="skeleton-row" style="height:28px;"></div>
+                        </div>
+                        <div class="concelhos-row" id="concelhoBreakdown"></div>
+                    </div>
+
+                    <div class="panel-box">
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px;">
+                            <h3 class="panel-title" style="margin-bottom:0;">Apelidos mais frequentes</h3>
+                            <a href="/apelidos" class="rec-link">Ver todos →</a>
+                        </div>
+                        <p class="panel-desc">Acesso rápido à distribuição geográfica e histórica por apelido.</p>
+                        <div class="surnames-grid" id="topSurnames">
+                            <div class="skeleton-row"></div>
+                            <div class="skeleton-row"></div>
+                            <div class="skeleton-row"></div>
+                            <div class="skeleton-row"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Pesquisa Estruturada & Tabela Compacta -->
+        <section class="search-section" id="pesquisa">
+            <div class="container">
+                <div class="section-head" style="margin-bottom: 24px;">
+                    <div>
+                        <h2 class="section-title">Pesquisar registos paroquiais</h2>
+                        <p class="section-sub">Procura por nome próprio, apelido ou freguesia. Clica numa linha para ler a transcrição completa e a referência do livro.</p>
+                    </div>
+                </div>
+
+                <div class="search-panel">
+                    <div class="search-row">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Ex.: Maria Silva, João Ferreira, Mesquitela..." list="sugestoes" autocomplete="off">
+                        <datalist id="sugestoes">
+                            <option value="Mesquitela"><option value="Celorico (Santa Maria)"><option value="Vale de Azares"><option value="Linhares"><option value="Forno Telheiro"><option value="Lajeosa do Mondego"><option value="Silva"><option value="Santos"><option value="Ferreira"><option value="Rodrigues"><option value="Maria"><option value="Antonio">
+                        </datalist>
+                        <button type="button" id="searchBtn" class="btn-primary">Pesquisar</button>
+                        <button type="button" id="toggleFiltersBtn" class="btn-secondary" aria-expanded="false" aria-controls="filtersDrawer">Filtros</button>
+                    </div>
+
+                    <div class="filters-drawer" id="filtersDrawer">
+                        <div class="filter-group">
+                            <label class="filter-label" for="concelhoSelect">Concelho</label>
+                            <select id="concelhoSelect" class="filter-select">
+                                <option value="">Todos os concelhos</option>
+                                <option value="Celorico da Beira">Celorico da Beira</option>
+                                <option value="Trancoso">Trancoso</option>
+                                <option value="Pinhel">Pinhel</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label" for="parishSelect">Freguesia</label>
+                            <select id="parishSelect" class="filter-select">
+                                <option value="">Todas as freguesias</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label" for="fromYear">Intervalo de anos</label>
+                            <div class="year-pair">
+                                <input type="number" id="fromYear" class="year-input" placeholder="De" min="1500" max="2026" aria-label="Ano inicial">
+                                <span>–</span>
+                                <input type="number" id="toYear" class="year-input" placeholder="Até" min="1500" max="2026" aria-label="Ano final">
+                            </div>
+                        </div>
+                        <div class="filter-group" style="justify-content:flex-end;">
+                            <button type="button" id="resetFiltersBtn" class="btn-secondary" style="width:100%;">Limpar filtros</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-bar">
+                    <div class="segmented" role="group" aria-label="Filtrar por tipo de registo">
+                        <button type="button" class="seg-btn active" data-tipo="">Todos</button>
+                        <button type="button" class="seg-btn" data-tipo="BIRT">Batismos</button>
+                        <button type="button" class="seg-btn" data-tipo="MARR">Casamentos</button>
+                        <button type="button" class="seg-btn" data-tipo="DEAT">Óbitos</button>
+                    </div>
+
+                    <div class="toolbar-right">
+                        <div class="segmented" role="group" aria-label="Modo de visualização">
+                            <button type="button" class="seg-btn active" data-view="table">Tabela</button>
+                            <button type="button" class="seg-btn" data-view="cards">Cartões</button>
+                        </div>
+                        <button type="button" class="btn-secondary" id="shareBtn" style="min-height:38px;padding:0 14px;">Partilhar</button>
+                        <button type="button" class="btn-secondary" id="csvBtn" style="min-height:38px;padding:0 14px;">CSV</button>
+                        <button type="button" class="btn-secondary" id="gedcomBtn" style="min-height:38px;padding:0 14px;">GEDCOM</button>
+                    </div>
+                </div>
+
+                <div class="results-meta" id="resultsCount">A preparar amostra do arquivo...</div>
+                <div id="resultsContainer"></div>
+
+                <div class="load-more-wrap" id="loadMoreContainer">
+                    <button type="button" id="loadMoreBtn" class="btn-secondary">Carregar mais registos</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-inner">
+            <span>Genealogia Portugal · Celorico da Beira, Trancoso e Pinhel</span>
+            <div class="footer-links">
+                <a href="/family-tree">Árvore</a>
+                <a href="/apelidos">Apelidos</a>
+                <a href="/timeline">Linha do tempo</a>
+                <a href="/mapa">Mapa</a>
+                <a href="/cobertura.html">Cobertura</a>
+                <a href="/validar">Revisão</a>
+                <a href="/about">Sobre</a>
+            </div>
         </div>
-    </div>
-
-    <div class="results-container" id="resultsContainer">
-        <div class="loading">A carregar registos recentes...</div>
-    </div>
-
-    <div id="loadMoreContainer" style="text-align:center; padding: 20px; display: none;">
-        <button id="loadMoreBtn" class="parish-tag" style="padding: 10px 24px; font-size: 0.9rem;">Carregar mais registos</button>
-        <div id="loadingMore" class="loading" style="display:none;">A carregar mais...</div>
-    </div>
-
-    <div style="max-width: 1000px; margin: 30px auto 20px; padding: 0 20px; text-align: center;">
-        <a href="/cobertura.html" style="display: inline-flex; align-items: center; gap: 8px; background: var(--bg2); border: 1px solid var(--border); color: var(--text2); padding: 10px 18px; border-radius: 100px; text-decoration: none; font-size: 0.88rem;">📚 Ver cobertura completa por freguesia →</a>
-    </div>
+    </footer>
 
     <!-- Modal de Detalhe -->
-    <div id="detailModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
-        <div style="background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 28px; position: relative;">
-            <button onclick="closeModal()" style="position: absolute; top: 20px; right: 20px; background: var(--bg3); border: 1px solid var(--border); color: var(--text); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;">✕</button>
+    <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <button type="button" class="modal-close" id="closeModalBtn" aria-label="Fechar">✕</button>
             <div id="modalContent"></div>
         </div>
     </div>
 
-    <style>
-        .parish-tag { background: var(--bg2); border: 1px solid var(--border); color: var(--text2); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; transition: .2s; }
-        .parish-tag:hover, .parish-tag.active { background: var(--accent); color: white; border-color: var(--accent); }
-        .year-input { background: var(--bg2); border: 1px solid var(--border); color: var(--text); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; width: 110px; }
-        .year-input:focus { outline: none; border-color: var(--accent); }
-        .skeleton { background: linear-gradient(90deg, var(--bg3) 25%, var(--bg2) 50%, var(--bg3) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 8px; }
-        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    </style>
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
         const SUPABASE_URL = 'https://qljopxbxgflozrcdblrl.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_-oWYfk9uhb5DIByIe7xUhw_jb_touP1';
-        
         const headers = {
             'apikey': SUPABASE_KEY,
             'Authorization': `Bearer ${SUPABASE_KEY}`,
             'Content-Type': 'application/json'
         };
 
+        const PAGE_SIZE = 15;
         let currentParish = '';
         let currentFromYear = '';
         let currentToYear = '';
         let currentQuery = '';
         let currentTipo = '';
         let currentConcelho = '';
+        let currentView = 'table';
         let tipoFallback = false;
         let currentOffset = 0;
-        const PAGE_SIZE = 100;
         let isLoadingMore = false;
         let hasMore = false;
         let totalLoaded = 0;
+        let isSampleView = true;
         let arquivoRefs = null;
+        let currentLoadedRecords = [];
 
-        // Mapeamento de variantes históricas frequentes (grafias arcaicas em registos paroquiais)
+        const TIPO_LABELS = { DEAT: 'Óbito', MARR: 'Casamento', BIRT: 'Batismo' };
+
         const HISTORICAL_NAME_VARIANTS = {
             'joao': ['João', 'Joao', 'Joam', 'Joan'],
             'joam': ['João', 'Joao', 'Joam', 'Joan'],
@@ -233,6 +753,41 @@
             'fernandes': ['Fernandes', 'Fernandez']
         };
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeUrl(url) {
+            if (!url) return '';
+            try {
+                const parsed = new URL(url, location.origin);
+                return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+            } catch {
+                return '';
+            }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function setProgress(p) {
+            const el = document.getElementById('topProgress');
+            if (!el) return;
+            el.style.width = p + '%';
+            el.style.opacity = p >= 100 ? '0' : '1';
+            if (p >= 100) setTimeout(() => { el.style.width = '0%'; }, 320);
+        }
+
         function normalizeStr(str) {
             return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
         }
@@ -241,43 +796,146 @@
             if (!query) return [];
             const words = query.trim().split(/\s+/);
             if (words.length === 1) {
-                const norm = normalizeStr(words[0]);
-                if (HISTORICAL_NAME_VARIANTS[norm]) {
-                    return HISTORICAL_NAME_VARIANTS[norm];
-                }
-                return [words[0]];
+                return HISTORICAL_NAME_VARIANTS[normalizeStr(words[0])] || [words[0]];
             }
-            const wordVariants = words.map(w => {
-                const norm = normalizeStr(w);
-                return HISTORICAL_NAME_VARIANTS[norm] || [w];
-            });
+            const wordVariants = words.map(w => HISTORICAL_NAME_VARIANTS[normalizeStr(w)] || [w]);
             const combinations = [];
             const firstList = wordVariants[0];
             const secondList = wordVariants.length > 1 ? wordVariants[1] : [''];
-            for (let f of firstList) {
-                for (let s of secondList) {
-                    const full = s ? `${f} ${s}` : f;
-                    combinations.push(full);
-                    if (combinations.length >= 6) break;
+            for (const f of firstList) {
+                for (const s of secondList) {
+                    combinations.push(s ? `${f} ${s}` : f);
+                    if (combinations.length >= 6) return combinations;
                 }
-                if (combinations.length >= 6) break;
             }
             return combinations;
         }
 
-        // Carrega o mapeamento estatico file_id -> referencia de livro paroquial
-        // (arquivo_refs.json, gerado a partir de celorico_completo.json). Sem
-        // segredos, sem escrita remota. Degradacao segura se falhar.
+        function formatDatePt(value) {
+            if (!value) return '—';
+            const d = new Date(value);
+            return Number.isNaN(d.getTime()) ? String(value).slice(0, 10) : d.toLocaleDateString('pt-PT');
+        }
+
+        function sanitizeFilterTerm(str) {
+            return String(str || '').replace(/[(),.*:%]/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
         async function loadArquivoRefs() {
             try {
-                const r = await fetch('arquivo_refs.json');
+                const r = await fetch('/arquivo_refs.json');
                 if (r.ok) arquivoRefs = (await r.json()).refs || null;
-            } catch (e) {
+            } catch {
                 arquivoRefs = null;
             }
         }
 
-        function setProgress(p) { const el=document.getElementById('topProgress'); if(!el) return; el.style.width=p+'%'; el.style.opacity=p>=100?'0':'1'; if(p>=100) setTimeout(()=>el.style.width='0%', 400); }
+        function getArquivoRef(person) {
+            if (!arquivoRefs || !person) return null;
+            const fid = person.file_id || (person.imagem_url || '').match(/fileId=([^&]+)/)?.[1];
+            return fid ? (arquivoRefs[fid] || null) : null;
+        }
+
+        // Load real archive summary from local pre-computed endpoints (/api/mapa, /api/apelidos)
+        async function loadArchiveOverview() {
+            try {
+                const [mapResp, apResp] = await Promise.all([
+                    fetch('/api/mapa'),
+                    fetch('/api/apelidos')
+                ]);
+
+                if (mapResp.ok) {
+                    const mapData = await mapResp.json();
+                    let total = 0;
+                    const byType = { BIRT: 0, DEAT: 0, MARR: 0 };
+                    const byConcelho = {};
+                    const activeParishes = [];
+
+                    for (const item of mapData) {
+                        const c = item.count || 0;
+                        if (c > 0) {
+                            total += c;
+                            activeParishes.push(item);
+                            const conc = item.concelho || 'Outro';
+                            byConcelho[conc] = (byConcelho[conc] || 0) + c;
+                            if (item.counts_tipo) {
+                                byType.BIRT += item.counts_tipo.BIRT || 0;
+                                byType.DEAT += item.counts_tipo.DEAT || 0;
+                                byType.MARR += item.counts_tipo.MARR || 0;
+                            }
+                        }
+                    }
+
+                    document.getElementById('kpiTotal').textContent = total.toLocaleString('pt-PT');
+                    document.getElementById('kpiParishes').textContent = activeParishes.length.toLocaleString('pt-PT');
+
+                    const maxType = Math.max(byType.BIRT, byType.DEAT, byType.MARR, 1);
+                    const typeRows = [
+                        { code: 'BIRT', label: 'Batismos', count: byType.BIRT },
+                        { code: 'DEAT', label: 'Óbitos', count: byType.DEAT },
+                        { code: 'MARR', label: 'Casamentos', count: byType.MARR }
+                    ];
+                    document.getElementById('typeBreakdown').innerHTML = typeRows.map(row => `
+                        <button type="button" class="type-row" data-jump-tipo="${row.code}">
+                            <span class="type-name">${row.label}</span>
+                            <span class="bar-track"><span class="bar-fill" style="width:${Math.max(4, Math.round((row.count / maxType) * 100))}%"></span></span>
+                            <span class="type-count">${row.count.toLocaleString('pt-PT')}</span>
+                        </button>
+                    `).join('');
+
+                    document.querySelectorAll('[data-jump-tipo]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            setActiveTipo(btn.getAttribute('data-jump-tipo'));
+                            document.getElementById('pesquisa').scrollIntoView({ behavior: 'smooth' });
+                            performSearch();
+                        });
+                    });
+
+                    const mainConcelhos = ['Celorico da Beira', 'Trancoso', 'Pinhel'];
+                    document.getElementById('concelhoBreakdown').innerHTML = mainConcelhos.map(name => `
+                        <button type="button" class="concelho-btn" data-jump-conc="${escapeHtml(name)}">
+                            <strong>${escapeHtml(name)}</strong>
+                            <span>${(byConcelho[name] || 0).toLocaleString('pt-PT')} registos</span>
+                        </button>
+                    `).join('');
+
+                    document.querySelectorAll('[data-jump-conc]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            currentConcelho = btn.getAttribute('data-jump-conc');
+                            document.getElementById('concelhoSelect').value = currentConcelho;
+                            document.getElementById('pesquisa').scrollIntoView({ behavior: 'smooth' });
+                            performSearch();
+                        });
+                    });
+
+                    // Populate clean dropdown instead of 101 chips
+                    const select = document.getElementById('parishSelect');
+                    activeParishes.sort((a, b) => (b.count || 0) - (a.count || 0));
+                    for (const p of activeParishes) {
+                        const opt = document.createElement('option');
+                        opt.value = p.freguesia;
+                        opt.textContent = `${p.freguesia} (${p.count.toLocaleString('pt-PT')})`;
+                        select.appendChild(opt);
+                    }
+                    if (currentParish) select.value = currentParish;
+                }
+
+                if (apResp.ok) {
+                    const apData = await apResp.json();
+                    const list = (apData.apelidos || []).slice(0, 10);
+                    document.getElementById('topSurnames').innerHTML = list.map(item => `
+                        <a class="surname-link" href="/apelidos/${encodeURIComponent(item.nome)}">
+                            <span>${escapeHtml(item.nome)}</span>
+                            <span>${Number(item.count || 0).toLocaleString('pt-PT')}</span>
+                        </a>
+                    `).join('');
+                }
+            } catch {
+                document.getElementById('typeBreakdown').innerHTML = '<div style="color:var(--text3);font-size:0.88rem;">Resumo indisponível de momento.</div>';
+                document.getElementById('topSurnames').innerHTML = '<div style="color:var(--text3);font-size:0.88rem;">Lista de apelidos indisponível.</div>';
+            }
+        }
+
         function syncURL() {
             const params = new URLSearchParams();
             if (currentQuery) params.set('q', currentQuery);
@@ -289,52 +947,163 @@
             const qs = params.toString();
             history.replaceState(null, '', qs ? '/?' + qs : '/');
         }
+
         function loadFromURL() {
             const p = new URLSearchParams(location.search);
             if (p.get('q')) { currentQuery = p.get('q'); document.getElementById('searchInput').value = currentQuery; }
             if (p.get('freguesia')) currentParish = p.get('freguesia');
-            if (p.get('tipo')) currentTipo = p.get('tipo');
-            if (p.get('concelho')) currentConcelho = p.get('concelho');
+            if (p.get('tipo')) currentTipo = p.get('tipo').toUpperCase();
+            if (p.get('concelho')) { currentConcelho = p.get('concelho'); document.getElementById('concelhoSelect').value = currentConcelho; }
             if (p.get('from')) { currentFromYear = p.get('from'); document.getElementById('fromYear').value = currentFromYear; }
             if (p.get('to')) { currentToYear = p.get('to'); document.getElementById('toYear').value = currentToYear; }
+            setActiveTipo(currentTipo, false);
         }
-        function shareView() {
-            syncURL();
-            navigator.clipboard.writeText(location.href).then(()=> alert('Link copiado!')).catch(()=> prompt('Copia o link:', location.href));
+
+        function setActiveTipo(tipo, trigger = false) {
+            currentTipo = tipo;
+            tipoFallback = false;
+            document.querySelectorAll('[data-tipo]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-tipo') === tipo);
+            });
+            if (trigger) performSearch();
         }
-        function showSkeletons(n=6) {
+
+        function showLoadingSkeleton() {
             const c = document.getElementById('resultsContainer');
-            c.innerHTML = Array(n).fill(0).map(()=> `<div class="result-card"><div class="skeleton" style="height:20px; width:40%; margin-bottom:12px;"></div><div class="skeleton" style="height:14px; width:80%; margin-bottom:8px;"></div><div class="skeleton" style="height:14px; width:60%;"></div></div>`).join('');
+            c.innerHTML = `<div class="table-wrap"><table class="records-table"><tbody>${
+                Array(6).fill('<tr><td><div class="skeleton-row" style="width:70%;"></div></td><td><div class="skeleton-row" style="width:60px;"></div></td><td><div class="skeleton-row" style="width:80px;"></div></td><td><div class="skeleton-row" style="width:120px;"></div></td><td><div class="skeleton-row" style="width:140px;"></div></td></tr>').join('')
+            }</tbody></table></div>`;
         }
-        function getArquivoRef(person) {
-            if (!arquivoRefs || !person) return null;
-            const fid = person.file_id || (person.imagem_url || '').match(/fileId=([^&]+)/)?.[1];
-            if (!fid) return null;
-            return arquivoRefs[fid] || null;
+
+        function renderResults() {
+            const container = document.getElementById('resultsContainer');
+            if (!currentLoadedRecords.length) {
+                container.innerHTML = '<div class="state-box">Nenhum registo encontrado com esses critérios. Experimenta remover filtros ou procurar por outro apelido.</div>';
+                return;
+            }
+
+            if (currentView === 'cards') {
+                container.innerHTML = `<div class="cards-grid">${currentLoadedRecords.map((p, idx) => {
+                    const fullName = `${p.nome || ''} ${p.sobrenome || ''}`.trim() || 'Registo anónimo';
+                    const tipo = TIPO_LABELS[p.tipo_registo] || 'Óbito';
+                    const dateStr = formatDatePt(p.data_obito || p.data_nascimento || p.data_casamento);
+                    const loc = [p.freguesia || 'Celorico da Beira', p.concelho].filter(Boolean).join(' · ');
+                    const parents = [p.pai ? `Pai: ${p.pai}` : '', p.mae ? `Mãe: ${p.mae}` : ''].filter(Boolean).join(' · ');
+                    const docHref = safeUrl(p.imagem_url);
+                    return `
+                        <article class="result-card" data-idx="${idx}" tabindex="0" role="button">
+                            <div class="card-kicker">${escapeHtml(tipo)} · <span class="mono">${escapeHtml(dateStr)}</span></div>
+                            <div class="card-title">${escapeHtml(fullName)}</div>
+                            <div class="card-meta">
+                                <div>${escapeHtml(loc)}</div>
+                                ${parents ? `<div>${escapeHtml(parents)}</div>` : ''}
+                            </div>
+                            <div class="card-footer">
+                                <span>Ver transcrição</span>
+                                ${docHref ? `<a href="${escapeHtml(docHref)}" target="_blank" rel="noopener noreferrer" class="rec-link" data-stop="1">Digitarq ↗</a>` : ''}
+                            </div>
+                        </article>`;
+                }).join('')}</div>`;
+            } else {
+                container.innerHTML = `
+                    <div class="table-wrap">
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Tipo</th>
+                                    <th>Data</th>
+                                    <th>Freguesia</th>
+                                    <th>Filiação</th>
+                                    <th>Fonte</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${currentLoadedRecords.map((p, idx) => {
+                                    const fullName = `${p.nome || ''} ${p.sobrenome || ''}`.trim() || 'Registo anónimo';
+                                    const tipo = TIPO_LABELS[p.tipo_registo] || 'Óbito';
+                                    const dateStr = formatDatePt(p.data_obito || p.data_nascimento || p.data_casamento);
+                                    const parents = [p.pai, p.mae].filter(Boolean).join(' / ') || '—';
+                                    const docHref = safeUrl(p.imagem_url);
+                                    const metaSub = [p.idade ? `${p.idade} anos` : '', p.numero_assento ? `Ass. ${p.numero_assento}` : ''].filter(Boolean).join(' · ');
+                                    return `
+                                        <tr data-idx="${idx}" tabindex="0">
+                                            <td>
+                                                <span class="rec-name">${escapeHtml(fullName)}</span>
+                                                ${metaSub ? `<span class="rec-sub">${escapeHtml(metaSub)}</span>` : ''}
+                                            </td>
+                                            <td style="white-space:nowrap;">${escapeHtml(tipo)}</td>
+                                            <td class="mono" style="white-space:nowrap;">${escapeHtml(dateStr)}</td>
+                                            <td>
+                                                <span style="color:var(--text);">${escapeHtml(p.freguesia || '—')}</span>
+                                                ${p.concelho ? `<span class="rec-sub">${escapeHtml(p.concelho)}</span>` : ''}
+                                            </td>
+                                            <td>${escapeHtml(parents)}</td>
+                                            <td style="white-space:nowrap;">
+                                                ${docHref ? `<a href="${escapeHtml(docHref)}" target="_blank" rel="noopener noreferrer" class="rec-link" data-stop="1">Digitarq ↗</a>` : '—'}
+                                            </td>
+                                        </tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>`;
+            }
+
+            container.querySelectorAll('[data-stop="1"]').forEach(a => {
+                a.addEventListener('click', e => e.stopPropagation());
+            });
+            container.querySelectorAll('[data-idx]').forEach(el => {
+                el.addEventListener('click', () => {
+                    const rec = currentLoadedRecords[Number(el.getAttribute('data-idx'))];
+                    if (rec) openDetail(rec);
+                });
+                el.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        const rec = currentLoadedRecords[Number(el.getAttribute('data-idx'))];
+                        if (rec) openDetail(rec);
+                    }
+                });
+            });
+        }
+
+        function updateCount() {
+            const label = isSampleView
+                ? `Amostra inicial de ${totalLoaded} registos · usa a pesquisa ou os filtros para explorar todo o arquivo`
+                : `A mostrar ${totalLoaded} ${totalLoaded === 1 ? 'registo' : 'registos'}${hasMore ? ' (há mais resultados disponíveis)' : ''}`;
+            document.getElementById('resultsCount').textContent = label;
         }
 
         async function loadInitial() {
-            try {
-                loadFromURL();
-                if (currentQuery || currentParish || currentTipo || currentConcelho || currentFromYear || currentToYear) {
-                    return performSearch();
+            loadFromURL();
+            const hasActiveFilter = currentQuery || currentParish || currentTipo || currentConcelho || currentFromYear || currentToYear;
+            if (hasActiveFilter) {
+                if (currentParish || currentConcelho || currentFromYear || currentToYear) {
+                    document.getElementById('filtersDrawer').classList.add('open');
+                    document.getElementById('toggleFiltersBtn').setAttribute('aria-expanded', 'true');
                 }
-                setProgress(20);
-                showSkeletons(6);
-                const randomOffset = Math.floor(Math.random() * 5000);
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/pessoas?select=*&limit=50&offset=${randomOffset}`, { headers });
-                setProgress(70);
+                await performSearch();
+                document.getElementById('pesquisa').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            try {
+                isSampleView = true;
+                setProgress(30);
+                showLoadingSkeleton();
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/pessoas?select=*&order=id.desc&limit=12`, { headers });
+                setProgress(75);
                 if (!response.ok) throw new Error('Erro ao ligar à base de dados');
                 const data = await response.json();
-                renderResults(data);
-                totalLoaded = data.length;
+                currentLoadedRecords = Array.isArray(data) ? data : [];
+                totalLoaded = currentLoadedRecords.length;
                 hasMore = false;
-                hideLoadMore();
+                renderResults();
                 updateCount();
+                document.getElementById('loadMoreContainer').style.display = 'none';
                 setProgress(100);
             } catch (err) {
                 setProgress(100);
-                document.getElementById('resultsContainer').innerHTML = `<div class="loading" style="color:#ef4444">Erro ao carregar dados: ${err.message}</div>`;
+                document.getElementById('resultsContainer').innerHTML = `<div class="state-box">Erro ao carregar dados: ${escapeHtml(err.message)}</div>`;
             }
         }
 
@@ -343,447 +1112,333 @@
             currentOffset = 0;
             totalLoaded = 0;
             hasMore = true;
+            isSampleView = false;
+            trackSearch(currentQuery);
             syncURL();
-            const container = document.getElementById('resultsContainer');
-            showSkeletons(6);
-            hideLoadMore();
+            showLoadingSkeleton();
+            document.getElementById('loadMoreContainer').style.display = 'none';
             await fetchBatch(true);
         }
 
         async function fetchBatch(reset) {
-            if (isLoadingMore) return;
-            if (reset === false && !hasMore) return;
+            if (isLoadingMore || (!reset && !hasMore)) return;
             isLoadingMore = true;
-            showLoadingMore();
+            setProgress(35);
             try {
+                const safeQuery = sanitizeFilterTerm(currentQuery);
+                const safeParish = sanitizeFilterTerm(currentParish);
                 let url = `${SUPABASE_URL}/rest/v1/pessoas?select=*&order=id.desc&limit=${PAGE_SIZE}&offset=${currentOffset}`;
                 const conditions = [];
-                if (currentQuery) {
-                    const vars = getHistoricalVariants(currentQuery);
-                    if (vars && vars.length > 1) {
-                        const orParts = [];
-                        vars.forEach(v => {
-                            orParts.push(`nome.ilike.*${v}*`);
-                            orParts.push(`sobrenome.ilike.*${v}*`);
-                        });
-                        orParts.push(`freguesia.ilike.*${currentQuery}*`);
-                        conditions.push(`or(${orParts.join(',')})`);
-                    } else {
-                        conditions.push(`or(nome.ilike.*${currentQuery}*,sobrenome.ilike.*${currentQuery}*,freguesia.ilike.*${currentQuery}*)`);
-                    }
+
+                if (safeQuery) {
+                    const vars = getHistoricalVariants(safeQuery);
+                    const orParts = [];
+                    vars.forEach(v => {
+                        const sv = sanitizeFilterTerm(v);
+                        orParts.push(`nome.ilike.*${sv}*`);
+                        orParts.push(`sobrenome.ilike.*${sv}*`);
+                    });
+                    orParts.push(`freguesia.ilike.*${safeQuery}*`);
+                    conditions.push(`or=(${encodeURIComponent(orParts.join(','))})`);
                 }
-                if (currentParish) conditions.push(`freguesia=ilike.*${encodeURIComponent(currentParish)}*`);
-                if (currentFromYear) conditions.push(`data_obito=gte.${currentFromYear}-01-01`);
-                if (currentToYear) conditions.push(`data_obito=lte.${currentToYear}-12-31`);
-                if (currentTipo && !tipoFallback) conditions.push(`tipo_registo=eq.${currentTipo}`);
+                if (safeParish) conditions.push(`freguesia=ilike.*${encodeURIComponent(safeParish)}*`);
+                if (/^\d{4}$/.test(currentFromYear)) conditions.push(`data_obito=gte.${currentFromYear}-01-01`);
+                if (/^\d{4}$/.test(currentToYear)) conditions.push(`data_obito=lte.${currentToYear}-12-31`);
+                if (currentTipo && !tipoFallback) conditions.push(`tipo_registo=eq.${encodeURIComponent(currentTipo)}`);
                 if (currentConcelho) conditions.push(`concelho=eq.${encodeURIComponent(currentConcelho)}`);
                 if (conditions.length > 0) url += '&' + conditions.join('&');
+
                 const response = await fetch(url, { headers });
                 if (!response.ok) throw new Error('Erro na pesquisa');
-                let data = await response.json();
-                // fallback client-side freguesia filter se Supabase ignorar (ex: Germenegildo São Martinho)
-                if (currentParish && data.length) {
-                    const norm = currentParish.toLowerCase();
-                    const filtered = data.filter(p => (p.freguesia||'').toLowerCase().includes(norm));
-                    if (filtered.length !== data.length) data = filtered;
-                }
+                const data = await response.json();
+                const batch = Array.isArray(data) ? data : [];
+
                 if (reset) {
-                    totalLoaded = 0;
-                    renderResults(data);
+                    currentLoadedRecords = batch;
                 } else {
-                    appendResults(data);
+                    currentLoadedRecords = currentLoadedRecords.concat(batch);
                 }
-                totalLoaded += data.length;
-                currentOffset += data.length;
-                hasMore = data.length === PAGE_SIZE;
+                totalLoaded = currentLoadedRecords.length;
+                currentOffset += batch.length;
+                hasMore = batch.length === PAGE_SIZE;
+
+                renderResults();
                 updateCount();
-                if (hasMore) showLoadMore(); else hideLoadMore();
+                document.getElementById('loadMoreContainer').style.display = hasMore ? 'block' : 'none';
+                setProgress(100);
             } catch (err) {
+                setProgress(100);
                 if (reset && currentTipo && !tipoFallback) {
                     tipoFallback = true;
-                    await fetchBatch(true);
-                    return;
+                    isLoadingMore = false;
+                    return fetchBatch(true);
                 }
-                if (reset) document.getElementById('resultsContainer').innerHTML = `<div class="loading" style="color:#ef4444">Erro na pesquisa: ${err.message}</div>`;
+                if (reset) {
+                    document.getElementById('resultsContainer').innerHTML = `<div class="state-box">Erro na pesquisa: ${escapeHtml(err.message)}</div>`;
+                }
             } finally {
-                hideLoadingMore();
                 isLoadingMore = false;
             }
-        }
-
-        function loadMore() {
-            if (isLoadingMore || !hasMore) return;
-            fetchBatch(false);
-        }
-
-        function filterByParish(parish) {
-            currentParish = parish;
-            document.querySelectorAll('#parishFilters .parish-tag').forEach(btn => {
-                const f=btn.getAttribute('data-freg')||'';
-                btn.classList.toggle('active', f===parish);
-            });
-            loadStats();
-            performSearch();
-        }
-
-        async function loadParishFilters(){
-            try{
-                const r=await fetch('/api/mapa');
-                if(!r.ok) throw new Error();
-                const data=await r.json();
-                const container=document.getElementById('parishFilters');
-                const loader=document.getElementById('parishFiltersLoader');
-                if(loader) loader.remove();
-                // order: most records first, then alphabetical for ties
-                data.sort((a,b)=> (b.count||0)-(a.count||0) );
-                data.forEach(d=>{
-                    const btn=document.createElement('button');
-                    btn.className='parish-tag';
-                    btn.setAttribute('data-freg', d.freguesia);
-                    btn.setAttribute('title', `${d.count} registos`);
-                    btn.textContent=d.freguesia + (d.count?` (${d.count})`:'');
-                    if(d.counts_tipo?.BIRT) btn.textContent+=` 👶${d.counts_tipo.BIRT}`;
-                    btn.onclick=()=>filterByParish(d.freguesia);
-                    container.appendChild(btn);
-                });
-                // update Todas active state
-                document.querySelector('#parishFilters [data-freg=""]')?.classList.add('active');
-            }catch(e){
-                const loader=document.getElementById('parishFiltersLoader');
-                if(loader) loader.textContent='(filtro offline — 25 freguesias em cobertura.html)';
-            }
-        }
-
-        function filterByType(tipo) {
-            currentTipo = tipo;
-            tipoFallback = false;
-            document.querySelectorAll('button[onclick^="filterByType"]').forEach(btn => {
-                const val = btn.getAttribute('onclick').match(/filterByType\('([^']*)'\)/)[1];
-                btn.classList.toggle('active', val === tipo);
-            });
-            performSearch();
-        }
-
-        function filterByConcelho(conc) {
-            currentConcelho = conc;
-            document.querySelectorAll('button[onclick^="filterByConcelho"]').forEach(btn => {
-                const val = btn.getAttribute('onclick').match(/filterByConcelho\('([^']*)'\)/)[1];
-                btn.classList.toggle('active', val === conc);
-            });
-            performSearch();
-        }
-
-        function applyYearFilter() {
-            const from = document.getElementById('fromYear').value.trim();
-            const to = document.getElementById('toYear').value.trim();
-            currentFromYear = from && /^\d{4}$/.test(from) ? from : '';
-            currentToYear = to && /^\d{4}$/.test(to) ? to : '';
-            performSearch();
-        }
-
-        function resetYear() {
-            document.getElementById('fromYear').value = '';
-            document.getElementById('toYear').value = '';
-            currentFromYear = '';
-            currentToYear = '';
-            performSearch();
-        }
-
-        function cardTemplate(person) {
-            const fullName = `${person.nome || ''} ${person.sobrenome || ''}`.trim() || 'Registo Anónimo';
-            const dataObito = person.data_obito ? new Date(person.data_obito).toLocaleDateString('pt-PT') : 'Data não especificada';
-            const freguesia = person.freguesia || 'Celorico da Beira';
-            const concelho = person.concelho || 'Celorico da Beira';
-            const tipoLabels = { 'DEAT': 'Óbito', 'MARR': 'Casamento', 'BIRT': 'Nascimento' };
-            const badgeText = tipoLabels[person.tipo_registo] || 'Óbito';
-
-            let relationsHtml = '';
-            if (person.pai || person.mae || person.conjuge) {
-                relationsHtml = `
-                    <div class="result-relations" style="font-size:0.85rem;">
-                        ${person.pai ? `<div>Pai: <span>${person.pai}</span></div>` : ''}
-                        ${person.mae ? `<div>Mãe: <span>${person.mae}</span></div>` : ''}
-                        ${person.conjuge ? `<div>Cônjuge: <span>${person.conjuge}</span></div>` : ''}
-                    </div>
-                `;
-            }
-
-            let docLinkHtml = '';
-            if (person.imagem_url) {
-                docLinkHtml = `
-                    <a href="${person.imagem_url}" target="_blank" class="doc-link" onclick="event.stopPropagation()">
-                        📄 Ver Documento Original ↗
-                    </a>
-                `;
-            }
-
-            return `
-                <div class="result-card" onclick="openDetail(${JSON.stringify(person).replace(/"/g, '&quot;')})" style="cursor: pointer;">
-                    <div class="result-header">
-                        <div class="result-name">${fullName}</div>
-                        <div class="result-badge">${badgeText}</div>
-                    </div>
-                    <div class="result-meta">
-                        <span>📅 ${dataObito}</span>
-                        <span>📍 ${freguesia}, ${concelho}</span>
-                        ${person.idade ? `<span>🎂 ${person.idade} anos</span>` : ''}
-                        ${person.causa_morte ? `<span>⚕️ ${person.causa_morte}</span>` : ''}
-                        ${person.numero_assento ? `<span>🔢 Ass. ${person.numero_assento}</span>` : ''}
-                    </div>
-                    ${relationsHtml}
-                    <div class="result-footer">
-                        <span style="color: var(--accent2); font-size: 0.85rem; align-self: center;">Ver transcrição completa ➔</span>
-                        ${docLinkHtml}
-                    </div>
-                </div>
-            `;
-        }
-
-        let currentLoadedRecords = [];
-
-        function renderResults(data) {
-            currentLoadedRecords = data || [];
-            const container = document.getElementById('resultsContainer');
-
-            if (!data || data.length === 0) {
-                container.innerHTML = '<div class="loading">Nenhum registo encontrado com esses critérios.</div>';
-                return;
-            }
-
-            container.innerHTML = data.map(cardTemplate).join('');
-        }
-
-        function appendResults(data) {
-            if (!data || data.length === 0) return;
-            currentLoadedRecords = currentLoadedRecords.concat(data);
-            const container = document.getElementById('resultsContainer');
-            container.insertAdjacentHTML('beforeend', data.map(cardTemplate).join(''));
-        }
-
-        function exportCSV() {
-            if (!currentLoadedRecords || currentLoadedRecords.length === 0) {
-                alert('Não há registos carregados para exportar.');
-                return;
-            }
-            let csv = 'Nome,Sobrenome,Data Óbito,Freguesia,Pai,Mãe,Cônjuge,URL\n';
-            currentLoadedRecords.forEach(r => {
-                const row = [
-                    `"${(r.nome || '').replace(/"/g, '""')}"`,
-                    `"${(r.sobrenome || '').replace(/"/g, '""')}"`,
-                    `"${r.data_obito || ''}"`,
-                    `"${(r.freguesia || '').replace(/"/g, '""')}"`,
-                    `"${(r.pai || '').replace(/"/g, '""')}"`,
-                    `"${(r.mae || '').replace(/"/g, '""')}"`,
-                    `"${(r.conjuge || '').replace(/"/g, '""')}"`,
-                    `"${r.imagem_url || ''}"`
-                ].join(',');
-                csv += row + '\n';
-            });
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'genealogia_portugal_obitos.csv';
-            a.click();
-        }
-
-        function exportGEDCOM() {
-            if (!currentLoadedRecords || currentLoadedRecords.length === 0) {
-                alert('Não há registos carregados para exportar.');
-                return;
-            }
-            let ged = "0 HEAD\n1 SOUR Genealogia Portugal\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n";
-            currentLoadedRecords.forEach((r, idx) => {
-                const id = `@I${idx + 1}@`;
-                const name = `${r.nome || ''} /${r.sobrenome || ''}/`.trim();
-                ged += `0 ${id} INDI\n`;
-                ged += `1 NAME ${name}\n`;
-                if (r.data_obito) {
-                    ged += `1 DEAT\n2 DATE ${r.data_obito}\n`;
-                }
-                if (r.freguesia) {
-                    ged += `1 RESI\n2 PLAC ${r.freguesia}, ${r.concelho || 'Celorico da Beira'}\n`;
-                }
-                if (r.pai) ged += `1 NOTE Pai: ${r.pai}\n`;
-                if (r.mae) ged += `1 NOTE Mãe: ${r.mae}\n`;
-                if (r.conjuge) ged += `1 NOTE Cônjuge: ${r.conjuge}\n`;
-            });
-            ged += "0 TRLR\n";
-            const blob = new Blob([ged], { type: 'text/plain;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'genealogia_portugal.ged';
-            a.click();
-        }
-
-        function updateCount() {
-            const hint = hasMore ? ' (carrega em "Carregar mais" para ver mais)' : '';
-            document.getElementById('resultsCount').textContent = `A mostrar ${totalLoaded} registos${hint}`;
-        }
-
-        function showLoadMore() {
-            document.getElementById('loadMoreContainer').style.display = 'block';
-            document.getElementById('loadMoreBtn').style.display = 'inline-block';
-        }
-
-        function hideLoadMore() {
-            document.getElementById('loadMoreContainer').style.display = 'none';
-        }
-
-        function showLoadingMore() {
-            document.getElementById('loadMoreBtn').style.display = 'none';
-            document.getElementById('loadingMore').style.display = 'block';
-        }
-
-        function hideLoadingMore() {
-            document.getElementById('loadingMore').style.display = 'none';
-            if (hasMore) document.getElementById('loadMoreBtn').style.display = 'inline-block';
         }
 
         function openDetail(person) {
             const modal = document.getElementById('detailModal');
             const content = document.getElementById('modalContent');
-            const fullName = `${person.nome || ''} ${person.sobrenome || ''}`.trim() || 'Registo Anónimo';
-
+            const fullName = `${person.nome || ''} ${person.sobrenome || ''}`.trim() || 'Registo anónimo';
+            const tipo = TIPO_LABELS[person.tipo_registo] || 'Óbito';
             const ref = getArquivoRef(person);
+            const docHref = safeUrl(person.imagem_url);
 
-            const dataNasc = person.data_nascimento ? new Date(person.data_nascimento).toLocaleDateString('pt-PT') : null;
-            const dataCas = person.data_casamento ? new Date(person.data_casamento).toLocaleDateString('pt-PT') : null;
-
-            let familyTreeHtml = '';
-            if (person.pai || person.mae || person.conjuge) {
-                familyTreeHtml = `
-                    <div style="background: var(--bg3); border-radius: 8px; padding: 14px; margin-bottom: 16px; border: 1px solid var(--border);">
-                        <h4 style="margin-bottom: 10px; color: var(--accent2); font-size: 0.9rem;">Árvore Genealógica (Relações Familiares):</h4>
-                        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
-                            ${person.pai ? `<div>👨 Pai: <strong style="color: var(--text);">${person.pai}</strong></div>` : ''}
-                            ${person.mae ? `<div>👩 Mãe: <strong style="color: var(--text);">${person.mae}</strong></div>` : ''}
-                            <div style="padding-left: 12px; border-left: 2px solid var(--accent); margin: 4px 0;">
-                                👤 <strong>${fullName}</strong> (Registo Principal)
-                            </div>
-                            ${person.conjuge ? `<div>💍 Cônjuge: <strong style="color: var(--text);">${person.conjuge}</strong></div>` : ''}
-                        </div>
-                    </div>
-                `;
-            }
-
-            const refHtml = ref ? `
-                <div>
-                    <strong>Referência do Arquivo:</strong>
-                    <span style="color:var(--text); font-family: monospace;">${ref.ref}</span>
-                    ${ref.datas ? `<span style="color:var(--text2); font-size: 0.85rem;"> (${ref.datas})</span>` : ''}
-                    ${person.imagem_url ? `<a href="${person.imagem_url}" target="_blank" style="color:var(--accent2); margin-left:6px;">🔗 Ver livro no Digitarq ↗</a>` : ''}
-                </div>
-            ` : '';
+            const fields = [
+                ['Tipo de registo', tipo],
+                ['Data de óbito', person.data_obito ? formatDatePt(person.data_obito) : null],
+                ['Data de nascimento', person.data_nascimento ? formatDatePt(person.data_nascimento) : null],
+                ['Data de casamento', person.data_casamento ? formatDatePt(person.data_casamento) : null],
+                ['Freguesia', person.freguesia || 'Celorico da Beira'],
+                ['Concelho / Distrito', `${person.concelho || 'Celorico da Beira'} / ${person.distrito || 'Guarda'}`],
+                ['Pai', person.pai],
+                ['Mãe', person.mae],
+                ['Cônjuge', person.conjuge],
+                ['Idade', person.idade ? `${person.idade} anos` : null],
+                ['Estado civil', person.estado_civil],
+                ['Profissão', person.profissao],
+                ['Causa', person.causa_morte],
+                ['Naturalidade / Morada', person.naturalidade],
+                ['Nº Assento', person.numero_assento],
+                ['Sacramentos', person.sacramentos],
+                ['Testamento', person.testamento],
+                ['Sepultamento', person.local_sepultamento],
+                ['Assinatura', person.assinatura],
+                ['Referência do arquivo', ref ? `${ref.ref}${ref.datas ? ` (${ref.datas})` : ''}` : null]
+            ].filter(([, val]) => val !== null && val !== undefined && String(val).trim() !== '');
 
             content.innerHTML = `
-                <h2 style="font-size: 1.5rem; margin-bottom: 16px; color: var(--text);">${fullName}</h2>
-                ${familyTreeHtml}
-                <div style="display: grid; gap: 12px; margin-bottom: 20px; color: var(--text2); font-size: 0.95rem;">
-                    <div><strong>Data de Óbito:</strong> <span style="color:var(--text);">${person.data_obito ? new Date(person.data_obito).toLocaleDateString('pt-PT') : 'Não especificada'}</span></div>
-                    ${dataNasc ? `<div><strong>Data de Nascimento:</strong> <span style="color:var(--text);">${dataNasc}</span></div>` : ''}
-                    ${dataCas ? `<div><strong>Data de Casamento:</strong> <span style="color:var(--text);">${dataCas}</span></div>` : ''}
-                    <div><strong>Freguesia:</strong> <span style="color:var(--text);">${person.freguesia || 'Celorico da Beira'}</span></div>
-                    <div><strong>Concelho / Distrito:</strong> <span style="color:var(--text);">${person.concelho || 'Celorico'} / ${person.distrito || 'Guarda'}</span></div>
-                    ${person.idade ? `<div><strong>Idade:</strong> <span style="color:var(--text);">${person.idade} anos</span></div>` : ''}
-                    ${person.estado_civil ? `<div><strong>Estado civil:</strong> <span style="color:var(--text);">${person.estado_civil}</span></div>` : ''}
-                    ${person.profissao ? `<div><strong>Profissão:</strong> <span style="color:var(--text);">${person.profissao}</span></div>` : ''}
-                    ${person.causa_morte ? `<div><strong>Causa:</strong> <span style="color:var(--text);">${person.causa_morte}</span></div>` : ''}
-                    ${person.hora_obito ? `<div><strong>Hora:</strong> <span style="color:var(--text);">${person.hora_obito}</span></div>` : ''}
-                    ${person.naturalidade ? `<div><strong>Naturalidade/Morada:</strong> <span style="color:var(--text);">${person.naturalidade}</span></div>` : ''}
-                    ${person.numero_assento ? `<div><strong>Nº Assento:</strong> <span style="color:var(--text);">${person.numero_assento}</span></div>` : ''}
-                    ${person.sacramentos ? `<div><strong>Sacramentos:</strong> <span style="color:var(--text);">${person.sacramentos}</span></div>` : ''}
-                    ${person.testamento ? `<div><strong>Testamento:</strong> <span style="color:var(--text);">${person.testamento}</span></div>` : ''}
-                    ${person.local_sepultamento ? `<div><strong>Sepultamento:</strong> <span style="color:var(--text);">${person.local_sepultamento}</span></div>` : ''}
-                    ${person.assinatura ? `<div><strong>Assinatura:</strong> <span style="color:var(--text);">${person.assinatura}</span></div>` : ''}
-                    ${refHtml}
-                </div>
-                ${person.imagem_url ? `
-                    <div style="margin-bottom: 20px;">
-                        <a href="${person.imagem_url}" target="_blank" class="doc-link" style="display: inline-block; padding: 10px 20px; background: var(--accent); color: white; border-color: var(--accent);">
-                            📄 Abrir Imagem Original no Digitarq ↗
-                        </a>
-                    </div>
-                ` : ''}
+                <p class="eyebrow" style="margin-bottom:6px;">${escapeHtml(tipo)}${person.id ? ` · Registo #${escapeHtml(person.id)}` : ''}</p>
+                <h2 id="modalTitle" class="serif" style="font-size:1.7rem;line-height:1.2;padding-right:42px;">${escapeHtml(fullName)}</h2>
+                <dl class="modal-dl">
+                    ${fields.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('')}
+                </dl>
+                ${docHref ? `<div style="margin-top:22px;"><a href="${escapeHtml(docHref)}" target="_blank" rel="noopener noreferrer" class="btn-primary">Abrir imagem original no Digitarq ↗</a></div>` : ''}
                 ${person.texto_original ? `
-                    <div>
-                        <h4 style="margin-bottom: 8px; color: var(--text);">Transcrição do Registo (HTR):</h4>
-                        <div style="background: var(--bg); padding: 14px; border-radius: 8px; border: 1px solid var(--border); font-family: monospace; font-size: 0.85rem; color: var(--text2); max-height: 200px; overflow-y: auto; white-space: pre-wrap;">${person.texto_original}</div>
-                    </div>
-                ` : ''}
+                    <div style="margin-top:24px;">
+                        <h3 style="font-size:0.88rem;color:var(--text2);font-weight:600;">Transcrição do registo (HTR)</h3>
+                        <div class="transcript-box">${escapeHtml(person.texto_original)}</div>
+                    </div>` : ''}
             `;
-            modal.style.display = 'flex';
+            modal.classList.add('open');
         }
 
         function closeModal() {
-            document.getElementById('detailModal').style.display = 'none';
+            document.getElementById('detailModal').classList.remove('open');
         }
 
-        window.onclick = function(event) {
-            const modal = document.getElementById('detailModal');
-            if (event.target === modal) closeModal();
-        }
-
-        document.getElementById('searchBtn').addEventListener('click', performSearch);
-        document.getElementById('searchInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') performSearch();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); document.getElementById('searchInput').focus(); }
-            if (e.key === 'Escape') closeModal();
-        });
-        window.addEventListener('DOMContentLoaded', () => document.getElementById('searchInput').focus());
-        document.getElementById('fromYear').addEventListener('change', applyYearFilter);
-        document.getElementById('fromYear').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') applyYearFilter();
-        });
-        document.getElementById('toYear').addEventListener('change', applyYearFilter);
-        document.getElementById('toYear').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') applyYearFilter();
-        });
-        document.getElementById('loadMoreBtn').addEventListener('click', loadMore);
-
-        window.addEventListener('scroll', () => {
-            if (isLoadingMore || !hasMore) return;
-            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 400) {
-                loadMore();
+        function shareView() {
+            syncURL();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(location.href)
+                    .then(() => showToast('Link copiado para a área de transferência.'))
+                    .catch(() => showToast('Não foi possível copiar o link automaticamente.'));
+            } else {
+                showToast('Copia o endereço da barra do navegador para partilhar.');
             }
-        });
-
-        async function loadStats() {
-            try {
-                const concelho = currentConcelho || '';
-                const concFilter = concelho ? `&concelho=eq.${encodeURIComponent(concelho)}` : '';
-                const concelhoFilter = concFilter;
-                const r = await fetch(`${SUPABASE_URL}/rest/v1/pessoas?select=id${concelhoFilter}`, { headers: { ...headers, 'Prefer': 'count=exact' }, method: 'HEAD' });
-                const total = r.headers.get('content-range')?.split('/')[1] || r.headers.get('content-range')?.split('/').pop() || null;
-                if (total) document.getElementById('totalCount').textContent = parseInt(total).toLocaleString('pt-PT');
-                const r2 = await fetch(`${SUPABASE_URL}/rest/v1/pessoas?select=data_obito${concelhoFilter}&data_obito=not.is.null&limit=1`, { headers: { ...headers, 'Prefer': 'count=exact' }, method: 'HEAD' });
-                const totalData = r2.headers.get('content-range')?.split('/')[1];
-                if (totalData) document.getElementById('dateCount').textContent = parseInt(totalData).toLocaleString('pt-PT');
-            } catch {}
         }
-        // Analytics simples: guarda pesquisas em localStorage para ver o que mais procuram
+
+        function exportCSV() {
+            if (!currentLoadedRecords.length) {
+                showToast('Não há registos carregados para exportar.');
+                return;
+            }
+            let csv = 'Nome,Sobrenome,Tipo,Data,Freguesia,Concelho,Pai,Mãe,Cônjuge,URL\n';
+            currentLoadedRecords.forEach(r => {
+                const row = [
+                    r.nome || '', r.sobrenome || '', TIPO_LABELS[r.tipo_registo] || 'Óbito',
+                    r.data_obito || r.data_nascimento || r.data_casamento || '',
+                    r.freguesia || '', r.concelho || '', r.pai || '', r.mae || '', r.conjuge || '',
+                    r.imagem_url || ''
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+                csv += row + '\n';
+            });
+            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'genealogia_portugal_registos.csv';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function exportGEDCOM() {
+            if (!currentLoadedRecords.length) {
+                showToast('Não há registos carregados para exportar.');
+                return;
+            }
+            let ged = "0 HEAD\n1 SOUR Genealogia Portugal\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n";
+            currentLoadedRecords.forEach((r, idx) => {
+                ged += `0 @I${idx + 1}@ INDI\n1 NAME ${`${r.nome || ''} /${r.sobrenome || ''}/`.trim()}\n`;
+                if (r.data_obito) ged += `1 DEAT\n2 DATE ${r.data_obito}\n`;
+                if (r.freguesia) ged += `1 RESI\n2 PLAC ${r.freguesia}, ${r.concelho || 'Celorico da Beira'}\n`;
+                if (r.pai) ged += `1 NOTE Pai: ${r.pai}\n`;
+                if (r.mae) ged += `1 NOTE Mãe: ${r.mae}\n`;
+                if (r.conjuge) ged += `1 NOTE Cônjuge: ${r.conjuge}\n`;
+            });
+            ged += "0 TRLR\n";
+            const url = URL.createObjectURL(new Blob([ged], { type: 'text/plain;charset=utf-8;' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'genealogia_portugal.ged';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
         function trackSearch(q) {
             if (!q || q.length < 2) return;
             try {
-                const k='gp_searches';
-                const arr=JSON.parse(localStorage.getItem(k)||'[]');
-                arr.unshift({q, t: Date.now()});
-                localStorage.setItem(k, JSON.stringify(arr.slice(0,50)));
+                const k = 'gp_searches';
+                const arr = JSON.parse(localStorage.getItem(k) || '[]');
+                arr.unshift({ q, t: Date.now() });
+                localStorage.setItem(k, JSON.stringify(arr.slice(0, 50)));
             } catch {}
         }
-        const _origPerformSearch = performSearch;
-        performSearch = async function() {
-            const q=document.getElementById('searchInput').value.trim();
-            trackSearch(q);
-            return _origPerformSearch();
-        };
+
+        // Event bindings
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            const nav = document.querySelector('.nav-links');
+            const open = nav.classList.toggle('open');
+            document.getElementById('menuToggle').setAttribute('aria-expanded', String(open));
+        });
+
+        document.getElementById('toggleFiltersBtn').addEventListener('click', () => {
+            const drawer = document.getElementById('filtersDrawer');
+            const open = drawer.classList.toggle('open');
+            document.getElementById('toggleFiltersBtn').setAttribute('aria-expanded', String(open));
+        });
+
+        document.getElementById('searchBtn').addEventListener('click', performSearch);
+        document.getElementById('searchInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') performSearch();
+        });
+        document.getElementById('concelhoSelect').addEventListener('change', e => {
+            currentConcelho = e.target.value;
+            performSearch();
+        });
+        document.getElementById('parishSelect').addEventListener('change', e => {
+            currentParish = e.target.value;
+            performSearch();
+        });
+        document.getElementById('fromYear').addEventListener('change', e => {
+            const v = e.target.value.trim();
+            currentFromYear = /^\d{4}$/.test(v) ? v : '';
+            performSearch();
+        });
+        document.getElementById('toYear').addEventListener('change', e => {
+            const v = e.target.value.trim();
+            currentToYear = /^\d{4}$/.test(v) ? v : '';
+            performSearch();
+        });
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            currentQuery = '';
+            currentParish = '';
+            currentConcelho = '';
+            currentTipo = '';
+            currentFromYear = '';
+            currentToYear = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('concelhoSelect').value = '';
+            document.getElementById('parishSelect').value = '';
+            document.getElementById('fromYear').value = '';
+            document.getElementById('toYear').value = '';
+            setActiveTipo('', false);
+            performSearch();
+        });
+
+        document.querySelectorAll('[data-tipo]').forEach(btn => {
+            btn.addEventListener('click', () => setActiveTipo(btn.getAttribute('data-tipo'), true));
+        });
+        document.querySelectorAll('[data-view]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentView = btn.getAttribute('data-view');
+                document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+                renderResults();
+            });
+        });
+
+        document.getElementById('loadMoreBtn').addEventListener('click', () => fetchBatch(false));
+        document.getElementById('shareBtn').addEventListener('click', shareView);
+        document.getElementById('csvBtn').addEventListener('click', exportCSV);
+        document.getElementById('gedcomBtn').addEventListener('click', exportGEDCOM);
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('detailModal').addEventListener('click', e => {
+            if (e.target.id === 'detailModal') closeModal();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                document.getElementById('pesquisa').scrollIntoView({ behavior: 'smooth' });
+                setTimeout(() => document.getElementById('searchInput').focus(), 200);
+            }
+            if (e.key === 'Escape') closeModal();
+        });
+
         loadArquivoRefs();
-        loadStats();
-        loadParishFilters();
+        loadArchiveOverview();
         loadInitial();
+    </script>
+
+    <!-- Animação de neve interativa -->
+    <canvas id="snow" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;"></canvas>
+    <script>
+    (() => {
+      const canvas = document.getElementById('snow');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      let mouse = { x: -1000, y: -1000 };
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+      window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+      window.addEventListener('mouseleave', () => { mouse.x = -1000; mouse.y = -1000; });
+
+      const flakes = Array.from({ length: 100 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 3 + 1,
+        speed: Math.random() * 1.5 + 0.5,
+        vx: 0
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          const dx = f.x - mouse.x;
+          const dy = f.y - mouse.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist > 0 && dist < 100) {
+            f.vx += (dx / dist) * 0.5;
+            ctx.fillStyle = '#a5f3fc';
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r * 1.8, 0, Math.PI * 2);
+          } else {
+            f.vx *= 0.95;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          }
+          ctx.fill();
+
+          f.y += f.speed;
+          f.x += f.vx + Math.sin(f.y * 0.01) * 0.3;
+
+          if (f.y > h) { f.y = -10; f.x = Math.random() * w; }
+          if (f.x > w) f.x = 0;
+          if (f.x < 0) f.x = w;
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
     </script>
 </body>
 </html>

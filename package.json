@@ -1,0 +1,20 @@
+{
+  "name": "genealogia-portugal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pesquisa de registos paroquiais (óbitos, batismos e casamentos) de Celorico da Beira, Trancoso e Pinhel.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node --check server.js && node --check lib/namePhonetics.js",
+    "lint": "node --check server.js && node --check lib/namePhonetics.js",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "nunjucks": "^3.2.4"
+  }
+}
