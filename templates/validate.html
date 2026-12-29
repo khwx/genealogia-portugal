@@ -49,10 +49,11 @@
             <div class="split-2">
                 <section class="panel">
                     <h2 class="panel-title">Documento original</h2>
-                    {% if registo.imagem_url %}
-                    <img class="doc-img" id="val-img" src="{{ registo.imagem_url }}" alt="Imagem do assento paroquial">
+                    {% set safeImg = registo.imagem_url | safeUrl %}
+                    {% if safeImg %}
+                    <img class="doc-img" id="val-img" src="{{ safeImg }}" alt="Imagem do assento paroquial">
                     <p class="muted" style="font-size:0.82rem;margin-top:10px">
-                        <a href="{{ registo.imagem_url }}" target="_blank" rel="noopener" class="btn-text">Abrir imagem em tamanho completo</a>
+                        <a href="{{ safeImg }}" target="_blank" rel="noopener noreferrer" class="btn-text">Abrir imagem em tamanho completo</a>
                     </p>
                     {% else %}
                     <div class="muted">Sem imagem associada a este registo.</div>

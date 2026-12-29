@@ -132,6 +132,7 @@
             path.startsWith('/casamentos') ? 'casamentos' :
             path.startsWith('/obitos') ? 'obitos' :
             path.startsWith('/mapa') ? 'mapa' :
+            path.startsWith('/favoritos') ? 'favoritos' :
             path.startsWith('/cobertura') || path.startsWith('/freguesia') ? 'cobertura' : ''
         );
         const links = [
@@ -185,6 +186,7 @@
             <div class="footer-col">
                 <h4>Explorar</h4>
                 <a href="/obitos">Óbitos</a>
+                <a href="/efemerides">Neste dia na história</a>
                 <a href="/padrinhos">Padrinhos e testemunhas</a>
                 <a href="/ligacoes">Possíveis ligações</a>
                 <a href="/family-tree">Árvore genealógica</a>
@@ -194,6 +196,7 @@
             <div class="footer-col">
                 <h4>Dados</h4>
                 <a href="/pessoas">Índice de pessoas</a>
+                <a href="/favoritos" id="gp-fav-footer-link">Caderno de favoritos</a>
                 <a href="/mapa">Mapa das freguesias</a>
                 <a href="/cobertura.html">Cobertura</a>
                 <a href="/stats">Estatísticas</a>
@@ -214,10 +217,98 @@
         <span>Atalho: <span class="mono">Ctrl+K</span> para pesquisa rápida · Confirme sempre no livro original.</span>
     </div>
 </footer>`;
+        updateFavFooterCount();
     }
+
+    const FAV_KEY = 'gp_favoritos_v1';
+
+    function readFavs() {
+        try {
+            const raw = localStorage.getItem(FAV_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function writeFavs(list) {
+        try {
+            localStorage.setItem(FAV_KEY, JSON.stringify(list.slice(0, 500)));
+        } catch (e) {}
+        updateFavFooterCount();
+        try {
+            window.dispatchEvent(new CustomEvent('gp:favorites', { detail: { count: list.length } }));
+        } catch (e) {}
+    }
+
+    function updateFavFooterCount() {
+        const el = document.getElementById('gp-fav-footer-link');
+        if (!el) return;
+        const n = readFavs().length;
+        el.textContent = n > 0 ? `Caderno de favoritos (${n})` : 'Caderno de favoritos';
+    }
+
+    const favorites = {
+        getAll() { return readFavs(); },
+        count() { return readFavs().length; },
+        has(id) {
+            const sid = String(id || '');
+            return readFavs().some(item => String(item.id) === sid);
+        },
+        toggle(record) {
+            if (!record || record.id === undefined || record.id === null) return false;
+            const sid = String(record.id);
+            const list = readFavs();
+            const idx = list.findIndex(item => String(item.id) === sid);
+            if (idx >= 0) {
+                list.splice(idx, 1);
+                writeFavs(list);
+                return false;
+            }
+            list.unshift({
+                id: record.id,
+                nome: record.nome || '',
+                sobrenome: record.sobrenome || '',
+                tipo_registo: record.tipo_registo || 'DEAT',
+                data_nascimento: record.data_nascimento || '',
+                data_casamento: record.data_casamento || '',
+                data_obito: record.data_obito || '',
+                freguesia: record.freguesia || '',
+                concelho: record.concelho || '',
+                pai: record.pai || '',
+                mae: record.mae || '',
+                conjuge: record.conjuge || '',
+                fonte: record.fonte || '',
+                livro: record.livro_id || record.livro || '',
+                pagina: record.pagina || '',
+                nota: '',
+                guardado_em: new Date().toISOString()
+            });
+            writeFavs(list);
+            return true;
+        },
+        setNote(id, note) {
+            const sid = String(id || '');
+            const list = readFavs();
+            const item = list.find(x => String(x.id) === sid);
+            if (!item) return;
+            item.nota = String(note || '').slice(0, 1000);
+            writeFavs(list);
+        },
+        remove(id) {
+            const sid = String(id || '');
+            writeFavs(readFavs().filter(x => String(x.id) !== sid));
+        },
+        clear() {
+            writeFavs([]);
+        }
+    };
 
     const QK_PAGES = [
         { label: 'Pesquisa principal', sub: 'Página inicial', href: '/#pesquisa' },
+        { label: 'Caderno de favoritos', sub: 'Pessoas guardadas e exportação GEDCOM', href: '/favoritos' },
+        { label: 'Neste dia na história', sub: 'Efemérides dos livros paroquiais', href: '/efemerides' },
         { label: 'Batismos', sub: 'Registos de nascimento e batismo', href: '/batismos' },
         { label: 'Casamentos', sub: 'Registos de matrimónio', href: '/casamentos' },
         { label: 'Óbitos', sub: 'Registos de óbito e idades', href: '/obitos' },
@@ -403,6 +494,7 @@
         renderHeader,
         renderFooter,
         openQuickSearch,
+        favorites,
         mountShell
     };
 

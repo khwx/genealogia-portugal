@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caderno de Favoritos — Genealogia Portugal</title>
+    <meta name="description" content="Guarda antepassados encontrados nos livros paroquiais, adiciona notas de investigação e exporta tudo em GEDCOM ou CSV.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+    <style>
+        .fav-item {
+            background: var(--bg2); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px;
+        }
+        .fav-head {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            gap: 12px; flex-wrap: wrap;
+        }
+        .fav-name {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 1.2rem; font-weight: 600; color: var(--text); text-decoration: none;
+        }
+        .fav-name:hover { color: var(--accent-hover); }
+        .fav-meta { color: var(--text2); font-size: 0.86rem; margin-top: 4px; }
+        .fav-note {
+            width: 100%; margin-top: 12px; background: var(--bg);
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            color: var(--text); padding: 9px 12px; font-size: 0.86rem;
+            font-family: inherit; resize: vertical; min-height: 52px;
+        }
+        .fav-note:focus { outline: none; border-color: var(--accent-hover); }
+        .clear-confirm {
+            display: none; align-items: center; gap: 10px;
+            background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.3);
+            border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px;
+            font-size: 0.88rem; color: #fecaca;
+        }
+        .clear-confirm.open { display: flex; flex-wrap: wrap; justify-content: space-between; }
+    </style>
+</head>
+<body>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Investigação pessoal</div>
+                    <h1 class="page-title">Caderno de favoritos</h1>
+                    <p class="page-lead">Os registos guardados ficam apenas neste navegador, sem necessidade de conta. Junta notas e exporta tudo num único ficheiro GEDCOM ou CSV.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-gedcom">Exportar GEDCOM</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-csv">Exportar CSV</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-citations">Copiar citações</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-ask">Limpar lista</button>
+                </div>
+            </div>
+
+            <div class="clear-confirm" id="clear-confirm" role="alert">
+                <span>Tens a certeza que queres remover todas as pessoas guardadas neste navegador?</span>
+                <div style="display:flex;gap:8px">
+                    <button type="button" class="btn btn-danger btn-sm" id="btn-clear-yes">Remover tudo</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-no">Cancelar</button>
+                </div>
+            </div>
+
+            <div class="kpi-strip cols-4">
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="fk-total">0</div>
+                    <div class="kpi-label">Pessoas guardadas</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="fk-birt">0</div>
+                    <div class="kpi-label">Batismos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="fk-marr">0</div>
+                    <div class="kpi-label">Casamentos</div>
+                </div>
+                <div class="kpi-cell">
+                    <div class="kpi-value" id="fk-deat">0</div>
+                    <div class="kpi-label">Óbitos</div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <div class="field grow">
+                    <label for="fav-q">Filtrar no caderno</label>
+                    <input id="fav-q" class="input" type="search" placeholder="Nome, apelido, freguesia ou nota...">
+                </div>
+                <div class="field">
+                    <label for="fav-tipo">Tipo</label>
+                    <select id="fav-tipo" class="select">
+                        <option value="">Todos</option>
+                        <option value="BIRT">Batismos</option>
+                        <option value="MARR">Casamentos</option>
+                        <option value="DEAT">Óbitos</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="fav-list"></div>
+        </div>
+    </main>
+
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+
+        function fullName(r) {
+            return [r.nome, r.sobrenome].filter(Boolean).join(' ') || 'Nome desconhecido';
+        }
+
+        function eventDate(r) {
+            return r.data_obito || r.data_nascimento || r.data_casamento || '';
+        }
+
+        function getFiltered() {
+            const all = GP.favorites.getAll();
+            const q = document.getElementById('fav-q').value.trim().toLowerCase();
+            const tipo = document.getElementById('fav-tipo').value;
+            return all.filter(r => {
+                if (tipo && String(r.tipo_registo || 'DEAT').toUpperCase() !== tipo) return false;
+                if (!q) return true;
+                const hay = [fullName(r), r.freguesia, r.concelho, r.pai, r.mae, r.conjuge, r.nota].join(' ').toLowerCase();
+                return hay.includes(q);
+            });
+        }
+
+        function render() {
+            const all = GP.favorites.getAll();
+            document.getElementById('fk-total').textContent = GP.formatNumber(all.length);
+            document.getElementById('fk-birt').textContent = GP.formatNumber(all.filter(x => x.tipo_registo === 'BIRT').length);
+            document.getElementById('fk-marr').textContent = GP.formatNumber(all.filter(x => x.tipo_registo === 'MARR').length);
+            document.getElementById('fk-deat').textContent = GP.formatNumber(all.filter(x => x.tipo_registo === 'DEAT').length);
+
+            const hasItems = all.length > 0;
+            ['btn-gedcom', 'btn-csv', 'btn-citations', 'btn-clear-ask'].forEach(id => {
+                document.getElementById(id).disabled = !hasItems;
+            });
+
+            const list = getFiltered();
+            const el = document.getElementById('fav-list');
+            if (!all.length) {
+                el.innerHTML = `<div class="state-box">
+                    <h3>O teu caderno ainda está vazio</h3>
+                    <p>Abre qualquer ficha individual e clica em <strong>Guardar</strong> para reunir os teus antepassados aqui.</p>
+                    <p style="margin-top:16px"><a href="/pessoas" class="btn btn-primary btn-sm">Explorar pessoas</a></p>
+                </div>`;
+                return;
+            }
+            if (!list.length) {
+                el.innerHTML = '<div class="state-box"><h3>Sem correspondências</h3><p>Nenhum registo guardado corresponde ao filtro atual.</p></div>';
+                return;
+            }
+
+            el.innerHTML = list.map(r => {
+                const nm = fullName(r);
+                const dt = eventDate(r);
+                const rel = [
+                    r.pai ? `Pai: ${r.pai}` : '',
+                    r.mae ? `Mãe: ${r.mae}` : '',
+                    r.conjuge ? `Cônj.: ${r.conjuge}` : ''
+                ].filter(Boolean).join(' · ');
+                return `<article class="fav-item" data-fav-id="${esc(r.id)}">
+                    <div class="fav-head">
+                        <div>
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                                ${GP.tipoMark(r.tipo_registo)}
+                                <a class="fav-name" href="/pessoa/${encodeURIComponent(r.id)}">${esc(nm)}</a>
+                            </div>
+                            <div class="fav-meta">
+                                ${dt ? `<span class="mono">${esc(GP.formatDate(dt))}</span> · ` : ''}
+                                ${r.freguesia ? `<a href="/freguesia/${encodeURIComponent(r.freguesia)}" class="btn-text">${esc(r.freguesia)}</a>` : 'Freguesia desconhecida'}
+                                ${r.concelho ? ` · ${esc(r.concelho)}` : ''}
+                            </div>
+                            ${rel ? `<div class="fav-meta">${esc(rel)}</div>` : ''}
+                        </div>
+                        <div style="display:flex;gap:8px;flex-shrink:0">
+                            <a href="/pessoa/${encodeURIComponent(r.id)}" class="btn btn-secondary btn-sm">Abrir ficha</a>
+                            <button type="button" class="btn btn-ghost btn-sm" data-rm="${esc(r.id)}">Remover</button>
+                        </div>
+                    </div>
+                    <textarea class="fav-note" data-note="${esc(r.id)}" placeholder="Adicionar nota pessoal de investigação...">${esc(r.nota || '')}</textarea>
+                </article>`;
+            }).join('');
+
+            el.querySelectorAll('[data-rm]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    GP.favorites.remove(btn.dataset.rm);
+                    GP.toast('Registo removido do caderno.');
+                    render();
+                });
+            });
+            el.querySelectorAll('[data-note]').forEach(ta => {
+                ta.addEventListener('change', () => {
+                    GP.favorites.setNote(ta.dataset.note, ta.value);
+                    GP.toast('Nota guardada.', 'success');
+                });
+            });
+        }
+
+        function exportCSV() {
+            const list = getFiltered();
+            if (!list.length) return;
+            const header = ['ID', 'Nome', 'Sobrenome', 'Tipo', 'Data', 'Freguesia', 'Concelho', 'Pai', 'Mae', 'Conjuge', 'Fonte', 'Nota'].map(GP.csvCell).join(',');
+            const lines = list.map(r => [
+                r.id, r.nome, r.sobrenome, GP.tipoLabel(r.tipo_registo), eventDate(r),
+                r.freguesia, r.concelho, r.pai, r.mae, r.conjuge, r.fonte, r.nota
+            ].map(GP.csvCell).join(','));
+            GP.downloadText('favoritos_genealogia_portugal.csv', [header, ...lines].join('\n'), 'text/csv;charset=utf-8');
+            GP.toast('CSV exportado.', 'success');
+        }
+
+        function exportGEDCOM() {
+            const list = getFiltered();
+            if (!list.length) return;
+            const clean = v => String(v || '').replace(/\r?\n/g, ' ').trim();
+            const gedDate = raw => {
+                const s = String(raw || '').trim();
+                const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+                if (m) return `${Number(m[3])} ${months[Number(m[2]) - 1] || ''} ${m[1]}`.replace(/\s+/g, ' ');
+                const my = s.match(/\b(1[4-9]\d{2}|20\d{2})\b/);
+                return my ? my[1] : s;
+            };
+            const splitName = nm => {
+                const parts = clean(nm).split(/\s+/).filter(Boolean);
+                if (parts.length <= 1) return clean(nm);
+                const last = parts.pop();
+                return `${parts.join(' ')} /${last}/`;
+            };
+            const lines = ['0 HEAD', '1 SOUR GenealogiaPortugal', '1 CHAR UTF-8', '1 GEDC', '2 VERS 5.5.1', '2 FORM LINEAGE-LINKED'];
+            let seq = 1;
+            list.forEach(r => {
+                const id = `@I${seq++}@`;
+                const place = [r.freguesia, r.concelho, 'Portugal'].filter(Boolean).join(', ');
+                lines.push(`0 ${id} INDI`);
+                lines.push(`1 NAME ${splitName(fullName(r))}`);
+                if (r.data_nascimento) {
+                    lines.push('1 BIRT');
+                    lines.push(`2 DATE ${gedDate(r.data_nascimento)}`);
+                    if (place) lines.push(`2 PLAC ${place}`);
+                }
+                if (r.data_obito) {
+                    lines.push('1 DEAT');
+                    lines.push(`2 DATE ${gedDate(r.data_obito)}`);
+                    if (place) lines.push(`2 PLAC ${place}`);
+                }
+                if (r.data_casamento) {
+                    lines.push('1 EVEN');
+                    lines.push('2 TYPE Casamento');
+                    lines.push(`2 DATE ${gedDate(r.data_casamento)}`);
+                    if (place) lines.push(`2 PLAC ${place}`);
+                }
+                const notes = [
+                    r.pai ? `Pai: ${clean(r.pai)}` : '',
+                    r.mae ? `Mãe: ${clean(r.mae)}` : '',
+                    r.conjuge ? `Cônjuge: ${clean(r.conjuge)}` : '',
+                    r.fonte ? `Fonte: ${clean(r.fonte)}` : '',
+                    r.nota ? `Nota: ${clean(r.nota)}` : '',
+                    `URL: ${window.location.origin}/pessoa/${encodeURIComponent(r.id)}`
+                ].filter(Boolean);
+                if (notes.length) lines.push(`1 NOTE ${notes.join(' | ')}`);
+            });
+            lines.push('0 TRLR');
+            GP.downloadText('caderno_genealogia_portugal.ged', lines.join('\r\n'), 'text/plain;charset=utf-8');
+            GP.toast('GEDCOM exportado.', 'success');
+        }
+
+        async function copyCitations() {
+            const list = getFiltered();
+            if (!list.length) return;
+            const text = list.map(r => [
+                `Registo de ${GP.tipoLabel(r.tipo_registo)} de ${fullName(r)}`,
+                eventDate(r) ? GP.formatDate(eventDate(r)) : '',
+                r.freguesia || '',
+                r.concelho || '',
+                r.fonte ? `Fonte: ${r.fonte}` : '',
+                `(${window.location.origin}/pessoa/${encodeURIComponent(r.id)})`
+            ].filter(Boolean).join(', ')).join('\n');
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                }
+                GP.toast(`${list.length} citação(ões) copiada(s).`, 'success');
+            } catch (e) {
+                GP.toast('Não foi possível copiar automaticamente.', 'error');
+            }
+        }
+
+        document.getElementById('fav-q').addEventListener('input', render);
+        document.getElementById('fav-tipo').addEventListener('change', render);
+        document.getElementById('btn-csv').addEventListener('click', exportCSV);
+        document.getElementById('btn-gedcom').addEventListener('click', exportGEDCOM);
+        document.getElementById('btn-citations').addEventListener('click', copyCitations);
+        document.getElementById('btn-clear-ask').addEventListener('click', () => {
+            document.getElementById('clear-confirm').classList.add('open');
+        });
+        document.getElementById('btn-clear-no').addEventListener('click', () => {
+            document.getElementById('clear-confirm').classList.remove('open');
+        });
+        document.getElementById('btn-clear-yes').addEventListener('click', () => {
+            GP.favorites.clear();
+            document.getElementById('clear-confirm').classList.remove('open');
+            GP.toast('Caderno limpo.');
+            render();
+        });
+
+        render();
+    </script>
+</body>
+</html>

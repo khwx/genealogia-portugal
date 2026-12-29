@@ -16,6 +16,8 @@ Pesquisa e exploração dos **livros paroquiais de Celorico da Beira, Trancoso e
 - `/batismos`, `/casamentos`, `/obitos` — Arquivos dedicados por tipo de assento
 - `/pessoas` e `/pessoa/:id` — Pesquisa avançada (nome, tipo, concelho, freguesia, anos) e ficha completa com **cópia de citação**, **impressão** e **exportação GEDCOM**
 - `/freguesia/:nome` — Perfil de freguesia (totais, séculos, mapa, top apelidos e amostra de registos)
+- `/favoritos` — Caderno pessoal de investigação (localStorage) com notas e exportação conjunta em GEDCOM/CSV
+- `/efemerides` — Registos históricos ocorridos no mesmo dia e mês em séculos passados
 - `/padrinhos` — Pesquisa de padrinhos, madrinhas e testemunhas
 - `/ligacoes` — Possíveis ligações entre batismo, casamento e óbito
 - `/guia` — Testador interativo de variantes fonéticas e glossário de termos antigos

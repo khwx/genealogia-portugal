@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neste Dia na História — Genealogia Portugal</title>
+    <meta name="description" content="Descobre batismos, casamentos e óbitos ocorridos nesta data nos livros paroquiais de Celorico da Beira, Trancoso e Pinhel ao longo dos séculos.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/archive.css">
+    <style>
+        .ef-group { margin-bottom: 24px; }
+        .ef-year {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 1.3rem; font-weight: 600; color: var(--text);
+            padding-bottom: 8px; margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex; justify-content: space-between; align-items: baseline;
+        }
+        .ef-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            padding: 12px 14px; background: var(--bg2);
+            border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+            margin-bottom: 8px; flex-wrap: wrap;
+        }
+        .ef-name {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-weight: 600; font-size: 1.02rem; color: var(--text); text-decoration: none;
+        }
+        .ef-name:hover { color: var(--accent-hover); }
+    </style>
+</head>
+<body>
+    <div id="gp-header"></div>
+
+    <main class="page-main">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <div class="eyebrow">Efemérides do arquivo</div>
+                    <h1 class="page-title" id="ef-title">Neste dia na história</h1>
+                    <p class="page-lead">Batismos, casamentos e óbitos registados exatamente no mesmo dia e mês em anos históricos de Celorico da Beira, Trancoso e Pinhel.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="ef-today">Ir para hoje</button>
+                    <a href="/favoritos" class="btn btn-ghost btn-sm">Ver favoritos</a>
+                </div>
+            </div>
+
+            <form class="filter-bar" id="ef-form">
+                <div class="field" style="max-width:110px">
+                    <label for="ef-dia">Dia</label>
+                    <input id="ef-dia" class="input mono" type="number" min="1" max="31">
+                </div>
+                <div class="field">
+                    <label for="ef-mes">Mês</label>
+                    <select id="ef-mes" class="select">
+                        <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+                        <option value="3">Março</option><option value="4">Abril</option>
+                        <option value="5">Maio</option><option value="6">Junho</option>
+                        <option value="7">Julho</option><option value="8">Agosto</option>
+                        <option value="9">Setembro</option><option value="10">Outubro</option>
+                        <option value="11">Novembro</option><option value="12">Dezembro</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="ef-tipo">Tipo</label>
+                    <select id="ef-tipo" class="select">
+                        <option value="">Todos os tipos</option>
+                        <option value="BIRT">Batismos</option>
+                        <option value="MARR">Casamentos</option>
+                        <option value="DEAT">Óbitos</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Consultar data</button>
+            </form>
+
+            <p class="muted" style="font-size:0.86rem;margin-bottom:14px" id="ef-meta">A preparar consulta...</p>
+            <div id="ef-results">
+                <div class="state-box"><div class="spinner"></div>A procurar acontecimentos históricos nesta data...</div>
+            </div>
+        </div>
+    </main>
+
+    <div id="gp-footer"></div>
+    <script src="/js/archive.js"></script>
+    <script>
+        const esc = GP.escapeHtml;
+        const MESES = ['', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+        let allRows = [];
+
+        function setToday() {
+            const now = new Date();
+            document.getElementById('ef-dia').value = now.getDate();
+            document.getElementById('ef-mes').value = now.getMonth() + 1;
+        }
+
+        function render() {
+            const tipo = document.getElementById('ef-tipo').value;
+            const dia = Number(document.getElementById('ef-dia').value) || 1;
+            const mes = Number(document.getElementById('ef-mes').value) || 1;
+            document.getElementById('ef-title').textContent = `${dia} de ${MESES[mes] || ''} na história`;
+
+            const filtered = allRows.filter(r => !tipo || String(r.tipo_registo || 'DEAT').toUpperCase() === tipo);
+            const box = document.getElementById('ef-results');
+            if (!filtered.length) {
+                box.innerHTML = `<div class="state-box"><h3>Sem registos nesta amostra</h3><p>Não foram encontrados assentos exatamente a ${dia} de ${MESES[mes] || ''} nos anos históricos consultados. Experimenta outro dia ou tipo de registo.</p></div>`;
+                return;
+            }
+
+            const byYear = {};
+            filtered.forEach(r => {
+                const yr = r._ano || String(r.data_obito || r.data_nascimento || r.data_casamento || '').slice(0, 4) || '—';
+                byYear[yr] = byYear[yr] || [];
+                byYear[yr].push(r);
+            });
+            const curYear = new Date().getFullYear();
+            const years = Object.keys(byYear).sort((a, b) => Number(a) - Number(b));
+
+            box.innerHTML = years.map(y => {
+                const diff = Number(y) > 1000 ? `há ${curYear - Number(y)} anos` : '';
+                return `<section class="ef-group">
+                    <h2 class="ef-year"><span>${esc(y)}</span><span class="mono muted" style="font-size:0.8rem">${esc(diff)}</span></h2>
+                    ${byYear[y].map(r => {
+                        const nm = [r.nome, r.sobrenome].filter(Boolean).join(' ') || 'Nome desconhecido';
+                        const saved = GP.favorites.has(r.id);
+                        return `<div class="ef-row">
+                            <div>
+                                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                                    ${GP.tipoMark(r.tipo_registo)}
+                                    <a class="ef-name" href="/pessoa/${encodeURIComponent(r.id)}">${esc(nm)}</a>
+                                </div>
+                                <div class="muted" style="font-size:0.84rem;margin-top:3px">
+                                    ${r.freguesia ? `<a href="/freguesia/${encodeURIComponent(r.freguesia)}" class="btn-text">${esc(r.freguesia)}</a>` : '—'}
+                                    ${r.concelho ? ` · ${esc(r.concelho)}` : ''}
+                                    ${r.pai ? ` · Filho(a) de ${esc(r.pai)}` : ''}
+                                </div>
+                            </div>
+                            <button type="button" class="btn ${saved ? 'btn-secondary' : 'btn-ghost'} btn-sm" data-save="${esc(r.id)}">${saved ? 'Guardado' : 'Guardar'}</button>
+                        </div>`;
+                    }).join('')}
+                </section>`;
+            }).join('');
+
+            box.querySelectorAll('[data-save]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const rec = allRows.find(x => String(x.id) === String(btn.dataset.save));
+                    if (!rec) return;
+                    const added = GP.favorites.toggle(rec);
+                    btn.textContent = added ? 'Guardado' : 'Guardar';
+                    btn.className = `btn ${added ? 'btn-secondary' : 'btn-ghost'} btn-sm`;
+                    GP.toast(added ? 'Guardado no caderno de favoritos.' : 'Removido dos favoritos.', added ? 'success' : '');
+                });
+            });
+        }
+
+        async function load() {
+            const dia = Math.max(1, Math.min(31, Number(document.getElementById('ef-dia').value) || 1));
+            const mes = Math.max(1, Math.min(12, Number(document.getElementById('ef-mes').value) || 1));
+            GP.setProgress(30);
+            document.getElementById('ef-results').innerHTML = '<div class="state-box"><div class="spinner"></div>A consultar efemérides...</div>';
+            try {
+                const res = await fetch(`/api/efemerides?mes=${mes}&dia=${dia}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                allRows = Array.isArray(data.registos) ? data.registos : [];
+                document.getElementById('ef-meta').textContent = `${GP.formatNumber(allRows.length)} registo(s) encontrado(s) em ${data.anos_consultados || 0} anos históricos.`;
+                render();
+            } catch (e) {
+                document.getElementById('ef-meta').textContent = 'Não foi possível consultar a base de dados neste momento.';
+                document.getElementById('ef-results').innerHTML = `<div class="state-box"><h3>Indisponível temporariamente</h3><p>Não foi possível obter as efemérides agora.</p><p style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" id="ef-retry">Tentar novamente</button></p></div>`;
+                document.getElementById('ef-retry').addEventListener('click', load);
+            } finally {
+                GP.setProgress(100);
+            }
+        }
+
+        document.getElementById('ef-form').addEventListener('submit', e => { e.preventDefault(); load(); });
+        document.getElementById('ef-tipo').addEventListener('change', render);
+        document.getElementById('ef-today').addEventListener('click', () => { setToday(); load(); });
+        setToday();
+        load();
+    </script>
+</body>
+</html>

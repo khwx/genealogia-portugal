@@ -44,7 +44,29 @@ const SUPABASE_HEADERS = {
   'Content-Type': 'application/json',
 };
 
+const WRITE_ATTEMPTS = new Map();
+const WRITE_WINDOW_MS = 5 * 60 * 1000;
+const WRITE_MAX_ATTEMPTS = 20;
+
+function checkWriteRateLimit(req, res) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const key = fwd || req.ip || 'unknown';
+  const now = Date.now();
+  const entry = WRITE_ATTEMPTS.get(key);
+  if (!entry || now - entry.start > WRITE_WINDOW_MS) {
+    WRITE_ATTEMPTS.set(key, { start: now, count: 1 });
+    return true;
+  }
+  entry.count += 1;
+  if (entry.count > WRITE_MAX_ATTEMPTS) {
+    res.status(429).json({ error: 'Demasiadas tentativas. Aguarda alguns minutos.' });
+    return false;
+  }
+  return true;
+}
+
 function requireWriteAccess(req, res, next) {
+  if (!checkWriteRateLimit(req, res)) return undefined;
   if (!HAS_WRITE_KEY) {
     return res.status(403).json({
       error: 'Edição desativada: SUPABASE_SECRET_KEY não configurada no servidor.',
@@ -101,7 +123,26 @@ function cacheSet(key, data) {
 }
 
 const app = express();
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 app.use(express.json({ limit: '100kb' }));
+
+function safeUrl(raw) {
+  if (!raw) return '';
+  const s = String(raw).trim();
+  if (!s) return '';
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+  } catch {}
+  return '';
+}
 
 // Configure Nunjucks (Jinja2-compatible) for existing templates/
 const njkEnv = nunjucks.configure(path.join(ROOT, 'templates'), {
@@ -109,6 +150,7 @@ const njkEnv = nunjucks.configure(path.join(ROOT, 'templates'), {
   express: app,
   noCache: false,
 });
+njkEnv.addFilter('safeUrl', safeUrl);
 njkEnv.addFilter('tojson', (value) =>
   njkEnv.filters.safe(
     JSON.stringify(value)
@@ -221,6 +263,8 @@ app.get('/family-tree', (req, res) => res.render('family_tree.html'));
 app.get('/casamentos', (req, res) => res.render('casamentos.html'));
 app.get('/batismos', (req, res) => res.render('batismos.html'));
 app.get('/obitos', (req, res) => res.render('obitos.html'));
+app.get('/favoritos', (req, res) => res.render('favoritos.html'));
+app.get('/efemerides', (req, res) => res.render('efemerides.html'));
 app.get('/padrinhos', (req, res) => res.render('padrinhos.html'));
 app.get('/ligacoes', (req, res) => res.render('ligacoes.html'));
 app.get('/guia', (req, res) => res.render('guia.html'));
@@ -287,6 +331,8 @@ app.get('/sitemap.xml', (req, res) => {
     '/batismos',
     '/casamentos',
     '/obitos',
+    '/favoritos',
+    '/efemerides',
     '/pessoas',
     '/family-tree',
     '/apelidos',
@@ -325,6 +371,50 @@ app.get('/robots.txt', (req, res) => {
   const baseUrl = String(process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   return res.send(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`);
+});
+
+app.get('/api/efemerides', async (req, res) => {
+  const mes = Math.max(1, Math.min(12, parseInt(req.query.mes, 10) || (new Date().getMonth() + 1)));
+  const dia = Math.max(1, Math.min(31, parseInt(req.query.dia, 10) || new Date().getDate()));
+  const mm = String(mes).padStart(2, '0');
+  const dd = String(dia).padStart(2, '0');
+  const years = [1910, 1905, 1900, 1895, 1890, 1885, 1880, 1875, 1870, 1860, 1850, 1840, 1830, 1820, 1810, 1800, 1790, 1780, 1770, 1760, 1750, 1725, 1700];
+  const dateList = years.map((y) => `${y}-${mm}-${dd}`).join(',');
+  const cacheKey = `efemerides_${mm}_${dd}`;
+  const cached = cacheGet(cacheKey);
+  if (cached) return res.json(cached);
+
+  const cols = 'id,nome,sobrenome,freguesia,concelho,tipo_registo,data_nascimento,data_casamento,data_obito,pai,mae,conjuge,fonte';
+  try {
+    const queries = [
+      sbFetch(`${SUPABASE_URL}/rest/v1/pessoas?select=${cols}&data_nascimento=in.(${dateList})&limit=25`, { timeoutMs: 12000 }),
+      sbFetch(`${SUPABASE_URL}/rest/v1/pessoas?select=${cols}&data_casamento=in.(${dateList})&limit=25`, { timeoutMs: 12000 }),
+      sbFetch(`${SUPABASE_URL}/rest/v1/pessoas?select=${cols}&data_obito=in.(${dateList})&limit=25`, { timeoutMs: 12000 }),
+    ];
+    const results = await Promise.all(queries);
+    const seen = new Set();
+    const registos = [];
+    for (let i = 0; i < results.length; i += 1) {
+      const r = results[i];
+      if (!r.ok) continue;
+      const rows = await r.json();
+      if (!Array.isArray(rows)) continue;
+      for (const row of rows) {
+        if (!row || seen.has(String(row.id))) continue;
+        seen.add(String(row.id));
+        const dStr = i === 0 ? row.data_nascimento : (i === 1 ? row.data_casamento : row.data_obito);
+        const yr = dStr ? String(dStr).slice(0, 4) : '';
+        registos.push({ ...row, _ano: yr });
+      }
+    }
+    registos.sort((a, b) => (Number(a._ano) || 0) - (Number(b._ano) || 0));
+    const payload = { mes, dia, anos_consultados: years.length, total: registos.length, registos };
+    if (registos.length > 0) cacheSet(cacheKey, payload);
+    return res.json(payload);
+  } catch (err) {
+    console.error('[/api/efemerides] error:', err.message);
+    return res.status(502).json({ error: 'Não foi possível consultar as efemérides neste momento.' });
+  }
 });
 function summarizeAggregates() {
   if (!AGGREGATES) {
@@ -435,10 +525,15 @@ app.get('/validar', async (req, res) => {
 app.get('/api/livros', async (req, res) => {
   try {
     const resp = await sbFetch(SUPABASE_URL + '/rest/v1/livros?order=freguesia.asc');
+    if (!resp.ok) {
+      console.error('[/api/livros] upstream status:', resp.status);
+      return res.status(resp.status >= 500 ? 502 : resp.status).json({ error: 'Não foi possível carregar os livros.' });
+    }
     const data = await resp.json();
-    return res.status(resp.status).json(data);
+    return res.json(data);
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    console.error('[/api/livros] error:', err.message);
+    return res.status(500).json({ error: 'Erro interno ao consultar os livros.' });
   }
 });
 
@@ -469,11 +564,13 @@ app.patch('/api/livros/:livroId', requireWriteAccess, async (req, res) => {
       body: JSON.stringify(payload),
     });
     if (!resp.ok) {
-      return res.status(resp.status).json({ error: 'Falha ao atualizar livro' });
+      console.error('[PATCH /api/livros] upstream status:', resp.status);
+      return res.status(resp.status >= 500 ? 502 : resp.status).json({ error: 'Falha ao atualizar livro' });
     }
     return res.json({ status: 'ok' });
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    console.error('[PATCH /api/livros] error:', err.message);
+    return res.status(500).json({ error: 'Erro interno ao atualizar livro.' });
   }
 });
 
@@ -546,7 +643,8 @@ app.get('/api/mapa', async (req, res) => {
     cacheSet('mapa', mapData);
     return res.json(mapData);
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    console.error('[/api/mapa] error:', err.message);
+    return res.status(500).json({ error: 'Erro interno ao carregar o mapa.' });
   }
 });
 
@@ -593,7 +691,8 @@ app.get('/api/seculos', async (req, res) => {
     cacheSet('seculos', payload);
     return res.json(payload);
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    console.error('[/api/seculos] error:', err.message);
+    return res.status(500).json({ error: 'Erro interno ao carregar séculos.' });
   }
 });
 
@@ -640,7 +739,8 @@ app.get('/api/decadas', async (req, res) => {
     cacheSet('decadas', payload);
     return res.json(payload);
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    console.error('[/api/decadas] error:', err.message);
+    return res.status(500).json({ error: 'Erro interno ao carregar décadas.' });
   }
 });
 
@@ -715,7 +815,8 @@ app.get('/api/apelidos/:nome', async (req, res) => {
     cacheSet(cacheKey, payload);
     return res.json(payload);
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    console.error('[/api/apelidos/:nome] error:', err.message);
+    return res.status(500).json({ error: 'Erro interno ao consultar o apelido.' });
   }
 });
 
@@ -770,7 +871,8 @@ app.post('/api/validar', requireWriteAccess, async (req, res) => {
     });
     return res.json({ success: resp.status === 200 || resp.status === 204 });
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    console.error('[/api/validar] error:', err.message);
+    return res.status(500).json({ error: 'Erro interno ao guardar validação.' });
   }
 });
 
@@ -798,7 +900,7 @@ app.get('/api/pessoas', async (req, res) => {
       const pageNum = parseInt(req.query.page, 10);
       offset = !Number.isNaN(pageNum) && pageNum > 1 ? (pageNum - 1) * limit : 0;
     }
-    offset = Math.max(0, offset);
+    offset = Math.max(0, Math.min(offset, 500000));
 
     const LIST_COLS =
       'id,nome,sobrenome,freguesia,concelho,data_nascimento,data_casamento,' +
@@ -854,7 +956,8 @@ app.get('/api/pessoas', async (req, res) => {
     const resp = await sbFetch(url, { timeoutMs: 30000 });
     if (!resp.ok) {
       const text = await resp.text();
-      return res.status(resp.status).json({ error: text.slice(0, 300) });
+      console.error('[/api/pessoas] upstream status:', resp.status, text.slice(0, 200));
+      return res.status(resp.status >= 500 ? 502 : resp.status).json({ error: 'Erro ao consultar registos na base de dados.' });
     }
     const data = await resp.json();
 
@@ -884,7 +987,8 @@ app.get('/api/pessoas', async (req, res) => {
     }
     return res.json(data);
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    console.error('[/api/pessoas] error:', err.message);
+    return res.status(500).json({ error: 'Erro interno ao pesquisar registos.' });
   }
 });
 
@@ -986,7 +1090,7 @@ app.get('/api/pessoa/:pid/familia', async (req, res) => {
 
 app.get('/api/variantes', (req, res) => {
   try {
-    const q = String(req.query.q || '').trim();
+    const q = String(req.query.q || '').trim().slice(0, 120);
     if (!q) return res.json({ query: q, variants: [], soundex: '' });
     return res.json({
       query: q,
@@ -994,7 +1098,8 @@ app.get('/api/variantes', (req, res) => {
       soundex: namePhonetics.soundexPt(q),
     });
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    console.error('[/api/variantes] error:', err.message);
+    return res.status(500).json({ error: 'Erro interno ao gerar variantes.' });
   }
 });
 

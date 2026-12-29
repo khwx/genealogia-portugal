@@ -8,6 +8,7 @@
     "dev": "node server.js",
     "build": "node --check server.js && node --check utils/namePhonetics.js",
     "lint": "node --check server.js && node --check utils/namePhonetics.js",
+    "test": "node --test tests/smoke.test.js",
     "start": "node server.js"
   },
   "dependencies": {

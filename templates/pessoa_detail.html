@@ -140,13 +140,20 @@
                 ].filter(Boolean).join(' · ');
 
                 const actions = document.getElementById('pd-actions');
+                const isFav = GP.favorites.has(p.id);
                 actions.innerHTML = `<a href="/arvore/${encodeURIComponent(p.id)}" class="btn btn-primary btn-sm">Explorar árvore</a>` +
+                    `<button type="button" class="btn btn-secondary btn-sm" id="btn-fav">${isFav ? 'Guardado' : 'Guardar'}</button>` +
                     `<button type="button" class="btn btn-secondary btn-sm" id="btn-copy-cit">Copiar citação</button>` +
                     `<button type="button" class="btn btn-secondary btn-sm" id="btn-gedcom">Exportar GEDCOM</button>` +
                     `<button type="button" class="btn btn-secondary btn-sm" id="btn-print">Imprimir</button>` +
                     (imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Imagem original</a>` : '') +
                     `<a href="/pessoas" class="btn btn-ghost btn-sm">Voltar à lista</a>`;
 
+                document.getElementById('btn-fav').addEventListener('click', () => {
+                    const added = GP.favorites.toggle(p);
+                    document.getElementById('btn-fav').textContent = added ? 'Guardado' : 'Guardar';
+                    GP.toast(added ? 'Pessoa guardada no caderno de favoritos.' : 'Removida do caderno de favoritos.', added ? 'success' : '');
+                });
                 document.getElementById('btn-print').addEventListener('click', () => window.print());
 
                 document.getElementById('btn-copy-cit').addEventListener('click', async () => {
