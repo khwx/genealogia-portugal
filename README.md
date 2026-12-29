@@ -5,10 +5,10 @@ Pesquisa e exploração dos **livros paroquiais de Celorico da Beira, Trancoso e
 **Site:** https://genealogia-portugal.vercel.app
 
 ## Arquivo atual
-- **Base de dados pública (leitura):** 225.184 registos · 101 freguesias · 3 concelhos
-  - **Celorico da Beira:** 126.056 registos
-  - **Trancoso:** 90.145 registos
-  - **Pinhel:** 8.983 registos
+- **Base de dados pública (leitura):** 297.755 registos · 105 freguesias · 3 concelhos
+  - **Celorico da Beira:** 126.056 registos (69.058 batismos · 21.293 casamentos · 35.705 óbitos)
+  - **Trancoso:** 90.145 registos (50.773 batismos · 25.876 casamentos · 13.496 óbitos)
+  - **Pinhel:** 81.554 registos (52.321 batismos · 20.183 casamentos · 9.050 óbitos)
 - **Tipos:** Batismos (`BIRT`), Casamentos (`MARR`) e Óbitos (`DEAT`)
 
 ## Páginas disponíveis

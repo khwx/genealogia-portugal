@@ -170,11 +170,13 @@
                         <td class="muted">${esc(rel)}</td>
                         <td style="text-align:right;white-space:nowrap">
                             <a href="/pessoa/${encodeURIComponent(r.id)}" class="btn-text">Ficha</a> ·
-                            <a href="/arvore/${encodeURIComponent(r.id)}" class="btn-text">Árvore</a>
+                            <a href="/arvore/${encodeURIComponent(r.id)}" class="btn-text">Árvore</a> ·
+                            ${GP.favButtonHtml(r.id, true)}
                         </td>
                     </tr>`;
                 }).join('')}</tbody>
             </table></div>`;
+            GP.bindFavButtons(el, () => lastRows);
         }
 
         function renderPager() {

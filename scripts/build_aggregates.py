@@ -208,7 +208,10 @@ def escrever(data, destino=OUT):
         f"DATA = json.loads({json.dumps(json.dumps(data, ensure_ascii=False))})\n"
     )
     destino.write_text(corpo, encoding="utf-8")
-    return destino
+    json_destino = destino.parent.parent / "data" / "aggregates_data.json"
+    json_destino.parent.mkdir(parents=True, exist_ok=True)
+    json_destino.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return destino, json_destino
 
 
 def main():
@@ -220,8 +223,9 @@ def main():
     if dry:
         print("--dry-run: nada escrito.")
         return
-    destino = escrever(data)
+    destino, json_destino = escrever(data)
     print(f"Escrito {destino} ({destino.stat().st_size / 1024:.0f} KB)")
+    print(f"Escrito {json_destino} ({json_destino.stat().st_size / 1024:.0f} KB)")
 
 
 if __name__ == "__main__":

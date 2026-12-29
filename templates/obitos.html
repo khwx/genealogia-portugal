@@ -165,9 +165,11 @@
                         <div class="record-card-foot">
                             <a href="/pessoa/${encodeURIComponent(r.id)}" class="btn-text">Ver ficha</a>
                             ${img ? `<a href="${esc(img)}" target="_blank" rel="noopener" class="btn-text">Imagem original</a>` : ''}
+                            ${GP.favButtonHtml(r.id, true)}
                         </div>
                     </article>`;
                 }).join('')}</div>`;
+                GP.bindFavButtons(wrap, () => lastRows);
                 return;
             }
             wrap.innerHTML = `<div class="table-wrap"><table class="data-table">
@@ -186,10 +188,12 @@
                         <td style="white-space:nowrap;text-align:right">
                             <a href="/pessoa/${encodeURIComponent(r.id)}" class="btn-text">Ficha</a>
                             ${img ? ` · <a href="${esc(img)}" target="_blank" rel="noopener" class="btn-text">Imagem</a>` : ''}
+                            · ${GP.favButtonHtml(r.id, true)}
                         </td>
                     </tr>`;
                 }).join('')}</tbody>
             </table></div>`;
+            GP.bindFavButtons(wrap, () => lastRows);
         }
 
         function renderPager() {

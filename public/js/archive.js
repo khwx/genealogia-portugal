@@ -476,6 +476,33 @@
         renderFooter();
     }
 
+    function favButtonHtml(id, compact) {
+        const saved = favorites.has(id);
+        const cls = compact ? 'btn-text' : `btn ${saved ? 'btn-secondary' : 'btn-ghost'} btn-sm`;
+        return `<button type="button" class="${cls}" data-gp-fav="${escapeHtml(id)}" aria-pressed="${saved}">${saved ? 'Guardado' : 'Guardar'}</button>`;
+    }
+
+    function bindFavButtons(container, getRows) {
+        if (!container) return;
+        container.querySelectorAll('[data-gp-fav]').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                const id = btn.getAttribute('data-gp-fav');
+                const rows = typeof getRows === 'function' ? getRows() : [];
+                const rec = (Array.isArray(rows) ? rows : []).find(x => String(x.id) === String(id));
+                if (!rec) return;
+                const added = favorites.toggle(rec);
+                btn.textContent = added ? 'Guardado' : 'Guardar';
+                btn.setAttribute('aria-pressed', String(added));
+                if (!btn.classList.contains('btn-text')) {
+                    btn.className = `btn ${added ? 'btn-secondary' : 'btn-ghost'} btn-sm`;
+                }
+                toast(added ? 'Guardado no caderno de favoritos.' : 'Removido dos favoritos.', added ? 'success' : '');
+            });
+        });
+    }
+
     window.GP = {
         SUPABASE_URL,
         SUPABASE_KEY,
@@ -495,6 +522,8 @@
         renderFooter,
         openQuickSearch,
         favorites,
+        favButtonHtml,
+        bindFavButtons,
         mountShell
     };
 
