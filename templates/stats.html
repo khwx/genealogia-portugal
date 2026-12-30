@@ -79,6 +79,41 @@
                 <div class="bar-list" id="chart-idades"><div class="muted">A carregar...</div></div>
             </section>
 
+            <section class="panel" id="panel-completude">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+                    <h2 class="panel-title" style="margin-bottom:0">Estado de completude e lacunas</h2>
+                    <a href="/cobertura.html" class="btn-text">Abrir inventário completo →</a>
+                </div>
+                <div class="kpi-strip" style="margin-bottom:20px">
+                    <div class="kpi-cell">
+                        <div class="kpi-value" id="st-com-data">—</div>
+                        <div class="kpi-label" id="st-com-data-lbl">Com século identificado</div>
+                    </div>
+                    <div class="kpi-cell">
+                        <div class="kpi-value" id="st-completas">—</div>
+                        <div class="kpi-label">Freguesias completas (B+M+O)</div>
+                    </div>
+                    <div class="kpi-cell">
+                        <div class="kpi-value" id="st-incompletas">—</div>
+                        <div class="kpi-label"><a href="/cobertura.html?estado=incompletas" class="btn-text">Com tipo em falta</a></div>
+                    </div>
+                    <div class="kpi-cell">
+                        <div class="kpi-value" id="st-sem-coords">—</div>
+                        <div class="kpi-label"><a href="/cobertura.html?estado=sem_coords" class="btn-text">Sem coordenadas no mapa</a></div>
+                    </div>
+                </div>
+                <div class="split-2">
+                    <div>
+                        <div class="section-label">Freguesias com algum tipo em falta</div>
+                        <div id="list-incompletas" class="muted" style="font-size:0.88rem">A carregar...</div>
+                    </div>
+                    <div>
+                        <div class="section-label">Freguesias sem coordenadas no mapa</div>
+                        <div id="list-sem-coords" class="muted" style="font-size:0.88rem">A carregar...</div>
+                    </div>
+                </div>
+            </section>
+
             <p class="subtle mono" style="font-size:0.78rem;text-align:right" id="st-updated"></p>
         </div>
     </main>
@@ -176,6 +211,34 @@
                     : Object.entries(idadesRaw).map(([label, value]) => ({ label, value: Number(value || 0) })))
                     .sort((a, b) => (parseInt(a.label, 10) || 0) - (parseInt(b.label, 10) || 0));
                 renderBars('chart-idades', idades);
+
+                const totalLinhas = Number(resumo.linhas || 0);
+                const comData = Number(resumo.com_data || 0);
+                const pctData = totalLinhas > 0 ? ((comData / totalLinhas) * 100).toFixed(1).replace('.', ',') : '0';
+                document.getElementById('st-com-data').textContent = fmt(comData);
+                document.getElementById('st-com-data-lbl').textContent = `Com século identificado (${pctData}%)`;
+                document.getElementById('st-completas').textContent = `${fmt(resumo.completas_total || 0)} / ${fmt(resumo.freguesias || 0)}`;
+                document.getElementById('st-incompletas').textContent = fmt(resumo.incompletas_total || 0);
+                document.getElementById('st-sem-coords').textContent = fmt(resumo.sem_coords_total || 0);
+
+                const tipoPt = { BIRT: 'Batismos', MARR: 'Casamentos', DEAT: 'Óbitos' };
+                const incomp = Array.isArray(resumo.incompletas_lista) ? resumo.incompletas_lista : [];
+                document.getElementById('list-incompletas').innerHTML = incomp.length
+                    ? incomp.map(item => `
+                        <div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border-subtle)">
+                            <span><a href="/freguesia/${encodeURIComponent(item.freguesia)}" class="btn-text">${esc(item.freguesia)}</a> <span class="subtle">(${esc(item.concelho)})</span></span>
+                            <span class="mono subtle" style="font-size:0.78rem;white-space:nowrap">falta ${esc((item.faltam || []).map(t => tipoPt[t] || t).join(', '))}</span>
+                        </div>`).join('')
+                    : 'Todas as freguesias têm batismos, casamentos e óbitos.';
+
+                const semC = Array.isArray(resumo.sem_coords_lista) ? resumo.sem_coords_lista : [];
+                document.getElementById('list-sem-coords').innerHTML = semC.length
+                    ? semC.map(item => `
+                        <div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border-subtle)">
+                            <span><a href="/freguesia/${encodeURIComponent(item.freguesia)}" class="btn-text">${esc(item.freguesia)}</a> <span class="subtle">(${esc(item.concelho)})</span></span>
+                            <span class="mono subtle" style="font-size:0.78rem;white-space:nowrap">${fmt(item.count)} reg.</span>
+                        </div>`).join('')
+                    : 'Todas as freguesias estão localizadas no mapa.';
             } catch (e) {
                 GP.toast('Não foi possível carregar todas as estatísticas.', 'error');
             } finally {

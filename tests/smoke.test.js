@@ -60,7 +60,20 @@ test('Express routes, SEO endpoints, headers, and write guards work as expected'
     assert.ok(resumo.linhas > 0);
     assert.ok(resumo.freguesias > 0);
     assert.ok(resumo.concelhos && resumo.concelhos['Celorico da Beira'] > 0);
-    assert.ok(resumo.tipos && resumo.tipos.BIRT > 0 && resumo.tipos.DEAT > 0);
+    assert.ok(resumo.concelhos['Trancoso'] > 0);
+    assert.ok(resumo.concelhos['Pinhel'] > 0);
+    assert.ok(resumo.tipos && resumo.tipos.BIRT > 0 && resumo.tipos.MARR > 0 && resumo.tipos.DEAT > 0);
+    assert.ok(resumo.concelho_detalhes && resumo.concelho_detalhes['Pinhel']);
+    assert.ok(resumo.concelho_detalhes['Pinhel'].tipos.BIRT > 0);
+    assert.ok(resumo.concelho_detalhes['Pinhel'].tipos.MARR > 0);
+    assert.ok(resumo.concelho_detalhes['Pinhel'].tipos.DEAT > 0);
+    assert.ok(resumo.com_data > 0);
+    assert.equal(typeof resumo.incompletas_total, 'number');
+    assert.equal(typeof resumo.sem_coords_total, 'number');
+
+    const mapa = await (await fetch(`${baseUrl}/api/mapa`)).json();
+    assert.ok(Array.isArray(mapa) && mapa.length > 0);
+    assert.equal(typeof mapa[0].has_coords, 'boolean');
 
     const rapa = await (await fetch(`${baseUrl}/api/freguesias/Rapa`)).json();
     assert.equal(rapa.freguesia, 'Rapa');

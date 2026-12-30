@@ -196,6 +196,7 @@ function montarMapa(freguesiaStats) {
       freguesia: f,
       concelho: st.concelho || 'Celorico da Beira',
       coords: coord,
+      has_coords: Array.isArray(coord) && coord.length === 2,
       count: st.count || 0,
       periodos: st.periodos || {},
       counts_tipo: st.tipos || {},
@@ -208,6 +209,7 @@ function montarMapa(freguesiaStats) {
         freguesia: f,
         concelho: st.concelho || 'Celorico da Beira',
         coords: null,
+        has_coords: false,
         count: st.count || 0,
         periodos: st.periodos || {},
         counts_tipo: st.tipos || {},
@@ -422,33 +424,105 @@ function summarizeAggregates() {
       linhas: 0,
       freguesias: 0,
       concelhos: {},
+      concelho_detalhes: {},
       tipos: {},
       seculos: {},
       por_freguesia: {},
+      com_data: 0,
+      sem_data: 0,
+      completas_total: 0,
+      incompletas_total: 0,
+      incompletas_lista: [],
+      sem_coords_total: 0,
+      sem_coords_lista: [],
       gerado_em: null,
     };
   }
   const fStats = AGGREGATES.freguesia_stats || {};
   const concelhos = {};
+  const concelhoDetalhes = {};
   const tipos = {};
   const porFreg = {};
+  const incompletasLista = [];
+  const semCoordsLista = [];
+  let completasTotal = 0;
+
   for (const [freg, info] of Object.entries(fStats)) {
     const cnt = Number(info.count || 0);
     porFreg[freg] = cnt;
     const conc = info.concelho || 'Celorico da Beira';
     concelhos[conc] = (concelhos[conc] || 0) + cnt;
+
+    if (!concelhoDetalhes[conc]) {
+      concelhoDetalhes[conc] = {
+        total: 0,
+        freguesias: 0,
+        tipos: { BIRT: 0, MARR: 0, DEAT: 0 },
+        com_tipo: { BIRT: 0, MARR: 0, DEAT: 0 },
+        completas: 0,
+        incompletas: 0,
+        sem_coords: 0,
+      };
+    }
+    const cd = concelhoDetalhes[conc];
+    cd.total += cnt;
+    cd.freguesias += 1;
+
     const infoTipos = info.tipos || {};
+    const birt = Number(infoTipos.BIRT || 0);
+    const marr = Number(infoTipos.MARR || 0);
+    const deat = Number(infoTipos.DEAT || 0);
     for (const [t, tv] of Object.entries(infoTipos)) {
-      tipos[t] = (tipos[t] || 0) + Number(tv || 0);
+      const n = Number(tv || 0);
+      tipos[t] = (tipos[t] || 0) + n;
+      if (t in cd.tipos) cd.tipos[t] += n;
+    }
+    if (birt > 0) cd.com_tipo.BIRT += 1;
+    if (marr > 0) cd.com_tipo.MARR += 1;
+    if (deat > 0) cd.com_tipo.DEAT += 1;
+
+    const faltam = [];
+    if (birt <= 0) faltam.push('BIRT');
+    if (marr <= 0) faltam.push('MARR');
+    if (deat <= 0) faltam.push('DEAT');
+    if (faltam.length === 0) {
+      completasTotal += 1;
+      cd.completas += 1;
+    } else {
+      cd.incompletas += 1;
+      incompletasLista.push({ freguesia: freg, concelho: conc, count: cnt, faltam });
+    }
+
+    const coord = PARISH_COORDS[freg];
+    const hasCoords = Array.isArray(coord) && coord.length === 2;
+    if (!hasCoords) {
+      cd.sem_coords += 1;
+      semCoordsLista.push({ freguesia: freg, concelho: conc, count: cnt });
     }
   }
+
+  incompletasLista.sort((a, b) => b.count - a.count);
+  semCoordsLista.sort((a, b) => b.count - a.count);
+
+  const seculos = AGGREGATES.seculos || {};
+  const comData = Object.values(seculos).reduce((acc, v) => acc + Number(v || 0), 0);
+  const linhas = Number(AGGREGATES.linhas || 0);
+
   return {
-    linhas: AGGREGATES.linhas || 0,
+    linhas,
     freguesias: Object.keys(fStats).length,
     concelhos,
+    concelho_detalhes: concelhoDetalhes,
     tipos,
-    seculos: AGGREGATES.seculos || {},
+    seculos,
     por_freguesia: porFreg,
+    com_data: comData,
+    sem_data: Math.max(0, linhas - comData),
+    completas_total: completasTotal,
+    incompletas_total: incompletasLista.length,
+    incompletas_lista: incompletasLista,
+    sem_coords_total: semCoordsLista.length,
+    sem_coords_lista: semCoordsLista,
     gerado_em: AGGREGATES.gerado_em || null,
   };
 }
@@ -459,8 +533,16 @@ app.get('/api/resumo', (req, res) => {
     linhas: s.linhas,
     freguesias: s.freguesias,
     concelhos: s.concelhos,
+    concelho_detalhes: s.concelho_detalhes,
     tipos: s.tipos,
     seculos: s.seculos,
+    com_data: s.com_data,
+    sem_data: s.sem_data,
+    completas_total: s.completas_total,
+    incompletas_total: s.incompletas_total,
+    incompletas_lista: s.incompletas_lista,
+    sem_coords_total: s.sem_coords_total,
+    sem_coords_lista: s.sem_coords_lista,
     gerado_em: s.gerado_em,
   });
 });

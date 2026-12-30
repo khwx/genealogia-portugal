@@ -83,6 +83,45 @@ button, input, select, textarea { font-family: inherit; }
     border-bottom: 1px solid transparent; transition: color 0.16s, border-color 0.16s;
 }
 .nav-link:hover, .nav-link.active { color: var(--text); border-bottom-color: var(--accent-hover); }
+.nav-dropdown { position: relative; flex-shrink: 0; }
+.nav-dropdown-btn {
+    background: transparent; border: none; border-bottom: 1px solid transparent;
+    color: var(--text2); font-size: 0.9rem; font-weight: 500;
+    padding: 4px 0; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap; transition: color 0.16s, border-color 0.16s;
+}
+.nav-dropdown-btn:hover, .nav-dropdown-btn.active, .nav-dropdown.open .nav-dropdown-btn {
+    color: var(--text); border-bottom-color: var(--accent-hover);
+}
+.nav-dropdown-btn .caret { font-size: 0.72rem; opacity: 0.75; transition: transform 0.16s; }
+.nav-dropdown.open .nav-dropdown-btn .caret { transform: rotate(180deg); }
+.nav-dropdown-menu {
+    display: none; position: absolute; top: calc(100% + 14px); right: -12px;
+    min-width: 260px; background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px; z-index: 250;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.nav-dropdown.open .nav-dropdown-menu { display: block; }
+.nav-dropdown-group + .nav-dropdown-group {
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);
+}
+.nav-dropdown-label {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text3); padding: 4px 10px 6px;
+}
+.nav-dropdown-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 10px; border-radius: 6px; text-decoration: none;
+    font-size: 0.86rem; color: var(--text2); transition: background 0.14s, color 0.14s;
+}
+.nav-dropdown-item:hover, .nav-dropdown-item.active {
+    background: var(--bg3); color: var(--text);
+}
+.nav-dropdown-item-meta {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem; color: var(--text3);
+}
 .nav-cta {
     background: var(--accent); color: #fff; text-decoration: none;
     font-size: 0.86rem; font-weight: 600; padding: 8px 16px; border-radius: var(--radius-sm);
@@ -453,6 +492,13 @@ button, input, select, textarea { font-family: inherit; }
     }
     .nav-links.open { display: flex; }
     .nav-link { padding: 11px 0; border-bottom: 1px solid var(--border-subtle); }
+    .nav-dropdown { width: 100%; border-bottom: 1px solid var(--border-subtle); }
+    .nav-dropdown-btn { width: 100%; justify-content: space-between; padding: 11px 0; border-bottom: none; }
+    .nav-dropdown-menu {
+        position: static; box-shadow: none; border: none; background: transparent;
+        padding: 0 0 10px 8px; min-width: 0;
+    }
+    .nav-dropdown-item { padding: 8px 6px; }
     .nav-link:last-child { border-bottom: none; }
     .page-main { padding: 28px 0 48px; }
     .kpi-strip.cols-3 { grid-template-columns: 1fr; }
@@ -461,6 +507,66 @@ button, input, select, textarea { font-family: inherit; }
 @media (max-width: 520px) {
     .kpi-strip { grid-template-columns: 1fr; }
     .bar-row { grid-template-columns: 100px 1fr 60px; font-size: 0.82rem; }
+}
+
+/* Concelho summary cards (Cobertura) */
+.conc-summary-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px; margin-bottom: 22px;
+}
+.conc-summary-card {
+    background: var(--bg2); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius); padding: 18px 20px; text-align: left;
+    color: inherit; cursor: pointer; transition: border-color 0.16s, background 0.16s;
+    display: flex; flex-direction: column; gap: 12px; width: 100%;
+}
+.conc-summary-card:hover { border-color: var(--border); background: var(--bg3); }
+.conc-summary-card.active { border-color: var(--accent-hover); background: var(--accent-soft); }
+.conc-summary-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.conc-summary-name {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 1.12rem; font-weight: 600; color: var(--text);
+}
+.conc-summary-total {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.96rem; font-weight: 500; color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+.conc-summary-types {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    padding-top: 10px; border-top: 1px solid var(--border-subtle);
+}
+.conc-type-stat { display: flex; flex-direction: column; gap: 2px; }
+.conc-type-stat .lbl {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text3);
+}
+.conc-type-stat .val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.84rem; color: var(--text); font-variant-numeric: tabular-nums;
+}
+.conc-type-stat .cov { font-size: 0.72rem; color: var(--text3); }
+.conc-summary-foot {
+    display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 0.78rem; color: var(--text2);
+}
+
+/* Inline B/M/O completeness marks */
+.cov-marks { display: inline-flex; align-items: center; gap: 8px; }
+.cov-mark {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.72rem;
+    color: var(--text2);
+}
+.cov-mark.missing { color: var(--text3); opacity: 0.45; }
+.cov-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); }
+.cov-mark.birt:not(.missing) .cov-dot { background: var(--birt); }
+.cov-mark.marr:not(.missing) .cov-dot { background: var(--marr); }
+.cov-mark.deat:not(.missing) .cov-dot { background: var(--deat); }
+.cov-mark.missing .cov-dot { background: transparent; border: 1px solid var(--text3); }
+
+@media (max-width: 960px) {
+    .conc-summary-grid { grid-template-columns: 1fr; }
 }
 
 /* Global Ctrl+K Quick Search Palette */

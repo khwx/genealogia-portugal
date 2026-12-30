@@ -126,14 +126,19 @@
         const el = document.getElementById('gp-header');
         if (!el) return;
         const path = window.location.pathname;
+        const explorePaths = [
+            '/efemerides', '/padrinhos', '/ligacoes', '/apelidos', '/timeline',
+            '/family-tree', '/arvore', '/stats', '/index_pages', '/gedcom',
+            '/favoritos', '/guia', '/about', '/validar', '/review'
+        ];
         const key = activeKey || (
             path === '/' ? 'home' :
             path.startsWith('/batismos') ? 'batismos' :
             path.startsWith('/casamentos') ? 'casamentos' :
             path.startsWith('/obitos') ? 'obitos' :
             path.startsWith('/mapa') ? 'mapa' :
-            path.startsWith('/favoritos') ? 'favoritos' :
-            path.startsWith('/cobertura') || path.startsWith('/freguesia') ? 'cobertura' : ''
+            path.startsWith('/cobertura') || path.startsWith('/freguesia') ? 'cobertura' :
+            explorePaths.some(p => path.startsWith(p)) ? 'explorar' : ''
         );
         const links = [
             { key: 'home', href: '/', label: 'Pesquisa' },
@@ -143,12 +148,47 @@
             { key: 'mapa', href: '/mapa', label: 'Mapa' },
             { key: 'cobertura', href: '/cobertura.html', label: 'Cobertura' }
         ];
+        const isCurrent = (href) => {
+            const base = href.split('#')[0];
+            return path === base || (base.length > 1 && path.startsWith(base + '/'));
+        };
+        const exploreItems = [
+            { href: '/efemerides', label: 'Efemérides', meta: 'Neste dia' },
+            { href: '/padrinhos', label: 'Padrinhos e testemunhas', meta: 'Compadrio' },
+            { href: '/ligacoes', label: 'Possíveis ligações', meta: 'Cruzar' },
+            { href: '/apelidos', label: 'Apelidos', meta: 'Top 100' },
+            { href: '/timeline', label: 'Linha do tempo', meta: 'Séculos' },
+            { href: '/family-tree', label: 'Árvore genealógica', meta: 'Diagrama' }
+        ];
+        const dataItems = [
+            { href: '/stats', label: 'Estatísticas', meta: 'Indicadores' },
+            { href: '/index_pages.html', label: 'Livros e índices', meta: 'Digitarq' },
+            { href: '/gedcom.html', label: 'Exportar GEDCOM', meta: 'CSV' },
+            { href: '/favoritos', label: 'Caderno de favoritos', id: 'gp-fav-nav-link', meta: '' },
+            { href: '/guia', label: 'Guia e glossário', meta: 'Ajuda' },
+            { href: '/about', label: 'Sobre o projeto', meta: 'Fontes' }
+        ];
         el.innerHTML = `
 <header class="topbar">
     <div class="topbar-inner">
         <a href="/" class="brand">Genealogia <span>Portugal</span></a>
         <nav class="nav-links" id="gp-nav" aria-label="Navegação principal">
             ${links.map(l => `<a href="${l.href}" class="nav-link${key === l.key ? ' active' : ''}">${l.label}</a>`).join('')}
+            <div class="nav-dropdown" id="gp-explore-dd">
+                <button type="button" class="nav-dropdown-btn${key === 'explorar' ? ' active' : ''}" id="gp-explore-btn" aria-expanded="false" aria-haspopup="menu" aria-controls="gp-explore-menu">
+                    <span>Explorar</span><span class="caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="nav-dropdown-menu" id="gp-explore-menu" role="menu">
+                    <div class="nav-dropdown-group">
+                        <div class="nav-dropdown-label">Explorar</div>
+                        ${exploreItems.map(it => `<a href="${it.href}" class="nav-dropdown-item${isCurrent(it.href) ? ' active' : ''}" role="menuitem"><span>${it.label}</span><span class="nav-dropdown-item-meta">${it.meta}</span></a>`).join('')}
+                    </div>
+                    <div class="nav-dropdown-group">
+                        <div class="nav-dropdown-label">Dados e ajuda</div>
+                        ${dataItems.map(it => `<a href="${it.href}"${it.id ? ` id="${it.id}"` : ''} class="nav-dropdown-item${isCurrent(it.href) ? ' active' : ''}" role="menuitem"><span>${it.label}</span><span class="nav-dropdown-item-meta"${it.id ? ' id="gp-fav-nav-count"' : ''}>${it.meta}</span></a>`).join('')}
+                    </div>
+                </div>
+            </div>
         </nav>
         <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
             <button type="button" class="qk-trigger" id="gp-qk-btn" aria-label="Pesquisa rápida">
@@ -168,8 +208,30 @@
                 btn.setAttribute('aria-expanded', String(open));
             });
         }
+        const dd = document.getElementById('gp-explore-dd');
+        const ddBtn = document.getElementById('gp-explore-btn');
+        if (dd && ddBtn) {
+            ddBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const open = dd.classList.toggle('open');
+                ddBtn.setAttribute('aria-expanded', String(open));
+            });
+            document.addEventListener('click', (e) => {
+                if (!dd.contains(e.target)) {
+                    dd.classList.remove('open');
+                    ddBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && dd.classList.contains('open')) {
+                    dd.classList.remove('open');
+                    ddBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
         const qkBtn = document.getElementById('gp-qk-btn');
         if (qkBtn) qkBtn.addEventListener('click', openQuickSearch);
+        updateFavFooterCount();
     }
 
     function renderFooter() {
@@ -243,10 +305,15 @@
     }
 
     function updateFavFooterCount() {
-        const el = document.getElementById('gp-fav-footer-link');
-        if (!el) return;
         const n = readFavs().length;
-        el.textContent = n > 0 ? `Caderno de favoritos (${n})` : 'Caderno de favoritos';
+        const el = document.getElementById('gp-fav-footer-link');
+        if (el) {
+            el.textContent = n > 0 ? `Caderno de favoritos (${n})` : 'Caderno de favoritos';
+        }
+        const navCount = document.getElementById('gp-fav-nav-count');
+        if (navCount) {
+            navCount.textContent = n > 0 ? String(n) : '';
+        }
     }
 
     const favorites = {

@@ -50,6 +50,10 @@
                 </div>
             </div>
 
+            <div class="notice-bar" id="cob-snapshot" style="display:none"></div>
+
+            <div class="conc-summary-grid" id="conc-summary-grid" aria-label="Resumo por concelho"></div>
+
             <div class="filter-bar">
                 <div class="field grow">
                     <label for="cob-q">Filtrar freguesia</label>
@@ -70,6 +74,15 @@
                         <option value="DEAT">Óbitos</option>
                     </select>
                 </div>
+                <div class="field">
+                    <label for="cob-estado">Estado</label>
+                    <select id="cob-estado" class="select">
+                        <option value="">Todas as freguesias</option>
+                        <option value="completas">Completas (B+M+O)</option>
+                        <option value="incompletas">Com tipo em falta</option>
+                        <option value="sem_coords">Sem coordenadas no mapa</option>
+                    </select>
+                </div>
             </div>
 
             <p class="muted" style="font-size:0.84rem;margin-bottom:12px" id="cob-meta">A carregar cobertura...</p>
@@ -79,6 +92,7 @@
                         <tr>
                             <th class="sortable" data-sort="freguesia">Freguesia</th>
                             <th class="sortable" data-sort="concelho">Concelho</th>
+                            <th>Cobertura</th>
                             <th class="num">Livros (T/D/M/B)</th>
                             <th class="num sortable" data-sort="paginas">Páginas</th>
                             <th class="num sortable" data-sort="deat">Óbitos</th>
@@ -89,11 +103,11 @@
                         </tr>
                     </thead>
                     <tbody id="cob-body">
-                        <tr><td colspan="9" style="text-align:center;padding:36px;color:var(--text2)">A carregar dados das freguesias...</td></tr>
+                        <tr><td colspan="10" style="text-align:center;padding:36px;color:var(--text2)">A carregar dados das freguesias...</td></tr>
                     </tbody>
                 </table>
             </div>
-            <p class="subtle" style="font-size:0.8rem;margin-top:12px">As colunas de livros e páginas mostram o inventário detalhado das 25 freguesias históricas de Celorico da Beira; os totais de registos refletem todos os concelhos indexados.</p>
+            <p class="subtle" style="font-size:0.8rem;margin-top:12px">As colunas de livros e páginas mostram o inventário detalhado das 25 freguesias históricas de Celorico da Beira; os totais de registos refletem todos os concelhos indexados (Celorico da Beira, Trancoso e Pinhel).</p>
         </div>
     </main>
 
@@ -132,13 +146,82 @@
         };
 
         let rows = [];
+        let concDetalhes = {};
         let sortKey = 'total';
         let sortDir = -1;
+
+        function getFaltam(r) {
+            const miss = [];
+            if (r.birt <= 0) miss.push('BIRT');
+            if (r.marr <= 0) miss.push('MARR');
+            if (r.deat <= 0) miss.push('DEAT');
+            return miss;
+        }
+
+        function updateConcelhoCardsActive() {
+            const conc = document.getElementById('cob-conc').value;
+            document.querySelectorAll('.conc-summary-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.conc === conc);
+            });
+        }
+
+        function renderConcelhoCards() {
+            const grid = document.getElementById('conc-summary-grid');
+            const order = ['Celorico da Beira', 'Trancoso', 'Pinhel'];
+            const extra = Object.keys(concDetalhes).filter(c => !order.includes(c)).sort((a, b) => a.localeCompare(b, 'pt'));
+            const list = [...order.filter(c => concDetalhes[c]), ...extra];
+            if (!list.length) { grid.innerHTML = ''; return; }
+            grid.innerHTML = list.map(name => {
+                const d = concDetalhes[name];
+                const fregs = d.freguesias || 0;
+                const ct = d.tipos || {};
+                const com = d.com_tipo || {};
+                const semCoords = d.sem_coords || 0;
+                const incomp = d.incompletas || 0;
+                return `<button type="button" class="conc-summary-card" data-conc="${esc(name)}">
+                    <div class="conc-summary-head">
+                        <span class="conc-summary-name">${esc(name)}</span>
+                        <span class="conc-summary-total">${fmt(d.total)}</span>
+                    </div>
+                    <div class="conc-summary-types">
+                        <div class="conc-type-stat">
+                            <span class="lbl">Batismos</span>
+                            <span class="val">${fmt(ct.BIRT || 0)}</span>
+                            <span class="cov">${fmt(com.BIRT || 0)}/${fmt(fregs)} freg.</span>
+                        </div>
+                        <div class="conc-type-stat">
+                            <span class="lbl">Casamentos</span>
+                            <span class="val">${fmt(ct.MARR || 0)}</span>
+                            <span class="cov">${fmt(com.MARR || 0)}/${fmt(fregs)} freg.</span>
+                        </div>
+                        <div class="conc-type-stat">
+                            <span class="lbl">Óbitos</span>
+                            <span class="val">${fmt(ct.DEAT || 0)}</span>
+                            <span class="cov">${fmt(com.DEAT || 0)}/${fmt(fregs)} freg.</span>
+                        </div>
+                    </div>
+                    <div class="conc-summary-foot">
+                        <span>${fmt(d.completas || 0)}/${fmt(fregs)} completas</span>
+                        <span>${incomp > 0 ? `${fmt(incomp)} com lacuna` : 'Sem lacunas de tipo'}${semCoords > 0 ? ` · ${fmt(semCoords)} sem mapa` : ''}</span>
+                    </div>
+                </button>`;
+            }).join('');
+            grid.querySelectorAll('.conc-summary-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const sel = document.getElementById('cob-conc');
+                    sel.value = sel.value === card.dataset.conc ? '' : card.dataset.conc;
+                    updateConcelhoCardsActive();
+                    render();
+                });
+            });
+            updateConcelhoCardsActive();
+        }
 
         function getFiltered() {
             const q = document.getElementById('cob-q').value.trim().toLowerCase();
             const conc = document.getElementById('cob-conc').value;
             const tipo = document.getElementById('cob-tipo').value;
+            const estado = document.getElementById('cob-estado').value;
             return rows
                 .filter(r => {
                     if (q && !r.freguesia.toLowerCase().includes(q) && !r.concelho.toLowerCase().includes(q)) return false;
@@ -146,6 +229,10 @@
                     if (tipo === 'BIRT' && r.birt <= 0) return false;
                     if (tipo === 'MARR' && r.marr <= 0) return false;
                     if (tipo === 'DEAT' && r.deat <= 0) return false;
+                    const miss = getFaltam(r);
+                    if (estado === 'completas' && miss.length > 0) return false;
+                    if (estado === 'incompletas' && miss.length === 0) return false;
+                    if (estado === 'sem_coords' && r.has_coords) return false;
                     return true;
                 })
                 .sort((a, b) => {
@@ -156,18 +243,31 @@
                 });
         }
 
+        function covMarksHtml(r) {
+            return `<span class="cov-marks" title="Batismos, Casamentos e Óbitos disponíveis">
+                <span class="cov-mark birt${r.birt > 0 ? '' : ' missing'}" title="${r.birt > 0 ? 'Batismos presentes' : 'Sem batismos'}"><span class="cov-dot"></span>B</span>
+                <span class="cov-mark marr${r.marr > 0 ? '' : ' missing'}" title="${r.marr > 0 ? 'Casamentos presentes' : 'Sem casamentos'}"><span class="cov-dot"></span>M</span>
+                <span class="cov-mark deat${r.deat > 0 ? '' : ' missing'}" title="${r.deat > 0 ? 'Óbitos presentes' : 'Sem óbitos'}"><span class="cov-dot"></span>O</span>
+            </span>`;
+        }
+
         function render() {
             const list = getFiltered();
-            document.getElementById('cob-meta').textContent = `A mostrar ${fmt(list.length)} de ${fmt(rows.length)} freguesias.`;
+            const sumList = list.reduce((acc, r) => acc + r.total, 0);
+            document.getElementById('cob-meta').textContent = `A mostrar ${fmt(list.length)} de ${fmt(rows.length)} freguesias (${fmt(sumList)} registos).`;
             const tbody = document.getElementById('cob-body');
             if (!list.length) {
-                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text2)">Nenhuma freguesia corresponde aos filtros.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text2)">Nenhuma freguesia corresponde aos filtros.</td></tr>';
                 return;
             }
             tbody.innerHTML = list.map(r => `
                 <tr>
-                    <td><a class="person-name" href="/freguesia/${encodeURIComponent(r.freguesia)}">${esc(r.freguesia)}</a></td>
+                    <td>
+                        <a class="person-name" href="/freguesia/${encodeURIComponent(r.freguesia)}">${esc(r.freguesia)}</a>
+                        ${!r.has_coords ? '<div class="subline" style="color:var(--amber)">Sem coordenadas no mapa</div>' : ''}
+                    </td>
                     <td class="muted">${esc(r.concelho)}</td>
+                    <td style="white-space:nowrap">${covMarksHtml(r)}</td>
                     <td class="num mono muted">${esc(r.livros || '—')}</td>
                     <td class="num mono muted">${r.paginas !== null ? fmt(r.paginas) : '—'}</td>
                     <td class="num mono">${fmt(r.deat)}</td>
@@ -176,6 +276,8 @@
                     <td class="num mono" style="font-weight:600">${fmt(r.total)}</td>
                     <td style="text-align:right;white-space:nowrap">
                         <a href="/freguesia/${encodeURIComponent(r.freguesia)}" class="btn-text">Perfil</a>
+                        <span class="subtle" style="margin:0 6px">·</span>
+                        <a href="/pessoas?freguesia=${encodeURIComponent(r.freguesia)}" class="btn-text">Registos</a>
                     </td>
                 </tr>
             `).join('');
@@ -183,10 +285,10 @@
 
         function exportCSV() {
             const list = getFiltered();
-            const header = ['Freguesia', 'Concelho', 'Livros', 'Paginas', 'Obitos', 'Batismos', 'Casamentos', 'Total'].map(GP.csvCell).join(',');
+            const header = ['Freguesia', 'Concelho', 'Livros', 'Paginas', 'Obitos', 'Batismos', 'Casamentos', 'Total', 'TemCoordenadas', 'TiposEmFalta'].map(GP.csvCell).join(',');
             const lines = list.map(r => [
                 r.freguesia, r.concelho, r.livros || '', r.paginas !== null ? r.paginas : '',
-                r.deat, r.birt, r.marr, r.total
+                r.deat, r.birt, r.marr, r.total, r.has_coords ? 'Sim' : 'Nao', getFaltam(r).join('|')
             ].map(GP.csvCell).join(','));
             GP.downloadText('cobertura_genealogia_portugal.csv', [header, ...lines].join('\n'), 'text/csv;charset=utf-8');
             GP.toast('Ficheiro CSV exportado.', 'success');
@@ -201,16 +303,26 @@
             });
         });
         document.getElementById('cob-q').addEventListener('input', render);
-        document.getElementById('cob-conc').addEventListener('change', render);
+        document.getElementById('cob-conc').addEventListener('change', () => {
+            updateConcelhoCardsActive();
+            render();
+        });
         document.getElementById('cob-tipo').addEventListener('change', render);
+        document.getElementById('cob-estado').addEventListener('change', render);
         document.getElementById('btn-csv').addEventListener('click', exportCSV);
 
         async function load() {
             GP.setProgress(30);
             try {
-                const res = await fetch('/api/mapa');
-                if (!res.ok) throw new Error();
-                const data = await res.json();
+                const [mapaRes, resumoRes] = await Promise.all([
+                    fetch('/api/mapa'),
+                    fetch('/api/resumo')
+                ]);
+                if (!mapaRes.ok) throw new Error();
+                const data = await mapaRes.json();
+                const resumo = resumoRes.ok ? await resumoRes.json() : {};
+                concDetalhes = resumo.concelho_detalhes || {};
+
                 let tTotal = 0, tBirt = 0, tMarr = 0, tDeat = 0;
                 rows = (Array.isArray(data) ? data : []).map(d => {
                     const ct = d.counts_tipo || {};
@@ -219,12 +331,16 @@
                     const birt = ct.BIRT || 0;
                     const marr = ct.MARR || 0;
                     const total = d.count || (deat + birt + marr);
+                    const hasCoords = typeof d.has_coords === 'boolean'
+                        ? d.has_coords
+                        : (Array.isArray(d.coords) && d.coords.length === 2);
                     tTotal += total; tBirt += birt; tMarr += marr; tDeat += deat;
                     return {
                         freguesia: d.freguesia,
                         concelho: d.concelho || 'Celorico da Beira',
                         livros: inv ? inv.livros : null,
                         paginas: inv ? inv.paginas : null,
+                        has_coords: hasCoords,
                         deat, birt, marr, total
                     };
                 });
@@ -234,12 +350,39 @@
                 document.getElementById('stat-deat').textContent = fmt(tDeat);
                 document.getElementById('stat-fregs').textContent = fmt(rows.length);
 
+                const snapEl = document.getElementById('cob-snapshot');
+                if (snapEl) {
+                    const incomp = rows.filter(r => getFaltam(r).length > 0).length;
+                    const semCoords = rows.filter(r => !r.has_coords).length;
+                    const comData = Number(resumo.com_data || 0);
+                    const updatedStr = resumo.gerado_em ? `Dados atualizados em <strong>${esc(GP.formatDate(resumo.gerado_em))}</strong>` : 'Snapshot local carregado';
+                    const datedStr = comData > 0 ? ` · <strong>${fmt(comData)}</strong> registos com século identificado` : '';
+                    snapEl.innerHTML = `<span>${updatedStr}${datedStr}</span><span><strong>${fmt(rows.length - incomp)}</strong>/${fmt(rows.length)} completas · <button type="button" class="btn-text" id="btn-filter-incomp">${fmt(incomp)} com tipo em falta</button> · <button type="button" class="btn-text" id="btn-filter-nocoords">${fmt(semCoords)} sem coordenadas</button></span>`;
+                    snapEl.style.display = 'flex';
+                    document.getElementById('btn-filter-incomp').addEventListener('click', () => {
+                        document.getElementById('cob-estado').value = 'incompletas';
+                        render();
+                    });
+                    document.getElementById('btn-filter-nocoords').addEventListener('click', () => {
+                        document.getElementById('cob-estado').value = 'sem_coords';
+                        render();
+                    });
+                }
+
                 const concs = [...new Set(rows.map(r => r.concelho).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
                 document.getElementById('cob-conc').innerHTML = '<option value="">Todos os concelhos</option>' +
                     concs.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('q')) document.getElementById('cob-q').value = params.get('q');
+                if (params.get('concelho')) document.getElementById('cob-conc').value = params.get('concelho');
+                if (params.get('tipo')) document.getElementById('cob-tipo').value = params.get('tipo');
+                if (params.get('estado')) document.getElementById('cob-estado').value = params.get('estado');
+
+                renderConcelhoCards();
                 render();
             } catch (e) {
-                document.getElementById('cob-body').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#fca5a5">Erro ao carregar cobertura da base de dados.</td></tr>';
+                document.getElementById('cob-body').innerHTML = '<tr><td colspan="10" style="text-align:center;padding:32px;color:#fca5a5">Erro ao carregar cobertura da base de dados.</td></tr>';
                 GP.toast('Erro ao carregar dados de cobertura.', 'error');
             } finally {
                 GP.setProgress(100);

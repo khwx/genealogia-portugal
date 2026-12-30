@@ -88,6 +88,43 @@
             border-bottom: 1px solid transparent; transition: color 0.16s, border-color 0.16s;
         }
         .nav-link:hover, .nav-link.active { color: var(--text); border-bottom-color: var(--accent-hover); }
+        .nav-dropdown { position: relative; flex-shrink: 0; }
+        .nav-dropdown-btn {
+            background: transparent; border: none; border-bottom: 1px solid transparent;
+            color: var(--text2); font-size: 0.92rem; font-weight: 500;
+            padding: 4px 0; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+            white-space: nowrap; transition: color 0.16s, border-color 0.16s;
+        }
+        .nav-dropdown-btn:hover, .nav-dropdown.open .nav-dropdown-btn {
+            color: var(--text); border-bottom-color: var(--accent-hover);
+        }
+        .nav-dropdown-btn .caret { font-size: 0.72rem; opacity: 0.75; transition: transform 0.16s; }
+        .nav-dropdown.open .nav-dropdown-btn .caret { transform: rotate(180deg); }
+        .nav-dropdown-menu {
+            display: none; position: absolute; top: calc(100% + 14px); right: -12px;
+            min-width: 260px; background: var(--bg2); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 10px; z-index: 250;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+        .nav-dropdown.open .nav-dropdown-menu { display: block; }
+        .nav-dropdown-group + .nav-dropdown-group {
+            margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);
+        }
+        .nav-dropdown-label {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--text3); padding: 4px 10px 6px;
+        }
+        .nav-dropdown-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 7px 10px; border-radius: 6px; text-decoration: none;
+            font-size: 0.86rem; color: var(--text2); transition: background 0.14s, color 0.14s;
+        }
+        .nav-dropdown-item:hover { background: var(--bg3); color: var(--text); }
+        .nav-dropdown-item-meta {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 0.72rem; color: var(--text3);
+        }
         .nav-cta {
             background: var(--accent); color: #fff; text-decoration: none;
             font-size: 0.88rem; font-weight: 600; padding: 9px 18px; border-radius: var(--radius-sm);
@@ -240,9 +277,20 @@
         .concelho-btn:hover { border-color: var(--accent-hover); background: var(--bg3); }
         .concelho-btn strong { display: block; font-size: 0.9rem; margin-bottom: 4px; color: var(--text); }
         .concelho-btn span {
+            display: block;
             font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text2);
             font-variant-numeric: tabular-nums;
         }
+        .concelho-btn .conc-sub {
+            margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-subtle);
+            font-size: 0.72rem; color: var(--text3); line-height: 1.45;
+        }
+        .overview-meta {
+            margin-top: 14px; font-size: 0.8rem; color: var(--text3);
+            display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center;
+        }
+        .overview-meta a { color: var(--accent-hover); text-decoration: none; }
+        .overview-meta a:hover { text-decoration: underline; }
 
         .surnames-grid {
             display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 24px;
@@ -453,6 +501,12 @@
                 flex-direction: column; align-items: stretch; padding: 16px 18px; gap: 14px;
             }
             .nav-links.open { display: flex; }
+            .nav-dropdown { width: 100%; }
+            .nav-dropdown-btn { width: 100%; justify-content: space-between; padding: 6px 0; }
+            .nav-dropdown-menu {
+                position: static; box-shadow: none; border: none; background: transparent;
+                padding: 4px 0 6px 8px; min-width: 0;
+            }
             .nav-cta { display: none; }
             .menu-toggle { display: inline-flex; }
             .hero { padding: 36px 0 32px; }
@@ -538,6 +592,31 @@
                 <a href="/obitos" class="nav-link">Óbitos</a>
                 <a href="/mapa" class="nav-link">Mapa</a>
                 <a href="/cobertura.html" class="nav-link">Cobertura</a>
+                <div class="nav-dropdown" id="homeExploreDd">
+                    <button type="button" class="nav-dropdown-btn" id="homeExploreBtn" aria-expanded="false" aria-haspopup="menu" aria-controls="homeExploreMenu">
+                        <span>Explorar</span><span class="caret" aria-hidden="true">&#9662;</span>
+                    </button>
+                    <div class="nav-dropdown-menu" id="homeExploreMenu" role="menu">
+                        <div class="nav-dropdown-group">
+                            <div class="nav-dropdown-label">Explorar</div>
+                            <a href="/efemerides" class="nav-dropdown-item" role="menuitem"><span>Efemérides</span><span class="nav-dropdown-item-meta">Neste dia</span></a>
+                            <a href="/padrinhos" class="nav-dropdown-item" role="menuitem"><span>Padrinhos e testemunhas</span><span class="nav-dropdown-item-meta">Compadrio</span></a>
+                            <a href="/ligacoes" class="nav-dropdown-item" role="menuitem"><span>Possíveis ligações</span><span class="nav-dropdown-item-meta">Cruzar</span></a>
+                            <a href="/apelidos" class="nav-dropdown-item" role="menuitem"><span>Apelidos</span><span class="nav-dropdown-item-meta">Top 100</span></a>
+                            <a href="/timeline" class="nav-dropdown-item" role="menuitem"><span>Linha do tempo</span><span class="nav-dropdown-item-meta">Séculos</span></a>
+                            <a href="/family-tree" class="nav-dropdown-item" role="menuitem"><span>Árvore genealógica</span><span class="nav-dropdown-item-meta">Diagrama</span></a>
+                        </div>
+                        <div class="nav-dropdown-group">
+                            <div class="nav-dropdown-label">Dados e ajuda</div>
+                            <a href="/stats" class="nav-dropdown-item" role="menuitem"><span>Estatísticas</span><span class="nav-dropdown-item-meta">Indicadores</span></a>
+                            <a href="/index_pages.html" class="nav-dropdown-item" role="menuitem"><span>Livros e índices</span><span class="nav-dropdown-item-meta">Digitarq</span></a>
+                            <a href="/gedcom.html" class="nav-dropdown-item" role="menuitem"><span>Exportar GEDCOM</span><span class="nav-dropdown-item-meta">CSV</span></a>
+                            <a href="/favoritos" class="nav-dropdown-item" role="menuitem"><span>Caderno de favoritos</span><span class="nav-dropdown-item-meta" id="homeFavNavCount"></span></a>
+                            <a href="/guia" class="nav-dropdown-item" role="menuitem"><span>Guia e glossário</span><span class="nav-dropdown-item-meta">Ajuda</span></a>
+                            <a href="/about" class="nav-dropdown-item" role="menuitem"><span>Sobre o projeto</span><span class="nav-dropdown-item-meta">Fontes</span></a>
+                        </div>
+                    </div>
+                </div>
             </nav>
             <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
                 <button type="button" class="qk-trigger" id="homeQkBtn" aria-label="Pesquisa rápida">
@@ -636,6 +715,7 @@
                             <div class="skeleton-row" style="height:28px;"></div>
                         </div>
                         <div class="concelhos-row" id="concelhoBreakdown"></div>
+                        <div class="overview-meta" id="overviewSnapshotMeta"></div>
                     </div>
 
                     <div class="panel-box">
@@ -907,13 +987,17 @@
             return fid ? (arquivoRefs[fid] || null) : null;
         }
 
-        // Load real archive summary from local pre-computed endpoints (/api/mapa, /api/apelidos)
+        // Load real archive summary from local pre-computed endpoints (/api/mapa, /api/resumo, /api/apelidos)
         async function loadArchiveOverview() {
             try {
-                const [mapResp, apResp] = await Promise.all([
+                const [mapResp, apResp, resumoResp] = await Promise.all([
                     fetch('/api/mapa'),
-                    fetch('/api/apelidos')
+                    fetch('/api/apelidos'),
+                    fetch('/api/resumo')
                 ]);
+
+                const resumo = resumoResp && resumoResp.ok ? await resumoResp.json() : {};
+                const concDet = resumo.concelho_detalhes || {};
 
                 if (mapResp.ok) {
                     const mapData = await mapResp.json();
@@ -963,12 +1047,32 @@
                     });
 
                     const mainConcelhos = ['Celorico da Beira', 'Trancoso', 'Pinhel'];
-                    document.getElementById('concelhoBreakdown').innerHTML = mainConcelhos.map(name => `
+                    document.getElementById('concelhoBreakdown').innerHTML = mainConcelhos.map(name => {
+                        const d = concDet[name];
+                        const totalConc = d ? d.total : (byConcelho[name] || 0);
+                        const subLine = d
+                            ? `<span class="conc-sub">${d.freguesias} freg. · B ${(d.tipos.BIRT || 0).toLocaleString('pt-PT')} · M ${(d.tipos.MARR || 0).toLocaleString('pt-PT')} · O ${(d.tipos.DEAT || 0).toLocaleString('pt-PT')}</span>`
+                            : '';
+                        return `
                         <button type="button" class="concelho-btn" data-jump-conc="${escapeHtml(name)}">
                             <strong>${escapeHtml(name)}</strong>
-                            <span>${(byConcelho[name] || 0).toLocaleString('pt-PT')} registos</span>
-                        </button>
-                    `).join('');
+                            <span>${Number(totalConc).toLocaleString('pt-PT')} registos</span>
+                            ${subLine}
+                        </button>`;
+                    }).join('');
+
+                    const metaEl = document.getElementById('overviewSnapshotMeta');
+                    if (metaEl) {
+                        const parts = [];
+                        if (resumo.gerado_em) {
+                            const dt = String(resumo.gerado_em).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                            parts.push(`Atualizado em ${dt ? `${dt[3]}/${dt[2]}/${dt[1]}` : resumo.gerado_em}`);
+                        }
+                        if (resumo.com_data > 0) {
+                            parts.push(`${Number(resumo.com_data).toLocaleString('pt-PT')} com século identificado`);
+                        }
+                        metaEl.innerHTML = `<span>${escapeHtml(parts.join(' · '))}</span><a href="/cobertura.html">Ver inventário e lacunas →</a>`;
+                    }
 
                     document.querySelectorAll('[data-jump-conc]').forEach(btn => {
                         btn.addEventListener('click', () => {
@@ -1459,6 +1563,36 @@
             const btn = document.getElementById('homeQkBtn');
             if (btn && window.GP && typeof window.GP.openQuickSearch === 'function') {
                 btn.addEventListener('click', () => window.GP.openQuickSearch());
+            }
+            const dd = document.getElementById('homeExploreDd');
+            const ddBtn = document.getElementById('homeExploreBtn');
+            if (dd && ddBtn) {
+                ddBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const open = dd.classList.toggle('open');
+                    ddBtn.setAttribute('aria-expanded', String(open));
+                });
+                document.addEventListener('click', (e) => {
+                    if (!dd.contains(e.target)) {
+                        dd.classList.remove('open');
+                        ddBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && dd.classList.contains('open')) {
+                        dd.classList.remove('open');
+                        ddBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+            const favEl = document.getElementById('homeFavNavCount');
+            if (favEl && window.GP && window.GP.favorites) {
+                const sync = () => {
+                    const n = window.GP.favorites.count();
+                    favEl.textContent = n > 0 ? String(n) : '';
+                };
+                sync();
+                window.addEventListener('gp:favorites', sync);
             }
         })();
     </script>
